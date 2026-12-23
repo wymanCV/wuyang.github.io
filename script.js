@@ -1,30 +1,228 @@
-function filterPublications(category, element) {
-  const papers = document.querySelectorAll('.paper-item');
-  const buttons = document.querySelectorAll('.filter-btn');
-
-  buttons.forEach(btn => {
-    btn.classList.toggle('active', btn === element);
-    btn.setAttribute('aria-pressed', String(btn === element));
+// One clock drives only the visible scenes. A manual pause also stops CSS and media.
+window.pageMotion = (() => {
+  const toggle = document.querySelector('.motion');
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const scenes = new Map();
+  const visible = new Set();
+  let playing = !preference.matches, frame, lastTick = 0;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
+    schedule();
   });
+  function schedule() {
+    cancelAnimationFrame(frame);
+    if (playing && !document.hidden && visible.size) frame = requestAnimationFrame(tick);
+  }
+  function tick(now) {
+    if (now - lastTick >= 32) {
+      const dt = Math.min(.066, (now - lastTick) / 1000);
+      lastTick = now;
+      for (const element of visible) scenes.get(element)?.(dt);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    document.documentElement.classList.toggle('still', !playing);
+    toggle.title = playing ? 'Pause animation' : 'Play animation';
+    toggle.setAttribute('aria-label', toggle.title);
+    toggle.querySelector('use').setAttribute('href', playing ? '#pause' : '#play');
+    if (!playing) {
+      document.querySelectorAll('video').forEach(video => video.pause());
+      for (const animation of document.getAnimations()) {
+        if (!animation.animationName && !animation.transitionProperty) animation.finish();
+      }
+    }
+    document.dispatchEvent(new Event('motionchange'));
+    schedule();
+  }
+  toggle.addEventListener('click', () => { playing = !playing; sync(); });
+  preference.addEventListener('change', () => { playing = !preference.matches; sync(); });
+  document.addEventListener('visibilitychange', schedule);
+  toggle.hidden = false;
+  sync();
+  return {
+    get playing() { return playing; },
+    watch(element, draw) { scenes.set(element, draw); observer.observe(element); },
+    arrive(element, delay = 0, dy = 16) {
+      if (!playing || preference.matches || !element) return;
+      element.animate([
+        {opacity: .18, transform: 'translateY(' + dy + 'px)'},
+        {opacity: 1, transform: 'translateY(0)'}
+      ], {duration: 565, delay, easing: 'cubic-bezier(.19,1,.22,1)', fill: 'backwards'});
+    }
+  };
+})();
 
-  papers.forEach(paper => {
-    const categoryList = (paper.getAttribute('data-category') || '').trim().split(/\s+/);
-    const shouldShow = category === 'all' || categoryList.includes(category);
+(() => {
+  const header = document.querySelector('header');
+  const menu = document.querySelector('.menu');
+  const nav = Array.from(document.querySelectorAll('nav a'));
+  const sections = nav.map(link => document.querySelector(link.hash));
+  function updateNavigation() {
+    header.classList.toggle('pinned', scrollY > 12);
+    let active = 0;
+    sections.forEach((section, i) => {
+      if (section.getBoundingClientRect().top <= innerHeight * .32) active = i;
+    });
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) active = sections.length - 1;
+    nav.forEach((link, i) => {
+      if (i === active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  function toggleMenu(open) {
+    header.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', String(open));
+  }
+  menu.addEventListener('click', () => toggleMenu(!header.classList.contains('open')));
+  document.addEventListener('click', event => {
+    if (!menu.contains(event.target)) toggleMenu(false);
+  });
+  document.addEventListener('focusin', event => {
+    if (!header.contains(event.target)) toggleMenu(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && header.classList.contains('open')) {
+      toggleMenu(false);
+      menu.focus();
+    }
+  });
+  window.addEventListener('scroll', updateNavigation, {passive: true});
+  window.addEventListener('resize', updateNavigation);
+  updateNavigation();
 
-    paper.hidden = !shouldShow;
-    paper.querySelectorAll('video').forEach(video => {
-      if (!shouldShow) {
-        video.pause();
-      } else if (video.autoplay) {
-        const playback = video.play();
-        if (playback) playback.catch(() => {});
+  const limit = 6;
+  const papers = Array.from(document.querySelectorAll('.paper'));
+  const filters = document.querySelectorAll('.filters button');
+  const query = document.querySelector('#query');
+  const expand = document.querySelector('.expand');
+  const status = document.querySelector('#result-count');
+  const empty = document.querySelector('.empty');
+  const list = document.querySelector('#paper-list');
+  let category = 'all';
+  let expanded = false;
+  const normalize = text => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const searchText = papers.map(paper => normalize(
+    paper.textContent + ' ' + paper.id.replace('paper-', '')
+  ));
+
+  function renderPapers(linkedPaper) {
+    const terms = normalize(query.value).split(' ').filter(Boolean);
+    let count = 0;
+    let visible = 0;
+    papers.forEach((paper, i) => {
+      const inCategory = category === 'all' || paper.dataset.category.split(' ').includes(category);
+      const match = inCategory && terms.every(term => searchText[i].includes(term));
+      if (match) count++;
+      paper.hidden = !match || (!expanded && count > limit && paper !== linkedPaper);
+      if (!paper.hidden) visible++;
+      if (paper.hidden) paper.open = false;
+    });
+    filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
+    const more = visible < count;
+    status.textContent = more ? 'Showing ' + visible + ' of ' + count + ' papers' : count + (count === 1 ? ' paper' : ' papers');
+    expand.hidden = count <= limit;
+    expand.textContent = expanded ? 'Show fewer papers' : 'Show all ' + count + ' papers';
+    empty.hidden = count > 0;
+    if (!linkedPaper && !query.value && !expanded) {
+      papers.filter(paper => !paper.hidden).forEach((paper, i) => pageMotion.arrive(paper, i * 35, 8));
+    }
+  }
+
+  filters.forEach(button => button.addEventListener('click', () => {
+    category = button.dataset.filter;
+    expanded = false;
+    renderPapers();
+  }));
+  query.addEventListener('input', () => {
+    expanded = false;
+    renderPapers();
+  });
+  document.querySelector('.reset').addEventListener('click', () => {
+    query.value = '';
+    category = 'all';
+    expanded = false;
+    renderPapers();
+    query.focus();
+  });
+  expand.addEventListener('click', () => {
+    expanded = !expanded;
+    renderPapers();
+    if (expanded) {
+      list.querySelectorAll('.paper:not([hidden]) summary')[limit].focus({preventScroll: true});
+    } else {
+      document.querySelector('#publications').scrollIntoView();
+      query.focus({preventScroll: true});
+    }
+  });
+  const videoVisibility = new IntersectionObserver(entries => {
+    entries.forEach(({target, isIntersecting}) => {
+      if (!isIntersecting) target.pause();
+    });
+  });
+  list.querySelectorAll('video').forEach(video => videoVisibility.observe(video));
+  document.querySelectorAll('details').forEach(paper => {
+    paper.addEventListener('toggle', () => {
+      const video = paper.querySelector('video');
+      if (paper.open) {
+        pageMotion.arrive(paper.querySelector('summary + *'), 0, -8);
+        if (video && !video.poster) video.poster = video.dataset.poster;
+      } else {
+        if (video) video.pause();
       }
     });
   });
-}
 
-function nerfsuper_start() {
-}
+  // A shared paper URL must work even with a different active filter or a collapsed list.
+  function openPaper(hash) {
+    const paper = document.getElementById(hash.slice(1));
+    if (!paper?.classList.contains('paper')) return;
+    if (paper.hidden) {
+      category = 'all';
+      query.value = '';
+      // Reveal just this extra row instead of unfolding the entire archive.
+      expanded = false;
+      renderPapers(paper);
+    }
+    paper.open = true;
+    paper.querySelector('summary').focus({preventScroll: true});
+    paper.scrollIntoView({block: 'start'});
+  }
+  document.addEventListener('click', event => {
+      const link = event.target.closest('a[href^="#paper-"]');
+      if (!link) return;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+      openPaper(link.hash);
+  });
+  window.addEventListener('hashchange', () => openPaper(location.hash));
+  document.querySelector('.tools').hidden = false;
+  renderPapers();
+  openPaper(location.hash);
+})();
 
-function nerfsuper_stop() {
-}
+// Arrivals use finished content as the default so anchors and fast scrolling never hide a section.
+(() => {
+  const arrivals = new IntersectionObserver(entries => {
+    let order = 0;
+    for (const {target, isIntersecting, boundingClientRect} of entries) {
+      if (!isIntersecting) continue;
+      arrivals.unobserve(target);
+      if (boundingClientRect.top > 70) pageMotion.arrive(target, Math.min(4, order++) * 55);
+    }
+  }, {rootMargin: '0px 0px -4% 0px'});
+  const targets = '.theme, .chapters, .cinema, .reel, .section-head, .tools, .split h2, .updates > li, .bio > p, .fold, .foot-top, .foot-links';
+  document.querySelectorAll(targets).forEach(element => arrivals.observe(element));
+  document.querySelectorAll('.intro > *').forEach((element, i) => pageMotion.arrive(element, i * 62, 12));
+  const progress = document.querySelector('.reading');
+  function read() {
+    const range = document.documentElement.scrollHeight - innerHeight;
+    progress.style.setProperty('--read', Math.min(1, Math.max(0, scrollY / range)));
+  }
+  window.addEventListener('scroll', read, {passive: true});
+  new ResizeObserver(read).observe(document.body);
+})();
