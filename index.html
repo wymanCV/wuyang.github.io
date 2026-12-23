@@ -12,12 +12,12 @@
   <meta property="og:type" content="profile">
   <link rel="icon" href="images/mark.svg" type="image/svg+xml">
   <link rel="preload" href="images/me.webp" as="image">
-  <link rel="stylesheet" href="stylesheet.css?v=3">
+  <link rel="stylesheet" href="stylesheet.css?v=4">
   <script defer src="script.js?v=3"></script>
   <script defer src="scene.js"></script>
   <script defer src="spatial.js"></script>
   <script defer src="research.js?v=3"></script>
-  <script defer src="overview.js"></script>
+  <script defer src="overview.js?v=4"></script>
 </head>
 <body>
   <a href="#research" class="skip">Skip to research</a>
@@ -112,7 +112,7 @@
             <span class="eyebrow">Research overview</span>
             <h2 id="research-title">AI <span>Stability</span></h2>
           </div>
-          <p class="question" aria-live="polite">How do we make sense of a changing world and use what we learn to shape it?</p>
+          <p class="question" aria-live="polite">How do we find order in a changing world and use it to create something new?</p>
           <div class="lens" role="group" aria-label="Research overview perspective" hidden>
             <button type="button" aria-pressed="true" aria-controls="journey">
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M3 9h18M3 15h18"/></svg>The world
@@ -123,19 +123,28 @@
           </div>
         </div>
         <div id="journey">
-          <canvas id="cosmology" aria-hidden="true"></canvas>
+          <canvas id="phenomena" aria-hidden="true"></canvas>
+          <div class="law">
+            <math class="gravity" display="block" aria-label="Newton’s law of universal gravitation. Force equals G times the product of two masses divided by the square of their separation.">
+              <mi>F</mi><mo>=</mo><mi>G</mi><mspace width="0.14em"/>
+              <mfrac>
+                <mrow><msub><mi>m</mi><mn>1</mn></msub><msub><mi>m</mi><mn>2</mn></msub></mrow>
+                <msup><mi>r</mi><mn>2</mn></msup>
+              </mfrac>
+            </math>
+          </div>
           <div class="chapters" role="tablist" aria-label="AI stability research">
             <button id="perception" role="tab" aria-selected="false" aria-controls="showcase" tabindex="-1">
               <span>Stable <b>Perception</b></span>
-              <small>One Moon, many phases.</small>
+              <small>An apple falls. A&nbsp;ball&nbsp;arcs. Tides&nbsp;rise.</small>
             </button>
             <button id="understanding" role="tab" aria-selected="false" aria-controls="showcase" tabindex="-1">
               <span>Stable <b>Understanding</b></span>
-              <small>Gravity explains its orbit.</small>
+              <small>One law of gravity links all three.</small>
             </button>
             <button id="generation" role="tab" aria-selected="true" aria-controls="showcase">
               <span>Stable <b>Generation</b></span>
-              <small>We can plot a course to the Moon.</small>
+              <small>We design wings to counter gravity.</small>
             </button>
           </div>
         </div>

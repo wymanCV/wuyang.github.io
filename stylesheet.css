@@ -56,7 +56,10 @@ svg, img { display: block; }
 
 /* Navigation */
 header { position: fixed; inset: 0 0 auto; z-index: 20; transition: background .3s; }
-header.pinned, header.open { background: #060810e8; box-shadow: 0 1px #ffffff14; backdrop-filter: blur(20px); }
+header.pinned, header.open {
+  background: #060810f7; box-shadow: 0 1px #ffffff14;
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+}
 .navigation { height: var(--header); display: flex; align-items: center; justify-content: space-between; }
 .brand { padding: 8px 0; }
 .brand img { width: 58px; height: auto; }
@@ -456,11 +459,24 @@ footer a:hover, .bio a:hover { color: #8abaff; }
   --figure-height: clamp(150px,min(16.6vw,23svh),235px);
   position: relative; isolation: isolate; margin-top: 4px;
 }
-#cosmology {
+#phenomena {
   display: block; position: absolute; top: 0; left: -3%; width: 106%; height: var(--figure-height);
   pointer-events: none; mask-image: linear-gradient(90deg,transparent,black 6%,black 95%,transparent);
   z-index: -1;
 }
+.law {
+  position: absolute; inset: 0 calc(100% / 3) auto; height: calc(var(--figure-height) * .81);
+  display: grid; place-items: center; pointer-events: none;
+}
+.gravity {
+  font-family: "STIX Two Math","STIXGeneral","Cambria Math","Times New Roman",math;
+  font-size: min(calc(var(--figure-height) * .22), 4.52vw, 60px);
+  white-space: nowrap; color: #f0f6ff;
+  text-shadow: 0 1px 6px #07234d, 0 0 20px #6199ff8c;
+}
+.gravity msub:first-child { color: #acebff; }
+.gravity msub:last-child { color: #ffdcaa; }
+.gravity msup { color: #e6ecff; }
 .chapters {
   --active: 2; display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
   position: relative; border-bottom: 1px solid var(--line); padding-top: var(--figure-height);

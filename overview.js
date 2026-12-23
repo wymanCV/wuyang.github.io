@@ -9,10 +9,10 @@
   const captions = tabs.map(tab => tab.querySelector('small'));
   const headings = [question, ...captions];
   const models = [
-    'One world model connects all three abilities. New observations help it correct its predictions.',
-    'Track objects across views.',
-    'Infer the layout of a scene.',
-    'Keep a world coherent over time.'
+    'My goal is a world model that tests its predictions against what it sees next.',
+    'Track objects as they move.',
+    'Learn the rules behind motion.',
+    'Imagine a consistent future.'
   ];
   // Both sets occupy one grid cell so a lens change never moves the controls.
   headings.forEach((el, i) => {
@@ -23,14 +23,14 @@
     model.setAttribute('aria-hidden', 'true');
     el.replaceChildren(world,model);
   });
-  const canvas = root.querySelector('#cosmology');
+  const canvas = root.querySelector('#phenomena');
   const ctx = canvas.getContext('2d');
-  const {PI, sin, cos, hypot, sqrt, min, max, abs, floor} = Math;
+  const {PI, sin, cos, sqrt, min, max, abs, floor} = Math;
   const tau = 2 * PI;
   const clamp = x => min(1, max(0, x));
   const mix = (x, y, t) => x + t * (y - x);
   let t = 0, view = 0, layer = 0, width, height, scale, gap, dpr;
-  let hovered = -1;
+  let hovered = -1, separation = .5, distance = 0;
   const energy = [0, 0, 0];
 
   function changeLens(index) {
@@ -73,108 +73,14 @@
     tab.addEventListener('blur', () => { hovered = -1; });
   });
 
-  // Precompute the UV coordinates and normals of a 3D sphere once per size.
-  // The Moon keeps the same near side while its illumination changes.
-  function planet(earth) {
-    const surface = document.createElement('canvas');
-    const paint = surface.getContext('2d');
-    const size = earth ? 1024 : 768;
-    let rgb, frame, diameter, normals, uv, pixels, last = -1;
-    const read = src => new Promise((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => {
-        try {
-          const sheet = document.createElement('canvas');
-          sheet.width = size;
-          sheet.height = size / 2;
-          const pen = sheet.getContext('2d');
-          pen.drawImage(img, 0, 0, size, size / 2);
-          resolve(pen.getImageData(0, 0, size, size / 2).data);
-        } catch (error) { reject(error); }
-      };
-      img.onerror = reject;
-      img.src = 'images/' + src + '.webp';
-    });
-    Promise.all(earth ? [read('earth'), read('clouds')] : [read('lunar')]).then(([map, clouds]) => {
-      if (clouds) {
-        for (let i = 0; i < map.length; i += 4) {
-          const a = clouds[i] / 255;
-          map[i] = mix(map[i] * .97, 226, a);
-          map[i + 1] = mix(map[i + 1] * 1.31, 243, a);
-          map[i + 2] = mix(map[i + 2] * 1.95, 255, a);
-        }
-      }
-      rgb = map;
-      last = -1;
-      draw(0);
-    }).catch(() => { /* Keep the procedural sphere when textures cannot be read. */ });
+  // The middle third lets a pointer set the distance. Touch and keyboard
+  // activation always select the chapter, independently of the animation.
+  tabs[1].addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || !pageMotion.playing) return;
+    const bounds = tabs[1].getBoundingClientRect();
+    separation = clamp(abs((e.clientX-bounds.left) / bounds.width - .5) * 2);
+  });
 
-    function setup(n) {
-      diameter = surface.width = surface.height = n;
-      frame = paint.createImageData(n, n);
-      normals = new Float32Array(n * n * 4);
-      uv = new Int32Array(n * n * 2);
-      pixels = 0;
-      last = -1;
-      for (let j = 0; j < n; j++) {
-        const y = (n - 2 * j - 1) / n;
-        for (let i = 0; i < n; i++) {
-          const x = (2 * i + 1 - n) / n;
-          const z2 = 1 - x * x - y * y;
-          if (z2 < 0) continue;
-          const z = sqrt(z2);
-          const offset = (j * n + i) * 4;
-          frame.data[offset + 3] = 255 * clamp(z2 * n / 3);
-          const k = pixels++;
-          normals[4 * k] = x;
-          normals[4 * k + 1] = y;
-          normals[4 * k + 2] = z;
-          normals[4 * k + 3] = offset;
-          const u = floor(size * (.5 + Math.atan2(x, z) / tau));
-          const v = floor(size * (.25 - Math.asin(y) / tau));
-          uv[2 * k] = u;
-          uv[2 * k + 1] = v * size;
-        }
-      }
-    }
-    return function render(radius, phase) {
-      const n = min(292, max(88, Math.ceil(radius * scale * dpr) * 2));
-      if (diameter !== n) setup(n);
-      const step = Math.round(t * 20);
-      if (step !== last) {
-        last = step;
-        const turn = earth ? floor(size * (.264 + t * .010)) % size : 0;
-        const sx = earth ? -.65 : .99 * sin(phase);
-        const sy = earth ? .53 : .13;
-        const sz = earth ? .55 : .99 * cos(phase);
-        const out = frame.data;
-        for (let k = 0; k < pixels; k++) {
-          const x = normals[k*4], y = normals[k*4+1], z = normals[k*4+2], offset = normals[k*4+3];
-          const light = max(0, x*sx + y*sy + z*sz);
-          const edge = 1 - z;
-          const index = 4 * (uv[2*k+1] + (uv[2*k] + turn) % size);
-          const g = rgb ? rgb[index+1] : 108 + 25*cos(17*x)*sin(24*y);
-          if (earth) {
-            const sun = .15 + 1.15 * sqrt(light);
-            const air = edge * edge * (.65 + light);
-            out[offset] = (rgb ? rgb[index] : 43) * sun + 63 * air;
-            out[offset+1] = g * sun + 131 * air + 5;
-            out[offset+2] = (rgb ? rgb[index+2] : 192) * sun + 235 * air + 17;
-          } else {
-            const shade = max(20, g * 1.16 - 25) * (.165 + .95 * sqrt(light));
-            const rim = 115 * edge * edge * edge;
-            out[offset] = shade * .98 + rim * .62;
-            out[offset + 1] = shade + 4 + rim * .8;
-            out[offset + 2] = shade * 1.04 + 14 + rim;
-          }
-        }
-        paint.putImageData(frame, 0, 0);
-      }
-      return surface;
-    };
-  }
-
-  const moon = planet(false), earth = planet(true);
   const cyan = '#7cd9ff', gold = '#ffcf90';
   let seed = 9389;
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -221,7 +127,7 @@
     const right = gap * 1.23;
     const limit = gap * .98;
     const fade = .93 - .35 * layer;
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = 'destination-over';
     for (const [u,v,q,p] of dust) {
       const x = (u * 2 - 1) * -left, y = (2*v-1) * 110;
       const size = .32 + p*p*1.32;
@@ -233,7 +139,7 @@
     // Chaotic input narrows into ordered tracks and branches into possible futures.
     function locus(x, v) {
       const chaos = clamp((-x - gap * .76) / (gap * .64));
-      const spread = x > 0 ? 1.22 : 1;
+      const spread = 1 + .24*clamp(x/gap);
       const a = x/gap * PI, s = 2*PI*v;
       return (8 * sin(2*a+v*3+t*.3) + 13*cos(a + v - t*.21)
           + 24 * (v-.5) * (1+.72 * sin(a*2+v-1))) * spread
@@ -265,6 +171,7 @@
       ctx.fillRect(x,y,size,size);
     }
     // A signal returns from prediction to observation in the model view.
+    ctx.globalCompositeOperation = 'source-over';
     if (layer > .01) {
       const path = u => [gap * (.96 - 1.99 * u), -28 - 59 * sin(u*PI)];
       ctx.setLineDash([3,5]);
@@ -275,106 +182,276 @@
       const [x,y] = path(.76);
       curve(gold,layer*.85,1.4, [[x+5,y-6],[x,y],[x+7,y+2]]);
     }
-    ctx.globalCompositeOperation = 'source-over';
   }
 
-  function globe(surface,r,accent) {
-    ctx.globalAlpha = 1 - .76 * layer;
-    ctx.drawImage(surface,-r,-r,2*r,2*r);
-    if (layer > .002) {
-      // Open the original surface into a point lattice without changing its geometry.
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = layer*.95;
-      const s = 2*r/surface.width;
-      const step = Math.ceil(4.3/s);
-      const size = .55 * step;
-      for (let j = 0; j < surface.height; j+=step) {
-        for (let i = 0; i < surface.width; i+=step) {
-          ctx.drawImage(surface,i,j,2,2,i*s-r,j*s-r,size*s,size*s);
-        }
-      }
-      for (let i = -4; i <= 4; i++) {
-        const at = i/5;
-        const f = r * sqrt(1-at*at);
-        arc(0,at*r,f,f*.085,0,accent,layer*.42,0,PI,.95);
-        const meridian = cos(PI*.1*i + t*.12);
-        arc(0,0,r*abs(meridian),r,0,accent,layer*.39,PI*.5,PI*1.5,.85);
-        arc(0,0,r*abs(meridian),r,0,accent,layer*.39,-PI*.5,PI*.5,.85);
-      }
-      ctx.restore();
-    }
-    arc(0,0,r,r,0,accent,.52,0,tau,.95);
+  function gradient(x1,y1,x2,y2,colors) {
+    const g = ctx.createLinearGradient(x1,y1,x2,y2);
+    colors.forEach((color, i) => g.addColorStop(i / (colors.length - 1), color));
+    return g;
   }
-  function observe() {
-    const r = 61, color = '#aacbff';
-    const boost = energy[0];
-    const phase = .95 + t*.34;
-    mist(0,0,112,'#4869cd',.36+.28*boost);
-    mist(30,-24,65,'#c9ddff',.23);
-    ctx.setLineDash([1.4, 5.3]);
-    arc(0,0,75,75,0,color,.47);
-    ctx.setLineDash([]);
-    const sweep = -t*.14;
-    arc(0,0,70,70,0,color,.75,sweep,sweep+1.56,1.1);
-    arc(0,0,70,70,0,cyan,.43,sweep+3.1,sweep+4.45);
-    globe(moon(r,phase),r,color);
-    // Four moving marks keep the changing object in the same reference frame.
-    for (let i=0;i<4;i++) {
-      const x = 71 + 2*sin(.73*t) + 7*layer;
-      curve(cyan,.46+layer*.51,1.6, [[x-12,-x],[x,-x],[x,-x+12]]);
-      ctx.rotate(PI/2);
-    }
-    if (layer > 0) {
-      const y = sin(t*1.2)*r;
-      const x = sqrt(r*r-y*y);
-      curve('#89f8ff',layer,1.6,[[-x,y],[x,y]]);
-      star(-x,y,2.3,'#89efff',layer);
-    }
-    star(r*cos(-.78),r*sin(-.78),2.8,'#fff0ca',.85);
-  }
-  function understand() {
-    const r=58, a = -.3, major = min(129,gap*.426), minor = 44;
-    const ang = t*.34 + .66;
-    const point = u => [major*cos(u),minor*sin(u)];
-    const [x,y] = point(ang);
-    mist(0,0,111,'#2959ff',.53+energy[1]*.26);
-    mist(-31,-25,66,'#69adff',.64);
+
+  // The fruit, the ball and the shoreline all move at different rates.
+  // Their traces continue into the flow field behind the equation.
+  const leafOutline = new Path2D('M0 0 Q13 -17 39 -4 Q23 11 0 0');
+  const peel = new Path2D('M0 -17 C-27 -30 -29 0 -18 15 C-14 21 -9 24 -3 22 Q0 21 4 22 C13 26 24 9 24 -4 C24 -18 14 -25 0 -17Z');
+  const coast = new Path2D('M64 63 L86 33 94 30 100 19 108 21 118 5 122 4 132 -11 141 -12 146 -4 154 1 156 7 166 13 176 32 182 48 195 56 198 74Z');
+  const twig = new Path2D('M-194 -29 Q-155 -66 -112 -64 Q-94 -63 -83 -53 L-81 -54 Q-112 -94 -197 -38Z');
+  function leaf(x,y,angle,size,alpha=1) {
     ctx.save();
-    ctx.rotate(a);
-    function satellite() {
-      ctx.save();
-      ctx.translate(x,y);
-      mist(0,0,26,'#ffbd67',.45);
-      globe(moon(61,.95+t*.34),10.3,gold);
-      ctx.restore();
-    }
-    function orbit(start) {
-      arc(0,0,major,minor,0,gold,.77,start,start+PI,1.15);
-      ctx.setLineDash([2,5]);
-      arc(0,0,major+7,minor+5,0,'#92c8ff',.5,start,start+PI);
-      ctx.setLineDash([]);
-      if (layer > .01) {
-        curve('#bbdbff',.74*layer,1.15,[[0,0],[x,y]]);
-        for (let i=0;i<15;i++) orb(...point(start+PI*i/15),1.6,cyan,layer*.84);
-      }
-      if ((y>=0) === (start===0)) satellite();
-    }
-    orbit(PI);
-    globe(earth(r),r,'#7dccff');
-    arc(0,0,r+1,r+1,0,'#d4fdff',.8,-2.96,-1.18,1.25);
-    star(-45,-39,3.7,cyan);
-    orbit(0);
-    for (let j=0; j<21; j++) {
-      const phi = ang - j*.021;
-      const [px,py] = point(phi);
-      if (py<0 && hypot(px,py)<r) continue;
-      orb(px,py,.95,gold,.9-j*.04);
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.scale(size,size);
+    ctx.fillStyle = gradient(23,-10,19,6,['#dcff98','#8fc951','#3c9146','#134948']);
+    ctx.globalAlpha = alpha;
+    ctx.fill(leafOutline);
+    curve('#e5ffa1',.82*alpha,.9,[[0,0],[16,-3],[24,-4],[37,-4]]);
+    for (let k=1;k<6;k++) {
+      const u=5*k;
+      curve('#d4ff9c',.54*alpha,.54,[[u,-u*.14],[u+6,-8]]);
+      curve('#88ed9b',.52*alpha,.6,[[u,-u*.14],[u+6,2]]);
     }
     ctx.restore();
   }
 
-  // A small, original spaceplane. Hull sections, swept wings and tail surfaces
+  function apple(phase,stretch) {
+    ctx.fillStyle=gradient(-116,-69,-118,-57,['#ffa356','#ae5b2e','#4c293c']);
+    ctx.globalAlpha=1;
+    ctx.fill(twig);
+    leaf(-125,-64,2.94+.08*sin(2*t),1.19);
+    leaf(-123,-64,2.51+.09*sin(1.6*t),.98);
+    leaf(-114,-65,-.55+.05*cos(2*t),1);
+    leaf(-98,-61,-.12+.08*sin(1.3*t),.72);
+    const fall=clamp((phase-.36)/.52);
+    const x=-82+1.3*sin(2*t), y=-27+fall*fall*104;
+    // Crossfade to the next observation while the falling fruit enters the water.
+    if(phase>.68) fruit(x,-27,0,stretch,clamp((phase-.68)/.32));
+    if(phase<.9) fruit(x+fall*4,y,fall,stretch,clamp((.9-phase)*8));
+  }
+  function fruit(x,y,fall,stretch,opacity) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(1/stretch,1);
+    ctx.rotate(-.1+.06*sin(t*2)+.39*fall);
+    mist(0,1,48,'#ff481e',.36*opacity);
+    const skin=ctx.createRadialGradient(-10,-11,0,2,1,27);
+    ['#ffe0ad','#ff8050','#fe402b','#df1416','#950c25','#3c1525','#ee594d'].forEach((c,i) => skin.addColorStop(i/6,c));
+    ctx.globalAlpha=opacity*(1-.8*layer);
+    ctx.fillStyle = skin;
+    ctx.fill(peel);
+    ctx.save();
+    ctx.clip(peel);
+    const halo = ctx.createRadialGradient(1,-19,0,0,-20,14);
+    halo.addColorStop(0,'#590c16');
+    halo.addColorStop(1,'#590c1600');
+    ctx.fillStyle=halo;
+    ctx.fill(peel);
+    for(let i=0; i<126; i++){
+      const [a,b,p]=dust[i];
+      orb(49*a-24,46*b-21,.25+p*.39,'#ffc897',.63*p*opacity);
+    }
+    if (layer>.01) {
+      const scan = 21*sin(2.6*t);
+      for(let k=-3;k<=3;k++) {
+        const a=k*6.4, l=23*sqrt(1-(a/24)**2);
+        arc(0,a,l,3.4,0,cyan,opacity*layer*.72,0,PI,1.15);
+        if(k>=0) arc(0,0,a,24,0,cyan,opacity*layer*.7);
+      }
+      curve('#ccfcff',layer*opacity,2,[[-24,scan],[24,scan]]);
+    }
+    ctx.restore();
+    ctx.strokeStyle=layer>.5?cyan:'#ffbb7f';
+    ctx.lineWidth=.75;
+    ctx.globalAlpha=.8*opacity;
+    ctx.stroke(peel);
+    arc(-9,-5,9,11,.17,'#fffad1',opacity*.85,-3.04,-1.84,1.55);
+    curve('#fff596',opacity*.8,1,[[5,21],[11,19],[15,15]]);
+    curve('#351f13',opacity,3.2,[[0,-15],[0,-20],[-3,-27]]);
+    curve('#ffce80',opacity,1.2,[[0,-15],[-1,-20],[-4,-28]]);
+    leaf(-1,-21,-.46,.66,opacity);
+    ctx.restore();
+    if(layer>.01) {
+      track(x,y,29,29,cyan,opacity);
+      ctx.setLineDash([3,4]);
+      curve(cyan,layer*.9,1.3,[[x,-52],[x,58]]);
+      ctx.setLineDash([]);
+    }
+  }
+  function track(x,y,w,h,c,a) {
+    for(const i of [-1,1]) for(const j of [-1,1]) {
+      curve(c,layer*a,1.7,[[x+i*(w-9),y+j*h],[x+i*w,y+j*h],[x+i*w,y+j*(h-9)]]);
+    }
+  }
+  function parabola(stretch) {
+    const at = u => [-40+134*u, 26-354*u*(1-u)];
+    const u = (.49+t*.28)%1;
+    const g = gradient(-40,0,94,0,['#ffbc61','#ffffce','#ffbc61']);
+    ctx.setLineDash([2,4]);
+    curve(g,.86,1.38,Array.from({length:81},(_,i)=>at(i/80)));
+    ctx.setLineDash([]);
+    const points=Array.from({length:51},(_,i)=>at(u*i/50));
+    curve(g,.9,1.35,points);
+    curve(g,.12,4.1,points);
+    for(let i=0;i<=8;i++){
+      const [x,y]=at(i/8);
+      orb(x,y,i%2===0?3.5:1.9,'#fff6cc',i/8 > u ? .47 : .79);
+    }
+    for(let i=4;i>0;i--){
+      const q=u-.052*i;
+      if(q>0)orb(...at(q),10-i,gold,.4-i*.08);
+    }
+    const [x,y]=at(u);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(1/stretch,1);
+    ctx.translate(-x,-y);
+    const fade=clamp(min(u,1-u)*18);
+    mist(x,y,29,'#ffbf4c',.57*fade);
+    const shell=ctx.createRadialGradient(x-4,y-6,0,x-1,y-1,12);
+    ['#ffffff','#ffefbf','#ffc65b','#da791c','#723b14','#ffde75'].forEach((color,i)=>shell.addColorStop(i/5,color));
+    orb(x,y,10.4,shell,fade);
+    arc(x,y,10.5,10.5,0,'#ffe4a1',.93*fade);
+    star(x-3.8,y-5.6,1.9,'#fff9dc',fade);
+    ctx.restore();
+    if(layer>.01) {
+      track(x,y,16,16,gold,1);
+      curve(gold,.58*layer,1.2,[[x,y+12],[x,33]]);
+      curve(gold,.5*layer,1,[[x-5,33],[x+5,33]]);
+    }
+  }
+
+  // The waterline travels up the rocks. The faster crests ride on top.
+  function shore(phase) {
+    const time=t*.89, water=37+9*sin(time);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(60,-14,140,water+23);
+    ctx.clip();
+    ctx.clip(coast);
+    ctx.globalAlpha=.9;
+    ctx.fillStyle=gradient(145,-14,135,61,['#adcbe2','#4e6b91','#354665','#112046']);
+    ctx.fill(coast);
+    for(let i=0;i<69;i++){
+      const [a,b,d]=dust[i];
+      const x=94+100*a, y=70*b-27;
+      curve(i%3===0?'#faf1ce':'#0b2347',.28+.45*d,1+8*d,[[x,y],[x-3,y+7],[x-1,y+17],[x-11,y+34]]);
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-195,water-6,395,72);
+    ctx.clip();
+    ctx.fillStyle=gradient(-186,0,186,0,['#15317000','#3986b9','#7bcff8','#428dd6','#2657a700']);
+    ctx.globalAlpha=.69;
+    ctx.fillRect(-195,water-1,395,60);
+    for(let i=0;i<145;i++){
+      const [a,b,p,v]=dust[i+29];
+      const x=373*a-186+4*sin(v*62+time*2), y=water+b*b*23;
+      curve(i%4?'#c6fcff':'#123677',.24+v*.61,.5+p,[[x,y],[x+6+8*p,y+p-.5]]);
+    }
+    ctx.restore();
+    const peak = 2+7*cos(time*1.13), crest = 15+7*sin(time*1.6)+.5*(water-37);
+    const surf = gradient(-192,0,185,0,['#0b388400','#144987','#277dbe','#1f599a','#133b6c00']);
+    const edge = gradient(-192,0,185,0,['#569bff00','#75c4ff','#d7ffff','#4db4ff','#87ceff00']);
+    const depth=28;
+    for(let i=0;i<=depth;i++) {
+      const f=i/depth, swell=sin(f*PI);
+      const c=peak+26*f+sin(6*f+time*1.9)*7;
+      const h=crest+f*67-19*swell;
+      const y=water+15+f*27;
+      ctx.beginPath();
+      ctx.moveTo(-193,y-4);
+      ctx.bezierCurveTo(-135,y-21+sin(time*1.23+f*9)*17,-117,y+4,-79,y-9*swell);
+      ctx.bezierCurveTo(-45,y-15,c-31,h-18,c+16,h+1);
+      ctx.bezierCurveTo(c+34,h+17,c-10,h-6,c+7,h+19-13*f);
+      ctx.bezierCurveTo(c+18,h+35-25*f,c+42,y+12*swell,95,y+5*cos(time*3+f*7));
+      ctx.quadraticCurveTo(138,y-19+14*sin(time*1.1+f*5),184,y);
+      ctx.lineWidth=(i===0?2.1:.8);
+      ctx.strokeStyle=edge;
+      ctx.globalAlpha=(i === 0 ? .97 : .50+.27*sin(i+time))*(1-f*f)*(i%2===1?1-layer:1);
+      ctx.stroke();
+      ctx.lineTo(184,110);ctx.lineTo(-193,110);ctx.closePath();
+      ctx.fillStyle=surf;
+      ctx.globalAlpha=(i === 0 ? .9 : .14)*(1-f)*(.98-.8*layer);
+      ctx.fill();
+    }
+    const splash = clamp((phase-.68)/.32);
+    if (splash>0) {
+      for (let i=0;i<44;i++) {
+        const [a,b,c]=dust[i];
+        const x=-80 + (a-.5)*(27+splash*63);
+        const y=water-4*splash*(1-splash)*(8+b*26)+3*c;
+        orb(x,y,.45+c*1.2,'#b2efff',(1-splash)*.91);
+      }
+      arc(-80,water+3,14+27*splash,4+6*splash,0,'#bfefff',1-splash,0,tau,1.2);
+    }
+    // Break the crest into airborne droplets following short ballistic paths.
+    for(let i=0;i<182;i++){
+      const [a,b,d,e]=dust[i+135];
+      const f=(a+time*(.28+.82*b))%1;
+      const x=peak-28+48*e+f*(8+27*d);
+      const y=crest+4+23*(e-.46)**2-(1-f)*f*(12+105*b*b)+15*f*f;
+      orb(x,y,.45+d*d*1.37,'#c9faff',(1-f)*(.22+.69*b));
+    }
+  }
+  function observe() {
+    mist(-43,-6,102,'#2361c4',.31+.19*energy[0]);
+    mist(65,-12,103,'#427bbd',.19+.13*energy[0]);
+    // Taper the two banks and the foreground so the illustration has
+    // no rectangular edges, even where the chapter columns get narrow.
+    const phase=(.19+t*.33)%1, stretch=min(1, gap/350);
+    ctx.scale(stretch,1);
+    apple(phase,stretch);
+    parabola(stretch);
+    shore(phase);
+    ctx.globalAlpha=1;
+    ctx.globalCompositeOperation='destination-out';
+    const fade=ctx.createLinearGradient(0,44,0,94);
+    fade.addColorStop(0,'#0000');
+    fade.addColorStop(.42,'#0004');
+    fade.addColorStop(1,'#000');
+    ctx.fillStyle=fade;
+    ctx.fillRect(-205,44,416,75);
+    for(const side of [-1,1]){
+      ctx.fillStyle=gradient(side*123,0,side*198,0,['#0000','#0007','#000']);
+      ctx.fillRect(side*123,-98,side*78,219);
+    }
+  }
+
+  // The equal, opposite arrows encode the same inverse-square law as the
+  // typeset formula. Only the distance changes, never the two masses.
+  function understand(dt) {
+    const auto=164+34*sin(t*1.04-.41);
+    const target = hovered === 1 ? 130 + 68*separation : auto;
+    distance = distance ? mix(distance,target,1-Math.exp(-13*dt)) : auto;
+    const r = distance;
+    const force=33*(152/r)**2;
+    const y=49;
+    ctx.save();
+    ctx.scale(1.76,1);
+    mist(0,-17,119,'#060d1e',1);
+    ctx.restore();
+    mist(0,-18,112,'#225cca',.4+energy[1]*.25);
+    ctx.lineJoin='round';
+    ctx.lineCap='round';
+    ctx.setLineDash([2,4]);
+    curve('#a7cfff',.68,1.1,[[-r/2,y],[r/2,y]]);
+    ctx.setLineDash([]);
+    for (const s of [-1,1]) {
+      const x=s*r*.5, color=s<0?cyan:gold;
+      const end=x-s*(force+8);
+      star(x,y,s<0?5:6.3,color,1);
+      curve(color,1,1.85,[[x-s*8,y],[end,y]]);
+      curve(color,1,1.85,[[end+s*6,y-4],[end,y],[end+s*6,y+4]]);
+      curve(color,.59,1.05,[[x,y+11],[x,y+26]]);
+      curve(color,.72,1,[[x,y+21],[s*10,y+21]]);
+    }
+    ctx.font='italic 24px "Times New Roman",serif';
+    ctx.textAlign='center';
+    ctx.fillStyle='#cbf6ff';ctx.globalAlpha=.99;
+    ctx.fillText('r',0,y+28);
+  }
+
+  // An original aircraft. Hull sections, swept wings and tail surfaces
   // are projected from 3D so the bank changes their overlap and lighting.
   const faces = [];
   function face(points, material, base, body=false) { faces.push({points, material, base, body}); }
@@ -455,6 +532,11 @@
     }
     for (let side of [-1,1]) {
       const [x,y]=project([-92,-2,side*11]);
+      ctx.save();
+      ctx.translate(x,y);
+      const falloff=min(1,(gap-169)/180);
+      ctx.scale(falloff,falloff);
+      ctx.translate(-x,-y);
       for (let j=-4; j<=4; j++) {
         const stroke = ctx.createLinearGradient(x-183,y,x,y);
         stroke.addColorStop(0,'#4a96ff00');
@@ -469,6 +551,7 @@
         ctx.bezierCurveTo(x-64,y-13+j*1.8,x-98,y-54+j*4,x-195,y-85+j*6+10*sin(t*.8+j));
         ctx.stroke();
       }
+      ctx.restore();
       mist(x,y,39,'#528aff',.95);
       star(x,y,4+sin(t*3)*.8,cyan);
     }
@@ -562,7 +645,6 @@
     ctx.clearRect(0,0,width,height);
     ctx.translate(width*.5,height*.5);
     ctx.scale(scale,scale);
-    field();
     [observe, understand, flight].forEach((drawBody,i) => {
       const target = i === hovered ? 1 : tabs[i].getAttribute('aria-selected')==='true' ? .45 : 0;
       energy[i] = pageMotion.playing ? mix(energy[i],target,1-Math.exp(-7*dt)) : target;
@@ -570,9 +652,11 @@
       ctx.translate((i-1)*gap,0);
       const size = 1 + .062 * energy[i];
       ctx.scale(size,size);
-      drawBody();
+      drawBody(dt);
       ctx.restore();
     });
+    // Place the shared streams behind the tapered edges of the artwork.
+    field();
   }
   new ResizeObserver(([entry]) => {
     width=entry.contentRect.width;

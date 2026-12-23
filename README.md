@@ -8,7 +8,8 @@
 
 - Edit the profile, news, honors and publications in `index.html`. Keep the title in the metadata and downloadable CV in sync.
 - Add papers in reverse chronological order as `<details class="paper">` entries. Each needs a unique `paper-…` ID, year and space-separated topics matching the filter buttons. Search and deep links use these entries.
-- The research overview connects changes in the Moon's appearance, its orbit around Earth and a possible flight path. Open `#research` for the physical example or `#omni-stability` for the world model view. The latter shows the research goal of checking predictions against new observations. Edit the first set of captions in `index.html` and the second in `overview.js`.
+- The research overview at `#research` connects a falling apple, a thrown ball and changing tides to the law of universal gravitation. The aircraft illustrates designing for lift against weight. Move the pointer across the equation to vary the distance between the two masses. The length of each force arrow varies with the inverse square of the distance. On touchscreens the diagram animates automatically when motion is enabled.
+- Open `#omni-stability` for the model view with object tracks, flight predictions and a feedback path. The equation uses native MathML in `index.html`. Edit the first set of captions there and the second in `overview.js`, which draws all three scenes locally.
 - `research.js` defines the AI Stability chapters, project summaries and SVI video choices. Each project ID corresponds to a paper. The showcase reads venue, honors and links directly from the archive. Open a chapter via `#perception`, `#understanding` or `#generation`, or link directly to a demo via `#demo-everanimate`.
 - The Stable Video Infinity gallery uses silent clips from the author's presentation materials. The lead clip is the 832 × 464 source sequence that corresponds to the original `images/ironman.gif`. It also plays when `#paper-svi` opens with motion enabled. The other examples show elephants, a river and a sea turtle. The other generation demos use existing project media. The overview, perception and understanding scenes are illustrations. See the linked papers for experimental figures.
 - The portrait displays `images/me.webp` inside a circular frame and links to `images/me.png`. The WebP matches the original dimensions. No subject mask is required.
@@ -22,5 +23,3 @@ Check mobile and desktop layouts. Try keyboard navigation between chapters, samp
 
 The original academic website template was adapted from [Jon Barron](https://jonbarron.info/).
 DM Sans and Space Grotesk are distributed under the SIL Open Font License. See `fonts/` for license files.
-
-The planet surfaces use WebP derivatives of [three.js example textures](https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets) (`moon_1024.jpg`, `earth_atmos_2048.jpg` and the alpha channel of `earth_clouds_1024.png`). See the [MIT license](images/three-license.txt). The projection, lighting, orbit, spaceplane geometry and animation are implemented locally in `overview.js`.
