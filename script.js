@@ -1,3 +1,8 @@
+// Let fragment navigation and scroll restoration finish before animating user clicks.
+window.addEventListener('pageshow', () => {
+  requestAnimationFrame(() => document.documentElement.classList.add('ready'));
+}, {once: true});
+
 // One clock drives only the visible scenes. A manual pause also stops CSS and media.
 window.pageMotion = (() => {
   const toggle = document.querySelector('.motion');
@@ -158,18 +163,38 @@ window.pageMotion = (() => {
       query.focus({preventScroll: true});
     }
   });
+  // The original SVI demonstration runs when the visitor opens its paper.
+  // A manual pause is respected until they close and reopen the paper.
+  const svi = list.querySelector('#paper-svi video');
+  let previewPending = false;
+  let previewInView = false;
+  function maybePlayPreview() {
+    if (!previewPending || !previewInView || !pageMotion.playing || !svi.closest('details').open) return;
+    previewPending = false;
+    svi.play().catch(() => {}); // Native controls remain available if autoplay is blocked.
+  }
   const videoVisibility = new IntersectionObserver(entries => {
-    entries.forEach(({target, isIntersecting}) => {
+    entries.forEach(({target, isIntersecting, intersectionRatio}) => {
       if (!isIntersecting) target.pause();
+      if (target === svi) {
+        previewInView = intersectionRatio >= .4;
+        maybePlayPreview();
+      }
     });
+  }, {threshold: [0,.4]});
+  document.addEventListener('motionchange', () => {
+    previewPending = pageMotion.playing && svi.closest('details').open;
+    maybePlayPreview();
   });
   list.querySelectorAll('video').forEach(video => videoVisibility.observe(video));
   document.querySelectorAll('details').forEach(paper => {
     paper.addEventListener('toggle', () => {
       const video = paper.querySelector('video');
+      if (video === svi) previewPending = paper.open && pageMotion.playing;
       if (paper.open) {
         pageMotion.arrive(paper.querySelector('summary + *'), 0, -8);
         if (video && !video.poster) video.poster = video.dataset.poster;
+        if (video === svi) maybePlayPreview();
       } else {
         if (video) video.pause();
       }
