@@ -28,7 +28,7 @@ Check mobile and desktop layouts. Try keyboard navigation between chapters, samp
 
 Follow both ICLR 2027 News links and search for `ICLR 2027` in Publications. Follow Spotlight from the profile, check the count, then clear the filter. In Product, seek while paused, resume, enlarge the recording, open Glimmer, and close it with Escape. Check that the viewer releases its frame and returns focus to the launch link.
 
-Open View map and check that Hangzhou is selected. Play route starts in East Asia, switches to the world at Hong Kong and ends in Hangzhou. Try Pause and Resume, select a city by name or year, and try the arrow keys, Home and End. Check Next stop with motion disabled and Full timeline with JavaScript disabled.
+Open View map and check that Hangzhou is selected. The two small maps load with low priority. Automatic video playback waits for scrolling to settle so a jump to the map can skip the intervening demos. Play route starts in East Asia, switches to the world at Hong Kong and ends in Hangzhou. Try Pause and Resume, select a city by name or year, and try the arrow keys, Home and End. Check Next stop with motion disabled and Full timeline with JavaScript disabled.
 
 ## Credits
 

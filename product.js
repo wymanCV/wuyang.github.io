@@ -77,10 +77,10 @@
     enlarge.querySelector('path').setAttribute('d', expanded
       ? 'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5' : 'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5');
   });
-  new IntersectionObserver(entries => {
-    visible = entries[entries.length - 1].intersectionRatio >= .28;
+  pageMotion.watchMedia(video, .28, onScreen => {
+    visible = onScreen;
     sync();
-  }, {threshold: [0,.28]}).observe(video);
+  });
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('motionchange', () => {
     requested = pageMotion.playing;

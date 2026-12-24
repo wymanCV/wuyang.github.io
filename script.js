@@ -9,6 +9,8 @@ window.pageMotion = (() => {
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const scenes = new Map();
   const visible = new Set();
+  let lastScroll = -Infinity;
+  window.addEventListener('scroll', () => { lastScroll = performance.now(); }, {passive: true});
   let playing = !preference.matches, frame;
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -56,6 +58,20 @@ window.pageMotion = (() => {
     watch(element, draw, interactive) {
       scenes.set(element, {draw, interactive, last: 0});
       observer.observe(element);
+    },
+    // Don't start downloading videos passed during a long scroll to another section.
+    watchMedia(element, threshold, update) {
+      let pending;
+      function enter() {
+        const remaining = 110 - (performance.now() - lastScroll);
+        if (remaining > 0) pending = setTimeout(enter, Math.ceil(remaining));
+        else update(true);
+      }
+      new IntersectionObserver(entries => {
+        clearTimeout(pending);
+        if (entries[entries.length - 1].intersectionRatio >= threshold) enter();
+        else update(false);
+      }, {threshold: [0, threshold]}).observe(element);
     },
     arrive(element, delay = 0, dy = 16) {
       if (!playing || preference.matches || !element) return;

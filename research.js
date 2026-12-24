@@ -120,11 +120,10 @@
       if (error.name !== 'AbortError') setPlayback(false);
     });
   }
-  new IntersectionObserver(entries => {
-    // Jumping between deep links can cross both thresholds in one update.
-    onScreen = entries[entries.length - 1].intersectionRatio >= .35;
+  pageMotion.watchMedia(screen, .35, visible => {
+    onScreen = visible;
     syncPreview();
-  }, {threshold: [0, .35]}).observe(screen);
+  });
   document.addEventListener('visibilitychange', syncPreview);
   document.addEventListener('motionchange', () => {
     requested = pageMotion.playing;
