@@ -284,7 +284,15 @@ summary::after { content: ''; width: 16px; height: 16px; background: linear-grad
 #news .fold summary { color: var(--blue); font-size: 15px; }
 .timeline li { grid-template-columns: 175px 1fr; padding: 10px 0; font-size: 15px; }
 .bio p { color: #c4ccdf; margin-bottom: 18px; line-height: 1.7; }
-.bio > p { font-size: 19px; letter-spacing: -.012em; }
+.bio > p { font-size: 19px; letter-spacing: -.012em; text-wrap: pretty; }
+.bio > .premise {
+  font: 500 clamp(24px, 2.35vw, 35px)/1.21 var(--display);
+  letter-spacing: -.04em; color: var(--ink); text-wrap: balance;
+  margin-bottom: .72em;
+}
+.premise em { font-style: normal; color: #95c4ff; }
+.bio strong { font-weight: 600; color: #f0f5ff; white-space: nowrap; }
+.bio a[href="#omni-stability"] { white-space: nowrap; }
 .bio > p:last-of-type { padding-bottom: 15px; }
 .bio .fold:first-of-type { border-top: 1px solid var(--line); }
 #about { border-bottom: 0; }
