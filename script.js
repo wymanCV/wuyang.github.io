@@ -64,7 +64,7 @@ window.pageMotion = (() => {
 (() => {
   const header = document.querySelector('header');
   const menu = document.querySelector('.menu');
-  const nav = Array.from(document.querySelectorAll('nav a'));
+  const nav = Array.from(header.querySelectorAll('#nav a'));
   const sections = nav.map(link => document.querySelector(link.hash));
   function updateNavigation() {
     header.classList.toggle('pinned', scrollY > 12);
@@ -163,41 +163,44 @@ window.pageMotion = (() => {
       query.focus({preventScroll: true});
     }
   });
-  // The original SVI demonstration runs when the visitor opens its paper.
-  // A manual pause is respected until they close and reopen the paper.
-  const svi = list.querySelector('#paper-svi video');
-  let previewPending = false;
-  let previewInView = false;
-  function maybePlayPreview() {
-    if (!previewPending || !previewInView || !pageMotion.playing || !svi.closest('details').open) return;
-    previewPending = false;
-    svi.play().catch(() => {}); // Native controls remain available if autoplay is blocked.
+  // Start selected demos once per opening. Scrolling back should respect a manual pause.
+  const previews = new Set(list.querySelectorAll('#paper-svi video, #paper-ttt2reel video'));
+  const pending = new Set();
+  const visible = new Set();
+  function maybePlayPreview(video) {
+    if (!visible.has(video) || !pending.has(video) || !pageMotion.playing) return;
+    if (!video.closest('details').open) return;
+    pending.delete(video);
+    video.play().catch(() => {}); // Native controls remain available if autoplay is blocked.
+  }
+  function queuePreview(video) {
+    if (!previews.has(video)) return;
+    if (pageMotion.playing && video.closest('details').open) pending.add(video);
+    else pending.delete(video);
+    maybePlayPreview(video);
   }
   const videoVisibility = new IntersectionObserver(entries => {
     entries.forEach(({target, isIntersecting, intersectionRatio}) => {
       if (!isIntersecting) target.pause();
-      if (target === svi) {
-        previewInView = intersectionRatio >= .4;
-        maybePlayPreview();
+      if (previews.has(target)) {
+        if (intersectionRatio >= .4) visible.add(target);
+        else visible.delete(target);
+        maybePlayPreview(target);
       }
     });
   }, {threshold: [0,.4]});
-  document.addEventListener('motionchange', () => {
-    previewPending = pageMotion.playing && svi.closest('details').open;
-    maybePlayPreview();
-  });
+  document.addEventListener('motionchange', () => previews.forEach(queuePreview));
   list.querySelectorAll('video').forEach(video => videoVisibility.observe(video));
   document.querySelectorAll('details').forEach(paper => {
     paper.addEventListener('toggle', () => {
       const video = paper.querySelector('video');
-      if (video === svi) previewPending = paper.open && pageMotion.playing;
       if (paper.open) {
         pageMotion.arrive(paper.querySelector('summary + *'), 0, -8);
         if (video && !video.poster) video.poster = video.dataset.poster;
-        if (video === svi) maybePlayPreview();
       } else {
         if (video) video.pause();
       }
+      queuePreview(video);
     });
   });
 

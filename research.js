@@ -5,7 +5,7 @@
       ['voxdet', 'VoxDet', 'Object boundaries', 'VoxDet groups 3D points around object centers to distinguish neighboring objects, even two cars parked side by side.'],
       ['dego', 'DeGO', 'Motion', 'DeGO models rigid and nonrigid motion separately to predict the space occupied by moving objects such as cars and pedestrians.'],
       ['soma', 'SOMA', 'Unseen objects', 'SOMA adapts to unfamiliar road scenes while distinguishing objects it knows from those it has never seen.'],
-      ['cliff', 'CLIFF', 'New categories', 'CLIFF teaches a detector to recognize new categories while retaining what it learned about earlier ones.']
+      ['sigma', 'SIGMA', 'Best Paper Finalist', 'SIGMA fills in missing categories and matches feature graphs to adapt an object detector from one domain to another.']
     ],
     understanding: [
       ['seetrek', 'See&Trek', 'Viewpoint changes', 'See&Trek pairs key views with camera motion to help models reason about where objects are as the viewpoint changes.'],
@@ -13,6 +13,8 @@
     ],
     generation: [
       ['svi', 'Stable Video Infinity', 'Long videos', 'SVI learns from its own errors to reduce drift and keep characters recognizable in long videos.', 'SVI'],
+      ['ttt2reel', 'TTT2Reel', 'Video memory', 'TTT2Reel updates its visual memory as it generates each segment. Follow a clownfish through a coral reef for two minutes.', '', 'A clownfish swimming through a coral reef for two minutes'],
+      ['rdm', 'RDM', 'One-step images', 'Representation Distribution Matching trains a one-step image generator. Compare it with its four-step teacher on the same prompt.'],
       ['everanimate', 'EverAnimate', 'Identity', 'EverAnimate preserves a character’s identity and restores visual detail over minutes of continuous animation.', '', 'An animated dancer in a bright room'],
       ['dr-nwm', 'DR-NWM', 'Geometry', 'DR-NWM uses reference views to preserve the geometry of a scene as the camera moves along a simulated route.', '', 'Side-by-side views of a simulated route'],
       ['surgvista', 'SurgVista', 'Tool interaction', 'SurgVista tracks where instruments contact tissue to simulate how the tissue moves in response.', '', 'Simulation of a surgical tool manipulating tissue'],
@@ -20,6 +22,9 @@
     ]
   };
   const icons = {
+    sigma: 'M16 3 19.8 11 29 12.2 22.4 18.5 24 28 16 23.5 8 28 9.6 18.5 3 12.2 12.2 11Z',
+    ttt2reel: 'M6 8h18v16H6zM11 4h17v16M20 28H2V12m11 1 6 3-6 3Z',
+    rdm: 'M21 3c.8 8 2 9.2 10 10-8 .8-9.2 2-10 10-.8-8-2-9.2-10-10 8-.8 9.2-2 10-10ZM8 16c.5 5.2 1 5.8 6.5 6.5C9 23 8.5 23.6 8 29c-.6-5.4-1.1-6-6.5-6.5C6.9 21.8 7.4 21.2 8 16Z',
     svi: 'M16 16C13 12 11 8 7.5 8c-8 0-8 16 0 16 7 0 10-16 17-16 8 0 8 16 0 16-3.5 0-5.5-4-8.5-8Z',
     everanimate: 'M16 3a4 4 0 1 0 .1 0M7 28v-5a9 9 0 0 1 18 0v5M1 25v-4q0-7 7-9m23 13v-4q0-7-7-9',
     'dr-nwm': 'M15 3 29 29 15 22 3 29 15 3Zm0 0v19',
@@ -34,6 +39,11 @@
     ['svi-river', 'River', 'A river flowing through a pine forest'],
     ['svi-turtle', 'Sea turtle', 'A sea turtle swimming over a coral reef']
   ];
+  const comparisons = [
+    ['25', 'Phoenix', 'a phoenix rising from embers'],
+    ['16', 'Manta ray', 'a manta ray under shafts of light'],
+    ['35', 'Steam train', 'a steam train on a misty viaduct']
+  ];
   const section = document.querySelector('#research');
   const chaptersBar = section.querySelector('.chapters');
   const $ = selector => section.querySelector(selector);
@@ -42,6 +52,7 @@
   const screen = $('.screen');
   const reel = $('.reel');
   const video = $('.demo');
+  const pair = $('.rdm-pair');
   const canvas = $('#spatial');
   const ctx = canvas.getContext('2d');
   const scrub = $('.scrub');
@@ -92,6 +103,7 @@
   });
 
   function syncPreview() {
+    if (current === 'rdm') return;
     playback.hidden = illustrative() && !pageMotion.playing;
     const run = onScreen && !document.hidden && requested && gate.hidden;
     if (illustrative()) {
@@ -198,11 +210,21 @@
   }
 
   function changeSample(direction) {
-    sample = (sample + direction + samples.length) % samples.length;
-    const [key, name, alt] = samples[sample];
+    const stills = current === 'rdm';
+    const collection = stills ? comparisons : samples;
+    sample = (sample + direction + collection.length) % collection.length;
+    const [key, name, alt] = collection[sample];
+    $('.samples span').textContent = name + '  ' + (sample + 1) + ' / ' + collection.length;
+    if (stills) {
+      pair.querySelectorAll('img').forEach((image,i) => {
+        image.src = 'images/rdm/' + (i ? 'student' : 'teacher') + '-' + key + '.jpg';
+        image.alt = (i ? 'One-step iRDM' : 'Four-step teacher') + ' image of ' + alt;
+      });
+      if (direction) pageMotion.arrive(pair, 0, 4);
+      return;
+    }
     resetVideo(key);
     video.setAttribute('aria-label', alt);
-    $('.samples span').textContent = name + '  ' + (sample + 1) + ' / ' + samples.length;
     showTime();
     if (direction) pageMotion.arrive($('.screen-content'), 0, 5);
     syncPreview();
@@ -213,7 +235,7 @@
   function select(chapter, id) {
     const [key, title, , story, short, alt] = chapters[chapter].find(row => row[0] === id) || chapters[chapter][0];
     if (current === key) return;
-    if (key === 'svi') sample = 0;
+    if (key === 'svi' || key === 'rdm') sample = 0;
     const oldTopic = topic;
     topic = chapter;
     current = key;
@@ -250,15 +272,26 @@
     clock = 0;
     panel.style.setProperty('--played', '0%');
     screen.dataset.scene = key;
-    $('.samples').hidden = current !== 'svi';
+    const stills = current === 'rdm';
+    pair.hidden = !stills;
+    $('.samples').hidden = current !== 'svi' && !stills;
+    $('.samples').setAttribute('aria-label', stills ? 'RDM comparisons' : 'Stable Video Infinity samples');
+    $('.previous').setAttribute('aria-label', stills ? 'Previous RDM comparison' : 'Previous SVI video');
+    $('.next').setAttribute('aria-label', stills ? 'Next RDM comparison' : 'Next SVI video');
     gate.hidden = current !== 'surgvista';
-    $('.media-bar').hidden = !gate.hidden;
-    video.hidden = illustrative();
+    $('.media-bar').hidden = !gate.hidden || stills;
+    video.hidden = illustrative() || stills;
     canvas.hidden = !illustrative();
     scrub.hidden = enlarge.hidden = $('.timestamp').hidden = illustrative();
+    if (stills) {
+      resetVideo();
+      changeSample(0);
+      return;
+    }
     if (illustrative()) {
       resetVideo();
-      canvas.setAttribute('aria-label', topic === 'perception' ? 'Illustration of a 3D scan separating two cars' : 'Illustration of camera viewpoints around a room');
+      canvas.setAttribute('aria-label', key === 'sigma' ? 'Illustration of corresponding object categories being matched across two feature graphs' :
+        topic === 'perception' ? 'Illustration of a 3D scan of a street' : 'Illustration of camera viewpoints around a room');
       $('.media-label').textContent = title + ' · Concept illustration';
       draw();
     } else {
@@ -297,7 +330,9 @@
       select(key);
       revealChapter(true, behavior);
     } else if (key.startsWith('demo-')) {
-      const work = key.slice(5);
+      // Preserve the old fourth slot if an open page reloads after the update.
+      const work = key === 'demo-cliff' ? 'sigma' : key.slice(5);
+      if (key === 'demo-cliff') history.replaceState(null, '', '#demo-sigma');
       const found = Object.keys(chapters).find(name => chapters[name].some(row => row[0] === work));
       if (found) {
         select(found, work);

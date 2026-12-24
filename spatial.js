@@ -105,9 +105,9 @@
 
   function street(ctx, w, h, t, work) {
     const rnd = randomSequence();
-    const motion = work === 'dego', rain = work === 'soma', focus = work === 'cliff';
+    const motion = work === 'dego', rain = work === 'soma';
     const [yaw,pitch,distance,zoom] = motion ? [1.14,.64,35,1.1] : rain ? [.46,.28,16,1.06] :
-      focus ? [.83,.235,20,1.64] : [.65,.36,15,1];
+      [.65,.36,15,1];
     const scale = Math.min(w / 13.4, h / 7.75)*zoom;
     const view = camera(ctx,w,h,yaw+.042*sin(t*.47),pitch+.016*cos(t*.53),distance,scale,w*.542,h*.586);
     const {p, shape, path, dot, light, gradient, u} = view;
@@ -178,9 +178,8 @@
       const at = ([a,b,c]) => [x+a,b,z+c];
       const stroke = (pts,color,weight) => path(pts.map(at),color,weight);
       const paint = (pts,fill,color,weight) => shape(pts.map(at),fill,color,weight);
-      const edge = focus ? '#d6ff88' : amber ? '#ffc678' : '#5ff9ed';
-      const palette = focus ? ['#813aeaaa','#8c71fa','#b4acff','#ffe6ff'] :
-        amber ? ['#287fcbb0','#369aea','#5fd8fd','#aee7ff'] :
+      const edge = amber ? '#ffc678' : '#5ff9ed';
+      const palette = amber ? ['#287fcbb0','#369aea','#5fd8fd','#aee7ff'] :
         ['#0a7daeac','#1aacd6','#1ee9e0','#8bffff'];
       const corner = (a,b,c) => [a*1.12,b*1.91,c*2.49];
       for (let y of [0,1]) {
@@ -317,22 +316,103 @@
         ctx.lineTo(w*x-len*.27,h*y+len);
       }
       ctx.stroke();
-    } else if (focus) {
-      ctx.fillStyle = '#0f093699';
-      ctx.fillRect(0,0,w,h);
-      const lightSource = [0,4,0];
-      const beam=gradient(lightSource,[0,.04,0],'#b2ffa802','#a1f9da08');
-      for(let i=0;i<9;i++) {
-        const z=2.1+.14*i;
-        shape([lightSource,[-1.65,.04,-z],[1.65,.04,z]],beam);
-      }
-      light([0,0,0],3.6,'#8a63ff',.52,.28);
-      car(0,.12*sin(t*.6),false);
     } else {
       car(1.73,3.31+.42*sin(t*.57),true);
       car(-1.37,-2.1+.19*sin(.63*t),false);
     }
   }
+  // SIGMA first completes missing categories, then aligns the two feature graphs.
+  function graphMatching(ctx, w, h, t) {
+    ctx.save();
+    ctx.translate(w*.52, h*.47);
+    const unit = Math.min(w/650,h/370);
+    ctx.scale(unit, unit);
+    const colors = ['#57e5ea','#ffbb67','#a794ff','#8af0a9'];
+    const phase = (t+1.1)%8;
+    const clamp = v => Math.max(0,Math.min(1,v));
+    const fill = clamp((phase-1.5)*.72)*clamp((7.9-phase)*1.7);
+    const centers = [
+      [[-204,-43],[-130,-66],[-113,23],[-185,59]],
+      [[127,-70],[196,-16],[165,66],[97,12]]
+    ];
+    function halo(x,y,r,color,power) {
+      const light=ctx.createRadialGradient(x,y,0,x,y,r);
+      light.addColorStop(0,color); light.addColorStop(1,color+'00');
+      ctx.fillStyle=light;
+      ctx.globalAlpha=power;
+      ctx.fillRect(x-r,y-r,2*r,2*r);
+      ctx.globalAlpha=1;
+    }
+    function dot(x,y,size,color) {
+      ctx.beginPath(); ctx.arc(x,y,size,0,tau);
+      ctx.fillStyle=color; ctx.fill();
+    }
+    for (let x=-306;x<=306;x+=15) for (let y=-180;y<=180;y+=15) dot(x,y,.85,'#6fb8e328');
+    const graphs=centers.map((classes,side) => {
+      const x0=side ? 150 : -157;
+      halo(x0,0,196,side ? '#6142ef' : '#107be0',.24);
+      ctx.fillStyle='#cce8ff';
+      ctx.font='550 '+Math.max(16,11/unit)+'px "DM Sans", sans-serif';
+      ctx.textAlign='center';
+      ctx.fillText(side ? 'Target' : 'Source',x0,-132);
+      const nodes=[];
+      classes.forEach(([cx,cy],type) => {
+        const missing=type===1-side;
+        const strength=missing?fill:1;
+        const ox=cx+5*cos(t*.56+type*2+side), oy=cy+5*sin(t*.65+type+side*4);
+        const color=colors[type];
+        halo(ox,oy,62,color,.17*strength);
+        if(missing) {
+          ctx.beginPath(); ctx.arc(ox,oy,35+1.5*sin(3*t),0,tau);
+          ctx.setLineDash([3,5]); ctx.strokeStyle=color;
+          ctx.lineWidth=1.5; ctx.globalAlpha=1-.86*fill; ctx.stroke();
+          ctx.setLineDash([]); ctx.globalAlpha=1;
+        }
+        for(let i=0;i<7;i++){
+          const angle=tau*i/6+type*1.7+side*.92+t*.095;
+          const r=i===6?0:23+5*cos(i*4+type+side*.7+t*.49);
+          nodes.push({x:ox+r*cos(angle),y:oy+r*sin(angle),type,strength,center:i===6});
+        }
+      });
+      for (const [i,a] of nodes.entries()) for (const b of nodes.slice(i+1)) {
+        const same=a.type===b.type;
+        if(!same && !(a.center || b.center)) continue;
+        ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+        ctx.strokeStyle=same ? colors[a.type] : '#a5daff';
+        ctx.globalAlpha=Math.min(a.strength,b.strength)*(same ? .46 : .16);
+        ctx.lineWidth=same ? 1.12 : .8; ctx.stroke();
+      }
+      ctx.globalAlpha=1;
+      return nodes;
+    });
+    // Curves carry correspondences between nodes of the same category.
+    for (const [i,a] of graphs[0].entries()) {
+      if(i%7!==6 && i%7!==2 && i%7!==0) continue;
+      const b=graphs[1][i], color=colors[a.type];
+      const strength=Math.min(a.strength,b.strength);
+      if(!strength) continue;
+      const shift=7*(i%7-3);
+      const x1=a.x+(b.x-a.x)*.43, y1=a.y+shift;
+      const x2=b.x-(b.x-a.x)*.43, y2=b.y-shift;
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.bezierCurveTo(x1,y1,x2,y2,b.x,b.y);
+      ctx.strokeStyle=color; ctx.lineWidth=a.center ? 1.7 : 1;
+      ctx.globalAlpha=strength*(a.center ? .76 : .24); ctx.stroke();
+      const u=(t*.34+i*.431)%1, v=1-u;
+      const x=v**3*a.x+3*v*v*u*x1+3*v*u*u*x2+u**3*b.x;
+      const y=v**3*a.y+3*v*v*u*y1+3*v*u*u*y2+u**3*b.y;
+      halo(x,y,15,color,.65*strength);
+      ctx.globalAlpha=strength; dot(x,y,a.center ? 3.1 : 1.7,'#ffffff');
+    }
+    for(const nodes of graphs) for(const n of nodes) {
+      const color=colors[n.type], r=n.center ? 7.7 : 4.4;
+      halo(n.x,n.y,r*3,color,n.strength*.43);
+      ctx.globalAlpha=n.strength;
+      dot(n.x,n.y,r+1.3,'#0c2347'); dot(n.x,n.y,r,color);
+      dot(n.x-r*.19,n.y-r*.32,r*.41,'#ffffffbd');
+    }
+    ctx.restore();
+  }
+
   function room(ctx, w, h, t, work) {
     const rnd = randomSequence();
     const reconstruct = work === 'ir3d-bench';
@@ -576,7 +656,8 @@
     ctx.fillStyle = '#081324';
     ctx.fillRect(0,0,w,h);
     ctx.lineJoin = ctx.lineCap = 'round';
-    if (chapter === 'perception') street(ctx, w, h, t, work);
+    if (work === 'sigma') graphMatching(ctx, w, h, t);
+    else if (chapter === 'perception') street(ctx, w, h, t, work);
     else room(ctx, w, h, t, work);
     const veil = ctx.createLinearGradient(0,0,w,0);
     veil.addColorStop(0,'#080d17');

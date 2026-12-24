@@ -1,0 +1,150 @@
+/* The inline comparison is a single film so both views always share a frame. */
+.glimmer {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: 1fr 47%; align-items: center;
+  padding: clamp(32px,3.1vw,48px) 6% clamp(15px,1.6vw,24px);
+  border-radius: 26px; border: 1px solid #c0fff82e;
+  background: radial-gradient(ellipse 51% 90% at 0 75%,#02413780,transparent),
+              radial-gradient(ellipse 39% 92% at 94% 44%,#502e7b61,transparent),
+              linear-gradient(130deg,#030d14,#08131e 50%,#090c1b);
+}
+.glimmer-sky {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1;
+  /* Keep moving highlights clear of the text, including during pointer interaction. */
+  --falloff: radial-gradient(ellipse 26% 40% at 23% 50%, #0001 45%, #0004 74%, #000 100%);
+  -webkit-mask-image: var(--falloff); mask-image: var(--falloff);
+}
+.glimmer-copy { padding-bottom: 6%; }
+.glimmer-kicker {
+  display: flex; align-items: center; gap: 13px; font-size: clamp(10px,.82vw,12px);
+  font-weight: 650; line-height: 1.4; text-transform: uppercase; letter-spacing: .16em; color: #93f7d9;
+}
+.glimmer-kicker span { color: #c3cedd; display: inline-flex; align-items: center; gap: inherit; }
+.glimmer-kicker span::before { content: ''; width: 3px; height: 3px; border-radius: 50%; background: #82b7c5; }
+.glimmer h3 {
+  position: relative; width: fit-content; letter-spacing: -.07em;
+  font: 650 clamp(65px,7.65vw,114px)/1.13 'DM Sans', sans-serif; margin: .1em 0 .18em -.04em;
+  background: linear-gradient(104deg,#afffe1,#f8ffff 42%,#c6edff 72%,#cbadff);
+  background-clip: text; -webkit-text-fill-color: transparent; color: #e3fff9;
+  filter: drop-shadow(0 6px 26px #9eeaff2c);
+}
+.glimmer h3 svg {
+  position: absolute; right: -.39em; top: .11em; height: .32em; width: .32em; color: #e3eaff;
+  filter: drop-shadow(0 0 8px #a6adff); animation: glint 5s ease-in-out infinite;
+}
+@keyframes glint { 50% { transform: rotate(35deg) scale(.62); opacity: .72; } }
+.glimmer-intro {
+  max-width: 21em; color: #d2dbe8; font-size: clamp(16px,1.38vw,21px); line-height: 1.48;
+  letter-spacing: -.019em; text-wrap: balance; text-shadow: 0 1px 9px #020818;
+}
+.glimmer-actions, .glimmer-actions a, .glimmer-bar, .glimmer-bar a, .glimmer-bar h2 {
+  display: flex; align-items: center;
+}
+.glimmer-actions { margin-top: clamp(22px,2.5vw,38px); gap: clamp(18px,2vw,32px); }
+.glimmer-actions a {
+  min-height: 46px; gap: 9px; font-size: 15px; letter-spacing: -.016em; font-weight: 650;
+}
+.glimmer-open {
+  padding: 0 21px; color: #031914; border-radius: 40px; background: linear-gradient(110deg,#baffdd,#defff2);
+  transition: box-shadow .25s, transform .25s;
+}
+.glimmer-open:hover { box-shadow: 0 0 30px #60ffc742; transform: translateY(-2px); }
+.glimmer-actions .icon, .glimmer-bar a .icon { width: 16px; height: 16px; }
+.glimmer-paper { text-shadow: 0 1px 6px #071323, 0 0 14px #071323; }
+.glimmer-paper:hover, .glimmer-bar a:hover { color: #abffde; }
+.glimmer-demo { width: 100%; margin: 0; min-width: 0; }
+.glimmer-pair {
+  position: relative; isolation: isolate; aspect-ratio: 768/624; touch-action: pan-y pinch-zoom;
+  filter: drop-shadow(0 10px 24px #0006);
+}
+.glimmer-pair video { position: absolute; display: block; width: 100%; height: 100%; clip-path: url(#glimmer-cut); }
+.glimmer-pair::before, .glimmer-pair::after {
+  position: absolute; z-index: 1; content: ''; pointer-events: none; inset: 0 51.9% 0 0;
+  border-radius: 9.15% / 5.42%; box-shadow: inset 0 0 0 1px #ffffff49, inset 0 30px 52px -32px #000a;
+}
+.glimmer-pair::after { inset: 0 0 0 51.9%; box-shadow: inset 0 0 0 1px #befee3aa, inset 0 30px 52px -32px #000a; }
+.glimmer-pair span, .glimmer-play {
+  display: flex; align-items: center; justify-content: center; position: absolute; z-index: 2;
+  color: #fff; background: #03111db5; border: 1px solid #ffffff45;
+  border-radius: 40px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.glimmer-pair span {
+  top: 4%; left: 3.2%; font-size: clamp(11px,.94vw,14px); line-height: 1;
+  padding: .5em .85em; gap: 4px; font-weight: 550;
+}
+.glimmer-pair .glimmer-result { left: 55.1%; background: #092921ca; color: #c6ffe9; border-color: #c5ffe757; }
+.glimmer-result .icon { width: 1em; height: 1em; }
+.glimmer-arrow {
+  position: absolute; inset: 50% auto auto 50%; transform: translate(-50%,-50%); z-index: 2;
+  background: #08121cef; border: 1px solid #c8f9ff9c; border-radius: 50%; box-shadow: 0 0 20px #76ffd251;
+  width: 10%; height: auto; aspect-ratio: 1; color: #b8ffea; padding: 2.2%; pointer-events: none;
+}
+.glimmer-play { width: 39px; height: 39px; bottom: 4%; right: 3.2%; }
+.glimmer-play:hover { background: #061829; }
+.glimmer-play .icon { width: 16px; height: 16px; }
+.glimmer-demo figcaption {
+  margin: 12px auto 0; display: flex; justify-content: center; align-items: center;
+  font-size: 15px; letter-spacing: -.01em; font-weight: 500;
+}
+.glimmer-demo figcaption button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: #bdc9e2; }
+.glimmer-demo figcaption button:hover { color: #a8ffde; background: #ecffff0e; }
+.glimmer-demo figcaption button:first-child { transform: rotate(180deg); }
+.glimmer-scene { width: 11.5em; text-align: center; color: #dce8f6; }
+
+/* The real project site is mounted only while its viewer is open. */
+html:has(#glimmer-viewer[open]) { overflow: hidden; }
+#glimmer-viewer {
+  position: fixed; inset: 0; margin: auto; width: min(95vw,1600px); max-width: none;
+  height: 93vh; height: 93dvh; max-height: none; padding: 0; border-radius: 20px; overflow: hidden;
+  border: 1px solid #b9f9f242; background: #050607; color: var(--ink); box-shadow: 0 24px 100px #000b;
+}
+#glimmer-viewer[open] { display: flex; flex-direction: column; }
+#glimmer-viewer::backdrop { background: #020711dc; backdrop-filter: blur(9px); }
+.glimmer-bar { flex: none; padding: 8px 16px 8px 22px; gap: 20px; background: #0b1320; border-bottom: 1px solid var(--line); }
+.glimmer-bar h2 { font-size: 20px; letter-spacing: -.045em; gap: 9px; }
+.glimmer-bar h2 svg { color: #a9ffdf; width: 21px; height: 21px; }
+.glimmer-bar a { margin-left: auto; font-size: 14px; gap: 6px; color: #ced9e8; min-height: 40px; }
+.glimmer-bar button { width: 40px; height: 40px; display: grid; place-items: center; background: #ffffff0e; border-radius: 50%; }
+.glimmer-bar button:hover { background: #ffffff20; }
+.glimmer-window { position: relative; flex: 1; min-height: 0; }
+.glimmer-window iframe { display: block; position: absolute; width: 100%; height: 100%; border: 0; inset: 0; color-scheme: dark; }
+.glimmer-window p { position: absolute; inset: 0; display: grid; place-content: center; background: #05080d; color: #c1eddf; padding: 24px; text-align: center; pointer-events: none; }
+
+@media (max-width: 1080px) {
+  .glimmer { padding-inline: 4.6%; }
+  .glimmer-intro { max-width: 19em; }
+  .glimmer h3 { font-size: 7.9vw; }
+}
+@media (max-width: 850px) {
+  .glimmer-copy { padding-bottom: 8%; }
+  .glimmer-intro { max-width: 17.5em; }
+  .glimmer-actions a { min-height: 43px; font-size: 14px; }
+  .glimmer-open { padding-inline: 16px; }
+  .glimmer-demo figcaption { font-size: 14px; margin-top: 8px; }
+}
+@media (max-width: 760px) {
+  .glimmer { grid-template-columns: minmax(0,1fr); padding: 32px 5% 10px; border-radius: 20px; gap: 26px; }
+  .glimmer-sky { --falloff: radial-gradient(ellipse 57% 24% at 50% 24%, #0001 58%, #0003 78%, #000 100%); }
+  .glimmer-copy { text-align: center; padding: 0; }
+  .glimmer-kicker, .glimmer-actions { justify-content: center; }
+  .glimmer h3 { margin: 7px auto 9px; font-size: clamp(53px,15vw,84px); }
+  .glimmer-intro { font-size: clamp(15px,3.6vw,17px); max-width: 21em; margin-inline: auto; }
+  .glimmer-actions { margin-top: 19px; gap: 21px; }
+  .glimmer-demo { max-width: 420px; margin: auto; }
+  .glimmer-demo figcaption { margin-top: 5px; }
+  .glimmer-play { height: 34px; width: 34px; }
+  .glimmer-play::after { position: absolute; content: ''; inset: -5px; }
+  #glimmer-viewer { border: 0; border-radius: 0; width: 100%; height: 100dvh; }
+  .glimmer-bar { padding: calc(7px + env(safe-area-inset-top)) 10px 7px 14px; gap: 10px; }
+  .glimmer-bar h2 { font-size: 17px; gap: 5px; }
+  .glimmer-bar a { font-size: 13px; gap: 4px; }
+  .glimmer-bar button { width: 44px; height: 44px; }
+}
+@media (max-width: 365px) {
+  .glimmer { padding-top: 24px; gap: 19px; }
+  .glimmer-actions { gap: 12px; }
+  .glimmer-actions a { font-size: 13px; gap: 6px; }
+  .glimmer-intro { font-size: 14px; }
+  .glimmer-kicker { font-size: 9px; }
+  .glimmer-demo figcaption { font-size: 13px; }
+}

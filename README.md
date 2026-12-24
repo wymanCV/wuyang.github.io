@@ -12,12 +12,17 @@
 - Open `#omni-stability` for the model view with object tracks, flight predictions and a feedback path. The equation uses native MathML in `index.html`. Edit the first set of captions there and the second in `overview.js`, which draws all three scenes locally.
 - `research.js` defines the AI Stability chapters, project summaries and SVI video choices. Each project ID corresponds to a paper. The showcase reads venue, honors and links directly from the archive. Open a chapter via `#perception`, `#understanding` or `#generation`, or link directly to a demo via `#demo-everanimate`.
 - The Stable Video Infinity gallery uses silent clips from the author's presentation materials. The lead clip is the 832 × 464 source sequence that corresponds to the original `images/ironman.gif`. It also plays when `#paper-svi` opens with motion enabled. The other examples show elephants, a river and a sea turtle. The other generation demos use existing project media. The overview, perception and understanding scenes are illustrations. See the linked papers for experimental figures.
+- The [TTT2Reel demo](https://anon-submission-01.github.io/ttt2reel-demo/) at `#demo-ttt2reel` shows the full two-minute clownfish sequence. The [RDM comparisons](https://alan-lanfeng.github.io/rdm/) at `#demo-rdm` use matching teacher and student images. Keep both images for each prompt together when updating `images/rdm/`.
+- The [SIGMA](https://github.com/CityU-AIM-Group/SIGMA) graph matching animation is a concept illustration. The paper figure and award are in `#paper-sigma`. The previous `#demo-cliff` bookmark opens SIGMA. The CLIFF paper remains at `#paper-cliff`.
+- The Product section at `#product` shows three silent seven-second excerpts from the [Glimmer](https://glimmer-antgroup.github.io/glimmer/) supplementary materials. Each file in `video/glimmer/` pairs the camera view and generated result in one frame to keep them synchronized. Edit the scene list in `product.js` and the default poster and external link in `index.html`. The full project site loads only when the visitor opens the viewer.
 - The portrait displays `images/me.webp` inside a circular frame and links to `images/me.png`. The WebP matches the original dimensions. No subject mask is required.
 - `script.js` coordinates navigation, the archive, the animation clock and motion preferences. `scene.js` draws the hero and lower sections. `spatial.js` draws the research illustrations. The global pause control covers automatic playback and motion.
 
 ## Verification
 
 Check mobile and desktop layouts. Try keyboard navigation between chapters, sample selection and seeking, project deep links, the reduced-motion preference, filtering and expanding papers, and the original photo and CV links. Video previews load only for the selected project when in view. The surgical simulation requires a separate play action.
+
+Follow both ICLR 2027 News links and search for `ICLR 2027` in Publications. In Product, switch scenes while paused, resume, open Glimmer, and close it with Escape. Check that the viewer releases its frame and returns focus to the launch link.
 
 ## Credits
 

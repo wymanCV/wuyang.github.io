@@ -341,6 +341,17 @@ footer a:hover, .bio a:hover { color: #8abaff; }
   .motion { margin-right: 3px; }
   .contact { padding-inline: 10px; }
 }
+/* Keep the six main links clear of the controls on smaller laptops. */
+@media (min-width: 761px) and (max-width: 1180px) {
+  nav { position: static; transform: none; margin-inline: auto; gap: clamp(14px, 6vw - 34px, 34px); }
+  .brand { margin-right: clamp(0px, 40vw - 334px, 140px); }
+  .motion { margin-left: 0; }
+}
+@media (min-width: 761px) and (max-width: 1024px) {
+  nav a { font-size: 14px; }
+  .contact { font-size: 13px; padding-inline: 10px; gap: 8px; }
+  .motion { margin-right: 5px; }
+}
 @media (min-width: 761px) and (max-height: 825px) {
   :root { --header: 66px; --stage: clamp(354px,49svh,401px); }
   .intro { padding-block: 16px 43px; }
@@ -698,9 +709,10 @@ html.still { scroll-behavior: auto; }
   .destinations a::after { margin-left: 3px; }
   .destinations a:last-child::after { display: inline; }
   .reel { display: grid; grid-template-columns: repeat(2,1fr); }
-  #showcase[data-topic="generation"] .reel { grid-template-columns: repeat(6, 1fr); }
-  #showcase[data-topic="generation"] .reel button { grid-column: span 2; padding-inline: 3px; }
-  #showcase[data-topic="generation"] .reel button:nth-last-child(-n+2) { grid-column: span 3; }
+  #showcase[data-topic="generation"] .reel { grid-template-columns: repeat(12,minmax(0,1fr)); gap: 6px; }
+  #showcase[data-topic="generation"] .reel > * { grid-column: span 3; padding-inline: 1px; }
+  #showcase[data-topic="generation"] .reel > :nth-child(-n+3) { grid-column: span 4; }
+  #showcase[data-topic="generation"] .reel span { font-size: clamp(11px,3.21vw,14px); letter-spacing: -.035em; }
   .reel span { font-size: 13px; }
   .side { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
   .split .side h2 { margin-bottom: 0; }
@@ -743,4 +755,53 @@ html.still { scroll-behavior: auto; }
 @media (max-width: 375px) {
   .stage-copy { padding: 14px 15px 17px; }
   .stage-copy h3 { font-size: 27px; }
+}
+
+/* Seven generation projects fit on one desktop row or two compact mobile rows. */
+@media (min-width: 761px) {
+  #showcase[data-topic="generation"] .reel { gap: clamp(7px,.7vw,11px); }
+  #showcase[data-topic="generation"] .reel > * { padding-inline: clamp(7px,.8vw,12px); gap: clamp(5px,.6vw,10px); }
+  #showcase[data-topic="generation"] .reel span { font-size: clamp(13px,1.14vw,16px); }
+  #showcase[data-topic="generation"] .reel svg { width: clamp(18px,1.66vw,25px); }
+}
+@media (min-width: 761px) and (max-width: 1210px) {
+  #showcase[data-topic="generation"] .reel svg { display: none; }
+  #showcase[data-topic="generation"] .reel > * { justify-content: center; text-align: center; padding-inline: 3px; }
+  #showcase[data-topic="generation"] .reel small { font-size: 11px; }
+}
+@media (max-width: 360px) {
+  #showcase[data-topic="generation"] .reel { gap: 4px; }
+  #showcase[data-topic="generation"] .reel span { font-size: 10.75px; }
+}
+.reel button[data-work="sigma"] :is(small, svg) { color: #f9ca82; }
+.reel button[data-work="sigma"] svg { fill: #f9ca8221; }
+@media (max-width: 760px) {
+  .reel button[data-work="sigma"] { gap: 6px; }
+  .reel button[data-work="sigma"] svg { display: block; width: 16px; height: 16px; }
+}
+#paper-ttt2reel video { aspect-ratio: 26 / 15; }
+.rdm-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.rdm-pair figure { position: relative; margin: 0; min-width: 0; }
+.rdm-pair img { width: 100%; height: auto; display: block; border-radius: 8px; }
+.rdm-pair figcaption {
+  position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  font-size: 13px; line-height: 1.4; letter-spacing: -.01em; font-weight: 550; color: white;
+  border: 1px solid #ffffff38; border-radius: 40px; padding: 5px 12px; background: #09101eda;
+}
+.rdm-pair figure:last-child figcaption { color: #baffec; }
+.screen[data-scene="rdm"] { background: #090f1e; }
+.screen[data-scene="rdm"] .screen-content::after { display: none; }
+.screen .rdm-pair { position: absolute; inset: 12px 12px 59px; }
+.screen .rdm-pair img { position: absolute; height: 100%; object-fit: contain; }
+.screen[data-scene="rdm"] .samples {
+  bottom: 9px; top: auto; right: 50%; transform: translateX(50%); background: #1d293e;
+}
+.paper-media.rdm-pair figcaption { font-size: 11px; padding: 4px 8px; }
+@media (max-width: 980px) {
+  .rdm-pair figcaption { font-size: 11px; padding: 4px 9px; bottom: 6px; }
+  .screen .rdm-pair { inset: 7px 7px 54px; }
+}
+@media (max-width: 760px) {
+  .screen[data-scene="rdm"]::before { aspect-ratio: 1.55; }
+  .screen .rdm-pair { inset: 9px 9px 53px; }
 }
