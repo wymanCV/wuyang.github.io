@@ -422,6 +422,7 @@ footer a:hover, .bio a:hover { color: #8abaff; }
   h1 { font-size: clamp(74px,8.4svh,110px); margin-inline: auto; }
   .role { font-size: clamp(21px,2.13svh,27px); }
   .focus { max-width: 29em; margin-inline: auto; font-size: clamp(16px,1.7svh,19px); }
+  .profile-notes { padding-bottom: 6svh; }
 }
 @media (max-width: 760px) {
   :root { --header: 64px; }
