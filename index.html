@@ -14,12 +14,14 @@
   <link rel="preload" href="images/me.webp" as="image">
   <link rel="stylesheet" href="stylesheet.css?v=10">
   <link rel="stylesheet" href="product.css?v=2">
-  <script defer src="script.js?v=6"></script>
+  <link rel="stylesheet" href="journey.css?v=1">
+  <script defer src="script.js?v=7"></script>
   <script defer src="scene.js?v=2"></script>
   <script defer src="spatial.js?v=2"></script>
   <script defer src="research.js?v=5"></script>
   <script defer src="overview.js?v=5"></script>
   <script defer src="product.js?v=3"></script>
+  <script defer src="journey.js?v=1"></script>
 </head>
 <body>
   <a href="#research" class="skip">Skip to research</a>
@@ -125,7 +127,10 @@
           <p><a href="#paper-svi" title="Stable Video Infinity">SVI</a> has drawn widespread community interest, earning <a href="https://github.com/vita-epfl/Stable-Video-Infinity"><strong>2.6k+ GitHub stars</strong></a>. <a href="#paper-sigma">SIGMA</a> was a <strong>CVPR 2022 Best Paper Finalist</strong>. <a href="https://resources.paperdigest.org/2025/09/most-influential-aaai-papers-2025-09-version/" title="Most Influential AAAI Papers · September 2025">Paper Digest</a> ranked <a href="#paper-u-kan">U-KAN</a> <strong>#1</strong> among AAAI&nbsp;2025 papers by influence.</p>
         </section>
         <section aria-labelledby="industry-title">
-          <div class="note-heading"><h2 id="industry-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5Zm-9 10 9 5 9-5M3 17l9 5 9-5"/></svg>Industry &amp; mentorship</h2></div>
+          <div class="note-heading">
+            <h2 id="industry-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5Zm-9 10 9 5 9-5M3 17l9 5 9-5"/></svg>Industry &amp; mentorship</h2>
+            <a href="#experience" aria-label="View map of my experience and education">View map <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
+          </div>
           <p>I founded <a href="#scholago">ScholaGO</a>, a seed-funded Hong Kong startup. As a <strong>core contributor</strong> to <a href="#product">Glimmer</a> at Ant Group, I helped deploy it at enterprise scale. I’ve run experiments on clusters with <strong>1,000+ GPUs</strong> and mentored <strong>10+ PhD students</strong>.</p>
         </section>
       </div>
@@ -1358,16 +1363,103 @@
         <p>Human invention begins with our ability to imagine something that has never existed and reason about how it would work.</p>
         <p>I build <strong>generative AI</strong> to extend that ability. My work on <a href="#generation">video&nbsp;generation and world&nbsp;models</a> focuses on keeping simulated worlds coherent as they evolve and respond to our actions.</p>
         <p>I pursue <a href="#omni-stability">Omni-Stability</a> so we can explore possible futures before we choose which to build.</p>
-        <details class="fold">
-          <summary>Experience &amp; education</summary>
+      </div>
+
+      <section id="experience" aria-labelledby="experience-title">
+        <div class="journey-head">
+          <h3 id="experience-title">Experience &amp; education</h3>
+          <div class="journey-tools" hidden>
+            <div class="map-views" role="group" aria-label="Map view">
+              <button type="button" aria-pressed="true" data-view="world">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18Z"/></svg>World
+              </button>
+              <button type="button" aria-pressed="false" data-view="asia">East Asia</button>
+            </div>
+            <button type="button" class="play-route">
+              <svg class="icon" aria-hidden="true"><use href="#play"/></svg><span>Play route</span>
+            </button>
+          </div>
+        </div>
+        <div class="atlas">
+          <div class="map-field">
+            <div class="map-layer">
+              <div class="map-window">
+                <img class="map-base world" width="1000" height="500" loading="lazy" src="images/journey-world.svg" alt="World map showing the route from Tianjin to Suzhou, Hong Kong, Lausanne and Hangzhou.">
+                <img class="map-base asia" width="1000" height="500" loading="lazy" src="images/journey-east-asia.svg" alt="East Asia with a connection to Lausanne in Switzerland." aria-hidden="true">
+              </div>
+              <svg class="map-ink" viewBox="0 0 1000 500" aria-hidden="true">
+                <defs>
+                  <radialGradient id="map-glow">
+                    <stop stop-color="#ecffff"/><stop offset=".25" stop-color="#79eeff" stop-opacity=".85"/><stop offset="1" stop-color="#46aaff" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <g class="route-arcs">
+                  <path d="M785.26 130.73 Q817 128 802.22 154.5"/>
+                  <path d="M802.22 154.5 Q773 155 793.09 182.04"/>
+                  <path d="M793.09 182.04 Q663 -50 515.62 108.26"/>
+                  <path d="M515.62 108.26 Q642 206 802.1 157.71"/>
+                </g>
+                <g class="map-leaders"></g>
+                <g class="map-points"></g>
+                <g class="route-light" visibility="hidden">
+                  <path class="route-trail" fill="none" stroke="#cdffff" stroke-width="2.8" stroke-linecap="round"/>
+                  <g class="route-arrow">
+                    <circle r="17" fill="url(#map-glow)"/>
+                    <path d="M9 0 -6 -5 -3 0 -6 5Z" fill="#f5ffff"/>
+                  </g>
+                </g>
+              </svg>
+              <div class="city-labels" role="group" aria-label="Cities on the map"></div>
+            </div>
+          </div>
+          <div class="map-stories" id="city-details">
+            <article aria-hidden="true">
+              <span>Sep 2016 – Jun 2020</span>
+              <h4>Tianjin</h4>
+              <div><a href="https://en.tju.edu.cn/">Tianjin University</a> Bachelor’s in Communication Engineering</div>
+            </article>
+            <article aria-hidden="true">
+              <span>Sep 2019 – Jun 2020</span>
+              <h4>Suzhou</h4>
+              <div><a href="https://en.nusri.cn/">NUS (Suzhou) Research Institute</a> Exchange in Electrical and Computer Engineering</div>
+            </article>
+            <article aria-hidden="true">
+              <span>Sep 2020 – Feb 2025</span>
+              <h4>Hong Kong</h4>
+              <div><a href="https://www.cityu.edu.hk/" title="City University of Hong Kong">CityU</a> Ph.D.</div>
+              <div><a href="https://www.cuhk.edu.hk/en/" title="The Chinese University of Hong Kong">CUHK</a> Postdoctoral Researcher</div>
+              <div><a href="#scholago">ScholaGO</a> Founder</div>
+            </article>
+            <article aria-hidden="true">
+              <span>Feb 2025 – Jun 2026</span>
+              <h4>Lausanne</h4>
+              <div><a href="https://vita.epfl.ch/">EPFL · VITA Lab</a> Research Scientist in Robotics and Computer Vision</div>
+            </article>
+            <article>
+              <span>Jun 2026 – Present</span>
+              <h4>Hangzhou</h4>
+              <div><a href="https://www.antgroup.com/en">Ant Group</a> Staff Research Scientist</div>
+            </article>
+            <svg class="skyline" viewBox="0 0 320 94" aria-hidden="true">
+              <use href="images/journey-cities.svg#hangzhou"/>
+            </svg>
+          </div>
+          <div class="route-stops" role="group" aria-label="Experience by starting year" hidden></div>
+          <span class="sr-only" role="status" id="route-status"></span>
+          <noscript><p>Tianjin → Suzhou → Hong Kong → Lausanne → Hangzhou</p></noscript>
+        </div>
+      </section>
+      <div class="bio background">
+        <details class="fold" id="full-timeline">
+          <summary>Full timeline</summary>
           <p>My earlier work on visual perception for autonomous driving led me to study how machines reconstruct 3D scenes from partial views. I also work on medical imaging and optical design.</p>
           <ul class="timeline">
-            <li><span>Jun 2026 – Present</span><div><a href="https://www.antgroup.com/en">Ant Group</a><br>Staff Research Scientist</div></li>
-            <li><span>Feb 2025 – Jun 2026</span><div><a href="https://www.epfl.ch/en/">EPFL</a> · <a href="https://www.epfl.ch/labs/vita/">VITA Lab</a><br>Research Scientist, Robotics and Computer Vision, with <a href="https://scholar.google.com/citations?user=UIhXQ64AAAAJ&amp;hl=en">Prof. Alexandre Alahi</a></div></li>
-            <li><span>Mar 2024 – Feb 2025</span><div><a href="https://www.cuhk.edu.hk/english/">The Chinese University of Hong Kong</a><br>Postdoctoral Researcher, Electronic Engineering, with <a href="https://www.ee.cuhk.edu.hk/~yxyuan/">Prof. Yixuan Yuan</a></div></li>
+            <li><span>Jun 2026 – Present</span><div><a href="https://www.antgroup.com/en">Ant Group</a> · Hangzhou<br>Staff Research Scientist</div></li>
+            <li><span>Feb 2025 – Jun 2026</span><div><a href="https://www.epfl.ch/en/">EPFL</a> · <a href="https://vita.epfl.ch/">VITA Lab</a> · Lausanne<br>Research Scientist, Robotics and Computer Vision, with <a href="https://scholar.google.com/citations?user=UIhXQ64AAAAJ&amp;hl=en">Prof. Alexandre Alahi</a></div></li>
+            <li><span>Mar 2024 – Feb 2025</span><div><a href="https://www.cuhk.edu.hk/en/">The Chinese University of Hong Kong</a><br>Postdoctoral Researcher, Electronic Engineering, with <a href="https://www.ee.cuhk.edu.hk/~yxyuan/">Prof. Yixuan Yuan</a></div></li>
             <li><span>Sep 2020 – Dec 2023</span><div><a href="https://www.cityu.edu.hk/">City University of Hong Kong</a><br>Ph.D. in Electrical Engineering, advised by <a href="https://www.ee.cuhk.edu.hk/~yxyuan/">Prof. Yixuan Yuan</a>. I graduated early and collaborated with <a href="https://scholar.google.com/citations?user=nTNjqHwAAAAJ&amp;hl=en">Prof. Bo Han</a> on visual perception.</div></li>
-            <li><span>Sep 2019 – Jun 2020</span><div><a href="http://en.nusri.cn/">NUS (Suzhou) Research Institute</a><br>Exchange in Electrical and Computer Engineering with Prof. Zhiying Zhou, working on web-based augmented reality.</div></li>
-            <li><span>Sep 2016 – Jun 2020</span><div><a href="http://www.tju.edu.cn/english/index.htm">Tianjin University</a><br>Bachelor’s in Communication Engineering. GPA 3.83/4.00, ranked 6th of 120.</div></li>
+            <li><span>Sep 2019 – Jun 2020</span><div><a href="https://en.nusri.cn/">NUS (Suzhou) Research Institute</a><br>Exchange in Electrical and Computer Engineering with Prof. Zhiying Zhou, working on web-based augmented reality.</div></li>
+            <li><span>Sep 2016 – Jun 2020</span><div><a href="https://en.tju.edu.cn/">Tianjin University</a><br>Bachelor’s in Communication Engineering. GPA 3.83/4.00, ranked 6th of 120.</div></li>
           </ul>
         </details>
         <details class="fold" id="honors">

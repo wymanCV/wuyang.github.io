@@ -266,7 +266,7 @@ window.pageMotion = (() => {
 
   // WebKit can restore the scroll position before a filtered list has settled.
   const initialHash = location.hash;
-  if (['#spotlight', '#scholago', '#product', '#publications', '#news', '#about'].includes(initialHash)) {
+  if (['#spotlight', '#scholago', '#product', '#publications', '#news', '#about', '#experience'].includes(initialHash)) {
     window.addEventListener('pageshow', event => {
       if (event.persisted) return;
       requestAnimationFrame(() => requestAnimationFrame(() => {
