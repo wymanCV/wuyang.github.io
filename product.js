@@ -14,11 +14,15 @@
   let visible = false, requested = pageMotion.playing, pendingSeek = null;
 
   const time = seconds => Math.floor(seconds/60) + ':' + String(Math.floor(seconds%60)).padStart(2,'0');
+  let lastSecond = -1, lastDuration = -1;
   function updateTime() {
     const duration = video.duration || Number(scrub.max);
     const current = pendingSeek ?? video.currentTime;
     scrub.value = current;
     scrub.style.setProperty('--position', current / duration * 100 + '%');
+    if (Math.floor(current) === lastSecond && duration === lastDuration) return;
+    lastSecond = Math.floor(current);
+    lastDuration = duration;
     timestamp.textContent = time(current) + ' / ' + time(duration);
     scrub.setAttribute('aria-valuetext', time(current) + ' of ' + time(duration));
   }
@@ -43,7 +47,7 @@
   video.addEventListener('click', toggleVideo);
   video.addEventListener('play', updatePlayButton);
   video.addEventListener('pause', updatePlayButton);
-  video.addEventListener('timeupdate', updateTime);
+  pageMotion.watchTime(video, updateTime);
   video.addEventListener('loadedmetadata', () => {
     scrub.max = video.duration;
     if (pendingSeek !== null) {
@@ -134,7 +138,7 @@
   if (!ctx) return;
   const compact = matchMedia('(max-width: 760px)');
   let w, h, ink, t = 0, active = false, inputX = .4, inputY = .55, px = .4, py = .55, energy = 0;
-  let pointer = null, interactiveUntil = 0;
+  let pointer = null;
   const {sin, cos, exp, PI} = Math;
   const dots = Array.from({length: 370}, () => [Math.random(), Math.random(), Math.random()]);
   const colors = ['#75ffd5', '#73dfff', '#a5aaff', '#efb6ff'];
@@ -237,12 +241,10 @@
     if (e.pointerType==='touch' || !pageMotion.playing) return;
     pointer = e;
     active = true;
-    interactiveUntil = performance.now() + 300;
   }, {passive: true});
   function release() {
     pointer = null;
     active = false;
-    interactiveUntil = performance.now() + 360;
   }
   root.addEventListener('pointerleave', release);
   root.addEventListener('pointercancel', release);
@@ -255,5 +257,5 @@
     colors.forEach((c, i) => ink.addColorStop(i / 3, c));
     draw(0);
   }).observe(sky);
-  pageMotion.watch(sky, draw, now => now < interactiveUntil);
+  pageMotion.watch(sky, draw);
 })();

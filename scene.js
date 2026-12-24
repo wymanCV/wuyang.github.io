@@ -4,10 +4,13 @@
   const portrait = hero.querySelector('.visual');
   const mode = hero.querySelector('.mode');
   const sky = document.querySelector('#sky').getContext('2d');
-  const waves = document.querySelector('#waves').getContext('2d');
+  const orbit = portrait.querySelector('.orrery');
+  let layer = document.querySelector('#waves'), waves = layer.getContext('2d'), gpu;
+  let warming = false, ready = null;
+  let steps, samples, shape, ink, pendingPointer = null;
   let time = 0;
   let width, height, ratio, compact;
-  const pointer = {x: 0, y: 0, targetX: 0, targetY: 0};
+  const pointer = {x: 0, y: 0, targetX: 0, targetY: 0, energy: 0, active: false};
   const {sin, cos, PI} = Math;
   const bell = x => Math.exp(-x * x);
   const mix = (a, b, t) => a + (b - a) * t;
@@ -73,32 +76,24 @@
   }
 
   // Each cross-section of the ribbon has a curved surface and a brighter folded edge.
-  function surface(u) {
-    const t = time * .35;
-    const phase = u * PI * 4;
-    const sway = .025 * sin(phase + t * 1.8) + .016 * sin(phase * 2 - t);
-    const drift = pointer.y * .04 * cos(phase + pointer.x) + pointer.x * .02;
-    if (compact) {
-      return [
-        .61 + .26 * sin(u * PI) + .045 * sin(u * 8) + sway + drift,
-        .76 + .06 * sin(phase - .5 + t) - .19 * u ** 4 + drift,
-        .135 * sin(u * 8 + t * .6)
-      ];
+  function prepareSurface() {
+    steps = Math.ceil(width / (gpu ? 3.5 : 6));
+    samples = new Float32Array((steps + 1) * 4);
+    shape = new Float32Array((steps + 1) * 4);
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps, j = i * 4;
+      shape[j] = compact ? .61 + .26 * sin(u*PI) + .045 * sin(u*8) :
+        .93 - .14 * bell(u/.115) + .055 * sin(u*10) - .14 * bell((u-.51)/.11) - .385 * bell((u-1.04)/.135);
+      shape[j+1] = compact ? .76 - .19 * u**4 :
+        .945 - .22 * bell((u-.67)/.105) - .26 * bell((u-1.05)/.12);
+      shape[j+2] = u * PI * 4;
+      shape[j+3] = .14 + .77 / (1 + Math.exp(23 * (.43 - u)));
     }
-    return [
-      .93 - .14 * bell(u / .115) + .055 * sin(u * 10) - .14 * bell((u - .51) / .11)
-        - .385 * bell((u - 1.04) / .135) + sway + drift,
-      .945 - .05 * sin(phase * 1.1 + t) - .22 * bell((u - .67) / .105)
-        - .26 * bell((u - 1.05) / .12) + drift,
-      .17 * sin(phase * 1.22 - t + 1.3) + .053 * cos(phase * 2 + t)
-    ];
-  }
-
-  function render() {
-    const ctx = waves;
-    ctx.clearRect(0, 0, width, height);
-    ctx.globalCompositeOperation = 'lighter';
-    const ink = ctx.createLinearGradient(0, 0, width, 0);
+    if (gpu) {
+      gpu.resize(width,height,ratio,compact,steps);
+      return;
+    }
+    ink = waves.createLinearGradient(0,0,width,0);
     ink.addColorStop(0, compact ? '#328bff' : '#16358d');
     ink.addColorStop(.28, compact ? '#136dff' : '#071748');
     ink.addColorStop(.48, '#1965ff');
@@ -106,14 +101,34 @@
     ink.addColorStop(.77, '#2042ed');
     ink.addColorStop(.88, '#7762fa');
     ink.addColorStop(1, '#2f84ff');
+  }
+  function render() {
+    const t = time * .35;
+    const center = (1+pointer.x)/2;
+    const lift = Math.max(-.12,Math.min(.09,(pointer.y-.48)*.18));
+    for (let j = 0; j < samples.length; j += 4) {
+      const phase = shape[j+2];
+      const sway = .025*sin(phase + t*1.8) + .016*sin(phase*2 - t);
+      const signal = pointer.energy * bell((j/(steps*4) - center)*8) * shape[j+3];
+      const drift = pointer.y*.04*cos(phase + pointer.x) + pointer.x*.02 + lift*signal;
+      samples[j] = shape[j] + sway + drift;
+      samples[j+1] = shape[j+1] + (compact ? .06*sin(phase-.5+t) : -.05*sin(phase*1.1+t)) + drift;
+      samples[j+2] = compact ? .135*sin(phase*2/PI+t*.6) : .17*sin(phase*1.22-t+1.3) + .053*cos(phase*2+t);
+      samples[j+3] = signal;
+    }
+    if (gpu) gpu.draw(samples,time);
+    else paintFallback();
+  }
+  function paintFallback() {
+    const ctx = waves;
+    ctx.clearRect(0,0,width,height);
+    ctx.globalCompositeOperation = 'lighter';
     ctx.strokeStyle = ink;
-    const steps = Math.ceil(width / 6);
     const lines = compact ? 38 : 58;
-    const samples = Array.from({length: steps + 1}, (_, i) => surface(i / steps));
     function path(v, band) {
       ctx.beginPath();
       for (let i = 0; i <= steps; i++) {
-        const [a,b,c] = samples[i];
+        const j = i*4, a = samples[j], b = samples[j+1], c = samples[j+2];
         const y = band ? mix(b, a, v) - c * v * (1 - v) * 1.9 : a + c * v;
         ctx.lineTo(i * width / steps, height * y);
       }
@@ -145,8 +160,11 @@
     for (let i = -1; i < count; i++) {
       const x = (i + time * 1.7 % 1) * gap;
       const u = x / width;
-      const [a,b,c] = surface(u);
-      const strength = compact ? .75 : .14 + .77 / (1 + Math.exp(23 * (.43 - u)));
+      const p = Math.max(0,u*steps), k = Math.min(steps-1,Math.floor(p)), f = p-k, j = k*4;
+      const a = mix(samples[j],samples[j+4],f);
+      const b = mix(samples[j+1],samples[j+5],f);
+      const c = mix(samples[j+2],samples[j+6],f);
+      const strength = compact ? .75 : shape[j+3]+.24*samples[j+3];
       ctx.fillStyle = u > .77 ? '#a99aff' : '#66bfff';
       ctx.globalAlpha = strength * .62;
       for (let j = 0; j < lines; j++) {
@@ -166,8 +184,8 @@
     for (let i = 0; i < width * 2.5; i++) {
       const u = (rand() + time * .017) % 1;
       const v = rand() - .5;
-      const [a,b,c] = samples[Math.floor(u * steps)];
-      const y = (i % 2 ? a : b) + c * v + v ** 3 * .92;
+      const j = Math.floor(u * steps)*4;
+      const y = samples[i%2 ? j : j+1] + samples[j+2] * v + v ** 3 * .92;
       const size = rand() ** 4 * 1.7 + .55;
       ctx.fillStyle = i % 3 ? '#68acff' : '#b3daff';
       ctx.globalAlpha = (.52 + .38 * sin(i + time * 1.4)) * (compact || u > .43 ? 1 : .27);
@@ -177,49 +195,110 @@
   }
 
   function resize() {
-    width = hero.clientWidth;
-    compact = getComputedStyle(hero).getPropertyValue('--stacked').trim() === '1';
-    height = compact ? portrait.offsetTop + portrait.offsetHeight * .82 + portrait.parentElement.offsetTop : hero.clientHeight;
-    ratio = Math.min(2, devicePixelRatio || 1);
-    for (const ctx of [sky, waves]) {
-      ctx.canvas.width = Math.round(width * ratio);
-      ctx.canvas.height = Math.round(height * ratio);
-      ctx.canvas.style.height = height + 'px';
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const w = hero.clientWidth;
+    const small = getComputedStyle(hero).getPropertyValue('--stacked').trim() === '1';
+    const h = small ? portrait.offsetTop + portrait.offsetHeight * .82 + portrait.parentElement.offsetTop : hero.clientHeight;
+    const dpr = Math.min(2,devicePixelRatio || 1,Math.sqrt(5500000/(w*h)));
+    if (!w || !h || (w===width && h===height && dpr===ratio && compact===small)) return;
+    width = w;
+    height = h;
+    compact = small;
+    ratio = dpr;
+    for (const canvas of [sky.canvas, layer]) {
+      canvas.width = Math.round(width*ratio);
+      canvas.height = Math.round(height*ratio);
+      canvas.style.height = height + 'px';
     }
+    sky.setTransform(ratio,0,0,ratio,0,0);
+    waves?.setTransform(ratio,0,0,ratio,0,0);
+    prepareSurface();
     drawSky();
     render();
   }
+  function replaceLayer(next) {
+    if (next.width !== layer.width) next.width = layer.width;
+    if (next.height !== layer.height) next.height = layer.height;
+    next.style.height = layer.style.height;
+    layer.replaceWith(next);
+    layer = next;
+  }
+  function fallback() {
+    gpu = null;
+    replaceLayer(layer.cloneNode(false));
+    waves = layer.getContext('2d');
+    waves.setTransform(ratio,0,0,ratio,0,0);
+    prepareSurface();
+    render();
+  }
+  // Paint immediately in 2D, compile in parallel and swap on a frame boundary.
+  async function warmUp() {
+    warming = true;
+    if (!window.createRibbon) return;
+    const canvas = layer.cloneNode(false);
+    try {
+      const renderer = await createRibbon(canvas);
+      if (!renderer) return;
+      ready = {canvas,renderer};
+      canvas.addEventListener('webglcontextlost', () => {
+        ready = null;
+        if (layer === canvas) fallback();
+      }, {once:true});
+    } catch { /* The 2D renderer remains active if WebGL is unavailable. */ }
+  }
+
   function tick(dt) {
+    // Let the browser present the first frames and finish its own GPU startup first.
+    if (!warming && time >= .2) warmUp();
+    if (ready) {
+      replaceLayer(ready.canvas);
+      gpu = ready.renderer;
+      waves = ready = null;
+      prepareSurface();
+    }
     time += dt;
-    pointer.x = mix(pointer.x, pointer.targetX, .08);
-    pointer.y = mix(pointer.y, pointer.targetY, .08);
-    sky.canvas.style.transform = 'translate(' + pointer.x * 6 + 'px, ' + pointer.y * 5 + 'px)';
-    portrait.style.setProperty('--drift-x', pointer.x * 8 + 'px');
-    portrait.style.setProperty('--drift-y', pointer.y * 9 + 'px');
+    pointer.energy = mix(pointer.energy,pointer.active ? 1 : 0,1-Math.exp(-10*dt));
+    if (pendingPointer) {
+      const {clientX,clientY} = pendingPointer;
+      pointer.targetX = clientX / width * 2 - 1;
+      pointer.targetY = Math.min(1,(clientY + scrollY) / height * 2 - 1);
+      pendingPointer = null;
+    }
+    const dx = pointer.targetX - pointer.x, dy = pointer.targetY - pointer.y;
+    if (Math.abs(dx)+Math.abs(dy) > .0005) {
+      const follow = 1 - Math.exp(-9 * dt);
+      pointer.x += dx * follow;
+      pointer.y += dy * follow;
+      sky.canvas.style.transform = 'translate3d(' + pointer.x*6 + 'px,' + pointer.y*5 + 'px,0)';
+      orbit.style.transform = 'translate3d(' + pointer.x*8 + 'px,' + pointer.y*9 + 'px,0)';
+    }
     render();
   }
   hero.addEventListener('pointermove', event => {
     if (!pageMotion.playing || event.pointerType === 'touch') return;
-    pointer.targetX = event.clientX / width * 2 - 1;
-    pointer.targetY = (event.clientY - hero.getBoundingClientRect().top) / height * 2 - 1;
-  });
-  hero.addEventListener('pointerleave', () => { pointer.targetX = pointer.targetY = 0; });
+    pointer.active = true;
+    pendingPointer = event;
+  }, {passive:true});
+  function release() {
+    pointer.active = false;
+    pendingPointer = null;
+    pointer.targetX = pointer.targetY = 0;
+  }
+  hero.addEventListener('pointerleave',release);
+  hero.addEventListener('pointercancel',release);
+  document.addEventListener('motionchange',release);
   mode.addEventListener('click', () => {
     const cloud = hero.classList.toggle('cloud');
     mode.querySelector('use').setAttribute('href', cloud ? '#photo-icon' : '#points');
     mode.querySelector('span').textContent = cloud ? 'Photo' : 'Point cloud';
     mode.setAttribute('aria-label', cloud ? 'Show photo' : 'Show point cloud');
     mode.title = mode.getAttribute('aria-label');
-    if (pageMotion.playing) portrait.querySelector(".photo").animate([{opacity: .3, filter: 'blur(4px)'}, {opacity: 1, filter: 'blur(0)'}], {duration: 390});
+    if (pageMotion.playing) portrait.querySelector('.photo').animate(
+      [{opacity:.36, scale:1.04}, {opacity:1, scale:1}], {duration:320, easing:'cubic-bezier(.2,.8,.24,1)'});
   });
   new ResizeObserver(resize).observe(hero);
   mode.hidden = false;
   resize();
   pageMotion.watch(hero, tick);
-  new IntersectionObserver(([entry]) => {
-    hero.classList.toggle('paused', !entry.isIntersecting);
-  }).observe(hero);
 })();
 
 // Two smaller point fields echo the video loop and the orbits in the portrait.
@@ -227,8 +306,18 @@ document.querySelectorAll('.motif').forEach((canvas, index) => {
   const ctx = canvas.getContext('2d');
   const {sin, cos, PI} = Math;
   let time = 0;
+  // Rotate a fixed set of samples. Each point's angle is shared by all 22 strands.
+  const turns = index === 0 ? new Float32Array(180*5) : null;
+  const globe = index === 1 ? new Float32Array(1970*3) : null;
+  if (globe) {
+    for (let i=0;i<1970;i++) {
+      const v = i/985-1, r = Math.sqrt(1-v*v), a = i*2.39996323;
+      globe[i*3] = r*cos(a);
+      globe[i*3+1] = v*71;
+      globe[i*3+2] = r*sin(a);
+    }
+  }
   function draw(dt) {
-    if (!canvas.clientWidth) return;
     time += dt;
     ctx.clearRect(0,0,300,210);
     ctx.globalCompositeOperation = 'lighter';
@@ -237,16 +326,25 @@ document.querySelectorAll('.motif').forEach((canvas, index) => {
     ctx.rotate(-.22);
     if (index === 0) {
       // A ribbon of particles follows a figure-eight in 3D.
+      for (let i=0;i<180;i++) {
+        const t = (i/180-time*.046)*2*PI;
+        const twist = 2*t+time*.4;
+        const k = i*5;
+        turns[k] = cos(t);
+        turns[k+1] = 44*sin(2*t);
+        turns[k+2] = (sin(t)+1)/2;
+        turns[k+3] = cos(twist);
+        turns[k+4] = sin(twist);
+      }
       for (let line = 0; line < 22; line++) {
         const a = line / 22 * 2 * PI;
         const radius = 19 + 4 * sin(a + time * .6);
+        const c = radius*cos(a), s = radius*sin(a);
         ctx.fillStyle = line < 15 ? '#579dff' : '#9469ff';
-        for (let i = 0; i < 180; i++) {
-          const t = (i / 180 - time * .046) * 2 * PI;
-          const twist = a + 2 * t + time * .4;
-          const z = (sin(t) + 1) / 2;
-          const x = (103 + .8 * radius * cos(twist)) * cos(t);
-          const y = 44 * sin(2 * t) + radius * sin(twist);
+        for (let k=0;k<turns.length;k+=5) {
+          const z = turns[k+2];
+          const x = (103 + .8*(c*turns[k+3]-s*turns[k+4]))*turns[k];
+          const y = turns[k+1]+s*turns[k+3]+c*turns[k+4];
           const size = .65 + .8 * z;
           ctx.globalAlpha = .12 + .65 * z;
           ctx.fillRect(x, y, size, size);
@@ -254,15 +352,14 @@ document.querySelectorAll('.motif').forEach((canvas, index) => {
       }
     } else {
       // Fibonacci sampling keeps the globe evenly populated at every angle.
-      for (let i = 0; i < 1970; i++) {
-        const v = i / 985 - 1;
-        const a = i * 2.39996323 + time * .24;
-        const r = Math.sqrt(1 - v * v);
-        const x = r * cos(a), z = r * sin(a);
+      const c = cos(time*.24), s = sin(time*.24);
+      ctx.fillStyle = '#4aa8ff';
+      for (let i=0;i<globe.length;i+=3) {
+        const x = globe[i]*c-globe[i+2]*s, z = globe[i]*s+globe[i+2]*c;
         const d = 1.1 + z * .67;
-        ctx.fillStyle = v > .45 ? '#7e93ff' : '#4aa8ff';
+        if (i === 3*Math.ceil(985*1.45)) ctx.fillStyle = '#7e93ff';
         ctx.globalAlpha = .36 + z * .25;
-        ctx.fillRect(x * 71, v * 71, d, d);
+        ctx.fillRect(x*71,globe[i+1],d,d);
       }
       for (let j = 0; j < 3; j++) {
         ctx.save();

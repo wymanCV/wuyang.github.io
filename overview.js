@@ -30,7 +30,7 @@
   const clamp = x => min(1, max(0, x));
   const mix = (x, y, t) => x + t * (y - x);
   let t = 0, view = 0, layer = 0, width, height, scale, gap, dpr;
-  let hovered = -1, separation = .5, distance = 0;
+  let hovered = -1, separation = .5, distance = 0, cursor = null;
   const energy = [0, 0, 0];
 
   function changeLens(index) {
@@ -77,9 +77,8 @@
   // activation always select the chapter, independently of the animation.
   tabs[1].addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse' || !pageMotion.playing) return;
-    const bounds = tabs[1].getBoundingClientRect();
-    separation = clamp(abs((e.clientX-bounds.left) / bounds.width - .5) * 2);
-  });
+    cursor = e.clientX;
+  }, {passive:true});
 
   const cyan = '#7cd9ff', gold = '#ffcf90';
   let seed = 9389;
@@ -453,8 +452,16 @@
 
   // An original aircraft. Hull sections, swept wings and tail surfaces
   // are projected from 3D so the bank changes their overlap and lighting.
-  const faces = [];
-  function face(points, material, base, body=false) { faces.push({points, material, base, body}); }
+  const facets = [];
+  const palette = {
+    pearl: [178,207,237], bright: [231,244,255], blue: [39,105,211], graphite: [25,48,79],
+    glass: [27,69,114], amber: [247,172,77], steel: [83,115,154], glow: [166,228,255]
+  };
+  const flightPath = (u,offset) => [u,(u+85)*(u+85)*.0015 + u*.28 + offset];
+  const tracks = [-37,0,37].map(offset => Array.from({length:81},(_,i)=>flightPath(-204+i*4.3,offset)));
+  function face(points, material, base, body=false) {
+    facets.push({points, material, base, body, p:points.map(()=>[0,0,0]), depth:0});
+  }
   const hull = [
     [-91,0,10,15],[-74,1,15,20],[-36,0,16,21],[4,0,14,19],[32,-1,12,17],
     [50,-.6,13,15],[70,-1,11,12],[83,-2,7,9],[92,-3,4,6],[99,-4,.8,1.6]
@@ -499,36 +506,35 @@
     const a = .29 + .08*sin(t*.57), b = .69 + .23*sin(.81*t);
     const yaw = cos(a), yawZ = sin(a), pitch = cos(b), pitchZ = sin(b);
     const tilt = -.49 + .05*sin(.58*t);
-    function project([x,y,z]) {
+    function project([x,y,z], out = [0,0,0]) {
       const deep = x*yawZ + z*yaw;
       const depth = deep*pitch + y*pitchZ;
       const f = 570/(570-depth);
-      return [(x*yaw-z*yawZ)*f, (deep*pitchZ-y*pitch)*f, depth];
+      out[0] = (x*yaw-z*yawZ)*f;
+      out[1] = (deep*pitchZ-y*pitch)*f;
+      out[2] = depth;
+      return out;
     }
-    const palette = {
-      pearl: [178,207,237], bright: [231,244,255], blue: [39,105,211], graphite: [25,48,79],
-      glass: [27,69,114], amber: [247,172,77], steel: [83,115,154], glow: [166,228,255]
-    };
-    const facets = faces.map(({points,material,base,body}) => {
-      const p = points.map(project);
-      return {p, material, base, body, depth:(p[0][2]+p[1][2]+p[2][2]+p[3][2])*.25};
-    });
+    // The topology stays fixed as the plane banks. Reuse the projected vertices.
+    for (const facet of facets) {
+      const {points,p} = facet;
+      for (let i=0;i<4;i++) project(points[i],p[i]);
+      facet.depth = (p[0][2]+p[1][2]+p[2][2]+p[3][2])*.25;
+    }
     facets.sort((p,q)=>p.depth-q.depth);
     const lift = 6.5*sin(t*.64);
     mist(-17,5,104,'#2e64e6',.37+.25*energy[2]);
     ctx.save();
     ctx.translate(12,lift-3);
     ctx.rotate(tilt);
-    const path = (u,offset=0) => [u, (u+85)*(u+85)*.0015 + u*.28 + offset];
     for (let j=0;j<3;j++) {
       const v = (j-1)*37;
       const pathColor = j===1 ? gold : '#76b8ff';
       ctx.setLineDash([3,6]);
-      curve(pathColor,(j === 1 ? .46 : .21)*(.62+.95*layer),1.2,
-        Array.from({length:81},(_,i)=>path(-204+i*4.3,v)));
+      curve(pathColor,(j === 1 ? .46 : .21)*(.62+.95*layer),1.2,tracks[j]);
       ctx.setLineDash([]);
       const u = (t*.16+j/3)%1;
-      star(...path(-204+u*327,v),1.5,pathColor,.75);
+      star(...flightPath(-204+u*327,v),1.5,pathColor,.75);
     }
     for (let side of [-1,1]) {
       const [x,y]=project([-92,-2,side*11]);
@@ -537,13 +543,13 @@
       const falloff=min(1,(gap-169)/180);
       ctx.scale(falloff,falloff);
       ctx.translate(-x,-y);
+      const stroke = ctx.createLinearGradient(x-183,y,x,y);
+      stroke.addColorStop(0,'#4a96ff00');
+      stroke.addColorStop(.63,'#6173ff');
+      stroke.addColorStop(.91,'#7addff');
+      stroke.addColorStop(1,'#ffedbc');
+      ctx.strokeStyle = stroke;
       for (let j=-4; j<=4; j++) {
-        const stroke = ctx.createLinearGradient(x-183,y,x,y);
-        stroke.addColorStop(0,'#4a96ff00');
-        stroke.addColorStop(.63,'#6173ff');
-        stroke.addColorStop(.91,'#7addff');
-        stroke.addColorStop(1,'#ffedbc');
-        ctx.strokeStyle=stroke;
         ctx.globalAlpha = j === 0 ? .88 : .4;
         ctx.lineWidth=j===0?2.8:1;
         ctx.beginPath();
@@ -593,7 +599,7 @@
     // The cockpit framing, radiator strips, wing panels and exhaust lights
     // rotate with the fuselage and are projected into the same camera.
     function line(color,alpha,weight,...coords) {
-      curve(color,alpha*(1-.84*layer),weight,coords.map(project));
+      curve(color,alpha*(1-.84*layer),weight,coords.map(point=>project(point)));
     }
     line('#fffefa',.82,1.1, [-59,16,-2],[-36,16,-2],[4,14,-2],[34,11,-1],[50,12,-1]);
     line('#064184',.88,1.3, [-56,12,13],[-35,12,15],[4,10,14],[43,9,10]);
@@ -638,6 +644,11 @@
 
   function draw(dt) {
     if (!width || !height || !scale) return;
+    if (cursor !== null) {
+      const bounds = tabs[1].getBoundingClientRect();
+      separation = clamp(abs((cursor-bounds.left) / bounds.width - .5) * 2);
+      cursor = null;
+    }
     t += dt;
     layer = pageMotion.playing ? mix(layer,view,1-Math.exp(-8.2*dt)) : view;
     if (abs(layer-view)<.001) layer = view;

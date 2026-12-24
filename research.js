@@ -72,25 +72,35 @@
     const seconds = Math.floor(value);
     return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
   }
+  const timestamp = $('.timestamp');
+  let activeButton, lastSecond = -1, lastDuration = -1;
   function showTime() {
     const fraction = video.duration ? video.currentTime / video.duration : 0;
     scrub.value = 1000 * fraction;
+    scrub.style.setProperty('--played', (fraction * 100) + '%');
+    activeButton?.style.setProperty('--fraction', fraction);
+    const second = Math.floor(video.currentTime);
+    const duration = Math.floor(video.duration || 0);
+    if (second === lastSecond && duration === lastDuration) return;
+    lastSecond = second;
+    lastDuration = duration;
     scrub.setAttribute('aria-valuetext', Math.floor(video.currentTime) + ' seconds');
-    panel.style.setProperty('--played', (fraction * 100) + '%');
-    $('.timestamp').textContent = formatTime(video.currentTime) +
+    timestamp.textContent = formatTime(video.currentTime) +
       (video.duration ? ' / ' + formatTime(video.duration) : '');
   }
 
+  let canvasWidth = 0, canvasHeight = 0;
   function draw() {
-    if (!illustrative() || !current || !canvas.width || !window.drawSpatialScene) return;
-    ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-    window.drawSpatialScene(ctx, canvas.clientWidth, canvas.clientHeight, topic, clock, current);
+    if (!illustrative() || !current || !canvasWidth || !canvasHeight || !window.drawSpatialScene) return;
+    window.drawSpatialScene(ctx, canvasWidth, canvasHeight, topic, clock, current);
   }
-  const resize = new ResizeObserver(() => {
+  const resize = new ResizeObserver(([entry]) => {
     if (canvas.hidden) return;
+    canvasWidth = entry.contentRect.width;
+    canvasHeight = entry.contentRect.height;
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(canvas.clientWidth * dpr);
-    canvas.height = Math.round(canvas.clientHeight * dpr);
+    canvas.width = Math.round(canvasWidth * dpr);
+    canvas.height = Math.round(canvasHeight * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     draw();
   });
@@ -131,7 +141,7 @@
   });
   video.addEventListener('playing', () => setPlayback(true));
   video.addEventListener('pause', () => { if (!illustrative()) setPlayback(false); });
-  video.addEventListener('timeupdate', () => { if (!illustrative()) showTime(); });
+  pageMotion.watchTime(video, () => { if (!illustrative() && current !== 'rdm') showTime(); });
   let pendingSeek = null;
   video.addEventListener('loadedmetadata', () => {
     if (pendingSeek !== null) {
@@ -249,6 +259,7 @@
     panel.setAttribute('aria-labelledby', topic);
     if (oldTopic !== topic) projectButtons();
     for (const button of reel.children) button.setAttribute('aria-pressed', String(button.dataset.work === key));
+    activeButton = reel.querySelector('[aria-pressed="true"]');
     $('.project').textContent = title;
     $('.project').href = '#' + paper.id;
     $('.story').textContent = story;
@@ -269,7 +280,7 @@
     }
     requested = pageMotion.playing;
     clock = 0;
-    panel.style.setProperty('--played', '0%');
+    activeButton.style.removeProperty('--fraction');
     screen.dataset.scene = key;
     const stills = current === 'rdm';
     pair.hidden = !stills;

@@ -53,7 +53,7 @@
 .map-points .beacon { fill: #f2ffff; stroke: currentColor; stroke-width: 2.2; }
 .map-points .halo-ring { display: none; fill: none; stroke: currentColor; stroke-width: 1.6; transform-origin: 0 0; }
 .map-points .here .halo-ring { display: block; animation: beacon 2.3s cubic-bezier(.25,.51,.35,1) infinite; }
-.route-paused .here .halo-ring { animation-play-state: paused; }
+.atlas:is(.route-paused,.offscreen) .here .halo-ring { animation-play-state: paused; }
 @keyframes beacon { from { transform: scale(.55); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
 .city-labels { pointer-events: none; }
 .city-labels button {
@@ -100,24 +100,31 @@
 .map-stories a[href^="#"]::after { content: '↓'; }
 .map-stories a:hover { color: white; text-decoration: underline; text-underline-offset: 4px; }
 .route-stops {
-  grid-column: 1 / -1; padding: 10px 3.4% 28px; display: grid; grid-template-columns: repeat(5,minmax(0,1fr));
+  --gutter: 3.4%; --pad: 10px; --axis: 34.5px;
+  grid-column: 1 / -1; padding: var(--pad) var(--gutter) 28px; position: relative;
+  display: grid; grid-template-columns: repeat(5,minmax(0,1fr));
 }
 .route-stops button {
-  position: relative; display: grid; justify-items: center; gap: 30px;
+  position: relative; z-index: 1; display: grid; justify-items: center; gap: 30px;
   border-radius: 8px; font-variant-numeric: tabular-nums; color: #a7bbd8; line-height: 20px;
 }
 .route-stops span { font-size: 14px; font-weight: 500; letter-spacing: .025em; }
 .route-stops b { color: #e1ecff; font-size: clamp(15px,1.3vw,19px); letter-spacing: -.015em; font-weight: 500; line-height: 1.2; }
-.route-stops button::before {
-  content: ''; position: absolute; inset-inline: 0; top: 34px; height: 1px; background: #4272b4;
+.route-stops::before, .route-progress {
+  content: ''; position: absolute; inset-inline: calc(10% + .8 * var(--gutter)); pointer-events: none;
+  top: calc(var(--pad) + var(--axis) - 1px); height: 2px; background: #243e64;
 }
-.route-stops button:first-child::before { left: 50%; }
-.route-stops button:last-child::before { right: 50%; }
+.route-progress {
+  transform-origin: left; background: linear-gradient(90deg,#4188dc,#72bcfe 55%,var(--mint));
+  box-shadow: 0 0 11px #549aff99;
+}
+.route-stops:not(.following) .route-progress { transition: transform .42s var(--ease); }
 .route-stops button::after {
-  content: ''; position: absolute; top: 34.5px; left: 50%; transform: translate(-50%,-50%); width: 8px; height: 8px;
+  content: ''; position: absolute; top: var(--axis); left: 50%; transform: translate(-50%,-50%); width: 8px; height: 8px;
   background: #91baff; border-radius: 50%; box-shadow: 0 0 0 5px #0c1932, 0 0 0 6px #3976bd;
   transition: box-shadow .24s, background .24s;
 }
+.route-stops .visited::after { background: #b2e4ff; box-shadow: 0 0 0 5px #112946, 0 0 0 6px #539cdf; }
 .route-stops button:hover, .route-stops button:hover b, .route-stops button[aria-pressed="true"], .route-stops button[aria-pressed="true"] b { color: var(--mint); }
 .route-stops button[aria-pressed="true"]::after { background: #ccfff7; box-shadow: 0 0 0 6px #12505b, 0 0 0 7px #89e9e0, 0 0 22px 4px #2dffd597; }
 .atlas noscript { grid-column: 1/-1; text-align: center; padding: 12px 18px 24px; }
@@ -137,7 +144,7 @@
   .map-stories { padding: 20px 15px; }
   .map-stories h4 { font-size: 31px; }
   .map-stories a { font-size: 15px; }
-  .route-stops { padding: 15px 2% 25px; }
+  .route-stops { --pad: 15px; --gutter: 2%; padding-bottom: 25px; }
 }
 @media (max-width: 760px) {
   #experience { padding: 12px 0 18px; scroll-margin-top: 8px; }
@@ -149,17 +156,16 @@
   .map-stories h4 { font-size: 32px; margin: 7px 0 10px; }
   .map-stories article div + div { margin-top: 3px; }
   .skyline { width: min(46%, 100% - 162px); position: absolute; right: 0; top: 20px; margin: 0; max-width: 200px; }
-  .route-stops { order: 1; padding: 6px 2% 22px; }
+  .route-stops { order: 1; --pad: 6px; --axis: 31px; padding-bottom: 22px; }
   .map-stories, .atlas noscript { order: 2; }
   .route-stops button { gap: 24px; }
-  .route-stops button::before, .route-stops button::after { top: 31px; }
   .route-stops span { font-size: 12px; }
   .route-stops b { font-size: clamp(11px, 3.05vw, 15px); white-space: nowrap; }
 }
 @media (max-width: 420px) {
   .route-stops b { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
   .route-stops button { height: 45px; gap: 0; align-content: start; }
-  .route-stops { padding: 6px 1% 14px; }
+  .route-stops { --gutter: 1%; padding-bottom: 14px; }
   .city-labels button { padding-inline: 4px; }
   .map-field { padding: 33px 10px 3px; }
 }
@@ -170,6 +176,5 @@
 }
 @media (max-width: 365px), (min-width: 761px) and (max-width: 815px) {
   .note-heading:has(#industry-title) { gap: 7px; }
-  .note-heading a[href="#experience"]::before { margin-right: 2px; }
   .note-heading #industry-title { letter-spacing: .11em; }
 }

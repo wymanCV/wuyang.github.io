@@ -14,6 +14,10 @@
   --falloff: radial-gradient(ellipse 26% 40% at 23% 50%, #0001 45%, #0004 74%, #000 100%);
   -webkit-mask-image: var(--falloff); mask-image: var(--falloff);
 }
+.glimmer::after {
+  content: ''; position: absolute; top: 0; height: 1px; inset-inline: 6% 9%; pointer-events: none;
+  background: linear-gradient(90deg,transparent,#9fffe382,#9ad5ff38,#d1acff9e,transparent);
+}
 .glimmer-copy { padding-bottom: 6%; }
 .glimmer-kicker {
   display: flex; align-items: center; gap: clamp(14px,1.55vw,24px); font-size: clamp(10px,.84vw,12px);
@@ -32,6 +36,7 @@
   position: absolute; right: -.39em; top: .11em; height: .32em; width: .32em; color: #e3eaff;
   filter: drop-shadow(0 0 8px #a6adff); animation: glint 5s ease-in-out infinite;
 }
+.glimmer:has(.glimmer-sky.offscreen) h3 svg { animation-play-state: paused; }
 @keyframes glint { 50% { transform: rotate(35deg) scale(.62); opacity: .72; } }
 .glimmer-intro {
   max-width: 21em; color: #d2dbe8; font-size: clamp(16px,1.38vw,21px); line-height: 1.48;
@@ -81,8 +86,7 @@
   position: relative; width: min(100%, 296px); display: flex; align-items: center;
   margin-top: 17px; color: #e7fcff; border-radius: 30px; font-size: 12px; font-weight: 550;
   font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -.015em;
-  background: #07131dd1; border: 1px solid #ccf6ff2f;
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  background: linear-gradient(105deg,#091822f7,#0a1120ed); border: 1px solid #ccf6ff38;
 }
 .glimmer-controls button { display: grid; place-items: center; width: 44px; height: 42px; flex: none; border-radius: 50%; }
 .glimmer-controls button:hover { color: #aefadd; background: #e6ffff0e; }
@@ -92,7 +96,7 @@
   appearance: none; -webkit-appearance: none;
   background: linear-gradient(to right, #aaffde var(--position), #b6c6db5e var(--position)) center / 100% 2px no-repeat;
 }
-.glimmer-controls input::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; border-radius: 50%; background: #d2fff1; }
+.glimmer-controls input::-webkit-slider-thumb { transition: transform .2s var(--ease); appearance: none; width: 10px; height: 10px; border-radius: 50%; background: #d2fff1; }
 .glimmer-controls input::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; border: 0; background: #d2fff1; }
 .glimmer-demo:fullscreen {
   width: 100%; height: 100%; justify-content: center; align-content: center; background: #03060e;

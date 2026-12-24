@@ -9,30 +9,37 @@ window.pageMotion = (() => {
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const scenes = new Map();
   const visible = new Set();
+  const entrances = new WeakMap();
   let lastScroll = -Infinity;
   window.addEventListener('scroll', () => { lastScroll = performance.now(); }, {passive: true});
-  let playing = !preference.matches, frame;
+  let playing = !preference.matches, frame = 0, last = 0;
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (entry.isIntersecting) visible.add(entry.target);
-      else visible.delete(entry.target);
+      const draw = scenes.get(entry.target);
+      if (draw) {
+        if (entry.isIntersecting) visible.add(draw);
+        else visible.delete(draw);
+      }
+      entry.target.classList.toggle('offscreen', !entry.isIntersecting);
     }
     schedule();
   });
+  // The footer only uses a CSS animation, so it needs no frame callback.
+  observer.observe(document.querySelector('footer'));
   function schedule() {
-    cancelAnimationFrame(frame);
-    if (playing && !document.hidden && visible.size) frame = requestAnimationFrame(tick);
+    if (playing && !document.hidden && visible.size) {
+      if (!frame) frame = requestAnimationFrame(tick);
+    } else {
+      cancelAnimationFrame(frame);
+      last = frame = 0;
+    }
   }
   function tick(now) {
-    for (const element of visible) {
-      const scene = scenes.get(element);
-      const elapsed = now - scene.last;
-      // Follow the display while interacting. Ambient scenes keep their lower cadence.
-      if (elapsed < 32 && !scene.interactive?.(now)) continue;
-      scene.last = now;
-      scene.draw(Math.min(.066, elapsed / 1000));
-    }
+    // Keep motion in seconds, including on 90/120 Hz displays and after long frames.
+    const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
+    last = now;
     frame = requestAnimationFrame(tick);
+    for (const draw of visible) draw(dt);
   }
   function sync() {
     document.documentElement.classList.toggle('still', !playing);
@@ -55,8 +62,8 @@ window.pageMotion = (() => {
   sync();
   return {
     get playing() { return playing; },
-    watch(element, draw, interactive) {
-      scenes.set(element, {draw, interactive, last: 0});
+    watch(element, draw) {
+      scenes.set(element, draw);
       observer.observe(element);
     },
     // Don't start downloading videos passed during a long scroll to another section.
@@ -73,12 +80,35 @@ window.pageMotion = (() => {
         else update(false);
       }, {threshold: [0, threshold]}).observe(element);
     },
+    // Match the progress bars to presented frames. Keep native events for seeks and old browsers.
+    watchTime(video, paint) {
+      video.addEventListener('timeupdate', paint);
+      if (!video.requestVideoFrameCallback) return;
+      let callback = null;
+      function next() {
+        if (callback === null && !video.paused && !video.ended) {
+          callback = video.requestVideoFrameCallback(() => {
+            callback = null;
+            paint();
+            next();
+          });
+        }
+      }
+      function stop() {
+        if (callback !== null) video.cancelVideoFrameCallback(callback);
+        callback = null;
+      }
+      video.addEventListener('playing',next);
+      video.addEventListener('pause',stop);
+      video.addEventListener('emptied',stop);
+    },
     arrive(element, delay = 0, dy = 16) {
       if (!playing || preference.matches || !element) return;
-      element.animate([
-        {opacity: .18, transform: 'translateY(' + dy + 'px)'},
-        {opacity: 1, transform: 'translateY(0)'}
-      ], {duration: 565, delay, easing: 'cubic-bezier(.19,1,.22,1)', fill: 'backwards'});
+      entrances.get(element)?.cancel();
+      entrances.set(element, element.animate([
+        {opacity: .24, transform: 'translate3d(0,' + dy + 'px,0)'},
+        {opacity: 1, transform: 'translate3d(0,0,0)'}
+      ], {duration: 440, delay, easing: 'cubic-bezier(.2,.8,.23,1)', fill: 'backwards'}));
     }
   };
 })();
@@ -86,28 +116,64 @@ window.pageMotion = (() => {
 (() => {
   const header = document.querySelector('header');
   const menu = document.querySelector('.menu');
-  const nav = Array.from(header.querySelectorAll('#nav a'));
+  const bar = document.getElementById('nav');
+  const nav = Array.from(bar.querySelectorAll('a'));
   const sections = nav.map(link => document.querySelector(link.hash));
-  function updateNavigation() {
-    header.classList.toggle('pinned', scrollY > 12);
+  const progress = header.querySelector('.reading');
+  let current = nav.findIndex(link => link.hasAttribute('aria-current'));
+  let tops = [], markers = [], range = 0, pinned = false;
+  function updateNavigation(measured = false) {
+    const y = scrollY;
+    const cursor = y + innerHeight * .32;
     let active = 0;
-    sections.forEach((section, i) => {
-      if (section.getBoundingClientRect().top <= innerHeight * .32) active = i;
+    for (let i = 1; i < tops.length && tops[i] <= cursor; i++) active = i;
+    if (y >= range - 2) active = sections.length - 1;
+    progress.style.transform = 'scaleX(' + Math.min(1,Math.max(0,y/range)) + ')';
+    if (pinned !== (y > 12)) {
+      pinned = y > 12;
+      header.classList.toggle('pinned',pinned);
+    }
+    if (current === active && !measured) return;
+    if (current !== active) {
+      nav[current]?.removeAttribute('aria-current');
+      nav[active].setAttribute('aria-current','location');
+      current = active;
+    }
+    bar.style.setProperty('--marker', markers[active] + 'px');
+  }
+  // Layout changes (including opening an archive item) invalidate the offsets.
+  // Scrolling itself needs only the scroll position and a compositor transform.
+  function measureNavigation() {
+    const y = scrollY;
+    tops = sections.map(section => section.getBoundingClientRect().top + y);
+    const start = bar.getBoundingClientRect().left;
+    markers = nav.map(link => {
+      const box = link.getBoundingClientRect();
+      return box.left + box.width / 2 - start;
     });
-    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) active = sections.length - 1;
-    nav.forEach((link, i) => {
-      if (i === active) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
+    range = Math.max(1,document.documentElement.scrollHeight - innerHeight);
+    updateNavigation(true);
   }
   function toggleMenu(open) {
+    if (header.classList.contains('open') === open) return;
     header.classList.toggle('open', open);
     menu.setAttribute('aria-expanded', String(open));
   }
+  // An explicit return also works after history.pushState navigation in mobile WebKit.
+  document.querySelectorAll('a[href="#home"]').forEach(link => link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== '#home') history.pushState(null, '', '#home');
+    window.scrollTo({top: 0, left: 0});
+    if (event.detail === 0) header.querySelector('.brand').focus({preventScroll:true});
+  }));
   menu.addEventListener('click', () => toggleMenu(!header.classList.contains('open')));
-  document.addEventListener('click', event => {
+  // The mobile backdrop belongs to the header. Handle taps on the element itself
+  // so touch browsers treat its whole area as a click target.
+  header.addEventListener('click', event => {
     if (!menu.contains(event.target)) toggleMenu(false);
   });
+  matchMedia('(max-width: 760px)').addEventListener('change', () => toggleMenu(false));
   document.addEventListener('focusin', event => {
     if (!header.contains(event.target)) toggleMenu(false);
   });
@@ -117,9 +183,11 @@ window.pageMotion = (() => {
       menu.focus();
     }
   });
-  window.addEventListener('scroll', updateNavigation, {passive: true});
-  window.addEventListener('resize', updateNavigation);
-  updateNavigation();
+  window.addEventListener('scroll', () => updateNavigation(), {passive: true});
+  window.addEventListener('resize', measureNavigation);
+  const layout = new ResizeObserver(measureNavigation);
+  for (const el of [document.body, bar, ...sections]) layout.observe(el);
+  measureNavigation();
 
   const limit = 6;
   const papers = Array.from(document.querySelectorAll('.paper'));
@@ -150,9 +218,10 @@ window.pageMotion = (() => {
       const inCategory = selected ? spotlight.has(paper) : category === 'all' || paper.dataset.category.split(' ').includes(category);
       const match = inCategory && terms.every(term => searchText[i].includes(term));
       if (match) count++;
-      paper.hidden = !match || (!selected && !expanded && count > limit && paper !== linkedPaper);
-      if (!paper.hidden) visible++;
-      if (paper.hidden) paper.open = false;
+      const hide = !match || (!selected && !expanded && count > limit && paper !== linkedPaper);
+      if (paper.hidden !== hide) paper.hidden = hide;
+      if (!hide) visible++;
+      else if (paper.open) paper.open = false;
     });
     filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
     const more = visible < count;
@@ -307,11 +376,4 @@ window.pageMotion = (() => {
   const targets = '.profile-notes section, .theme, .chapters, .cinema, .reel, .section-head, .tools, .split h2, .updates > li, .bio > p, .fold, .foot-top, .foot-links';
   document.querySelectorAll(targets).forEach(element => arrivals.observe(element));
   document.querySelectorAll('.intro > *').forEach((element, i) => pageMotion.arrive(element, i * 62, 12));
-  const progress = document.querySelector('.reading');
-  function read() {
-    const range = document.documentElement.scrollHeight - innerHeight;
-    progress.style.setProperty('--read', Math.min(1, Math.max(0, scrollY / range)));
-  }
-  window.addEventListener('scroll', read, {passive: true});
-  new ResizeObserver(read).observe(document.body);
 })();

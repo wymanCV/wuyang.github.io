@@ -26,7 +26,9 @@
   const swiss = 3;
   const last = articles.length - 1;
   let regional = false, selected = last, running = false, frozen = false;
-  let leg = 0, seconds = 0, lengths = [], arrowScale = 1;
+  let leg = 0, seconds = 0, route, arrowScale = 1;
+  const projections = new Map();
+  const steps = 80;
   const svg = (parent, tag, attrs) => {
     const child = document.createElementNS('http://www.w3.org/2000/svg', tag);
     for (const [key, value] of Object.entries(attrs)) child.setAttribute(key,value);
@@ -67,6 +69,12 @@
     svg(point,'circle',{r:4.3,class:'beacon'});
     return {article, name, label, stop, leader, point};
   });
+  const progress = document.createElement('div');
+  progress.className = 'route-progress';
+  stops.append(progress);
+  function indicate(position) {
+    progress.style.transform = 'scaleX(' + position / last + ')';
+  }
 
   // Where hit areas overlap, use the nearest city even when another pin is on top.
   points.addEventListener('click', event => {
@@ -96,7 +104,7 @@
       if (label.textContent !== text) label.textContent = text;
       label.style.left = x/10+'%';
       label.style.top = y/5+'%';
-      const pin = i === 0 ? paths[0].getPointAtLength(0) : paths[i-1].getPointAtLength(lengths[i-1]);
+      const pin = i === 0 ? route[0].samples[0] : route[i-1].samples[steps];
       cities[i].pin = pin;
       point.setAttribute('transform','translate('+pin.x+' '+pin.y+')');
       point.setAttribute('visibility',outside ? 'hidden' : 'visible');
@@ -114,10 +122,18 @@
     views.forEach((view,i)=>view.setAttribute('aria-pressed',String(Boolean(i) === local)));
     section.querySelector('.world').setAttribute('aria-hidden',String(local));
     section.querySelector('.asia').setAttribute('aria-hidden',String(!local));
-    lengths = paths.map((path,i) => {
-      path.setAttribute('d',(local ? asia : world)[i]);
-      return path.getTotalLength();
-    });
+    const arcs = local ? asia : world;
+    paths.forEach((path,i) => path.setAttribute('d',arcs[i]));
+    // SVG coordinates stay the same on resize. Sample each projection once to
+    // avoid forcing a layout read between successive frames of the flight.
+    if (!projections.has(arcs)) {
+      projections.set(arcs,paths.map(path => {
+        const length = path.getTotalLength();
+        const samples = Array.from({length:steps+1}, (_,i)=>path.getPointAtLength(i*length/steps));
+        return {length,samples};
+      }));
+    }
+    route = projections.get(arcs);
     placeCities();
     light.setAttribute('visibility','hidden');
     if (changed) {
@@ -128,11 +144,13 @@
   function mark(i,announce=true) {
     const changed = selected !== i;
     selected = i;
+    indicate(i);
     cities.forEach(({article,label,stop,leader,point}, j) => {
       const current = i === j;
       article.setAttribute('aria-hidden',String(!current));
       label.setAttribute('aria-pressed',String(current));
       stop.setAttribute('aria-pressed',String(current));
+      stop.classList.toggle('visited',j<i);
       leader.classList.toggle('here',current);
       point.classList.toggle('here',current);
     });
@@ -149,6 +167,7 @@
   function action() {
     const step = !pageMotion.playing;
     atlas.classList.toggle('route-paused',frozen);
+    stops.classList.toggle('following',running);
     play.querySelector('use').setAttribute('href',step ? '#right' : running && !frozen ? '#pause' : '#play');
     play.querySelector('span').textContent = step ? 'Next stop' : !running ? 'Play route' : frozen ? 'Resume' : 'Pause';
     if (step) light.setAttribute('visibility','hidden');
@@ -189,11 +208,14 @@
     const duration = running ? (leg < 2 ? .95 : 1.95) : (leg < 2 ? .86 : 2.65);
     const u = Math.min(1,(seconds - wait) / duration);
     const path = paths[leg];
-    const length = lengths[leg];
+    const {length,samples} = route[leg];
     const distance = u * length;
-    const point = path.getPointAtLength(distance);
-    const ahead = path.getPointAtLength(Math.min(distance+1,length));
-    const angle = Math.atan2(ahead.y-point.y,ahead.x-point.x) * 180 / Math.PI;
+    const index = Math.min(steps-1, Math.floor(u*steps));
+    const fraction = u*steps-index;
+    const point = samples[index], ahead = samples[index+1];
+    const dx = ahead.x-point.x, dy = ahead.y-point.y;
+    const x = point.x + dx*fraction, y = point.y + dy*fraction;
+    const angle = Math.atan2(dy,dx) * 180 / Math.PI;
     const tail = Math.min(52,length * .35);
     if (light.getAttribute('visibility') === 'hidden') {
       trail.setAttribute('d',path.getAttribute('d'));
@@ -201,7 +223,8 @@
       light.setAttribute('visibility','visible');
     }
     trail.setAttribute('stroke-dashoffset',tail-distance);
-    arrow.setAttribute('transform','translate('+point.x+' '+point.y+') rotate('+angle+') scale('+arrowScale+')');
+    arrow.setAttribute('transform','translate('+x+' '+y+') rotate('+angle+') scale('+arrowScale+')');
+    if (running) indicate(leg+u);
     if (u < 1) return;
     light.setAttribute('visibility','hidden');
     leg++;
@@ -221,5 +244,5 @@
   action();
   document.addEventListener('motionchange',action);
   new ResizeObserver(placeCities).observe(layer);
-  pageMotion.watch(atlas,advance,()=>running && !frozen);
+  pageMotion.watch(atlas,advance);
 })();

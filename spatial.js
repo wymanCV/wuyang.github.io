@@ -10,6 +10,16 @@
 
   function camera(ctx, w, h, yaw, pitch, distance, scale, centerX, centerY) {
     const cy = cos(yaw), sy = sin(yaw), cp = cos(pitch), sp = sin(pitch);
+    // Project a packed set without allocating temporary screen coordinates for each return.
+    function cloud(points, width, height, dx = 0, dz = 0) {
+      for (let i = 0; i < points.length; i += 3) {
+        const x = points[i]+dx, y = points[i+1], z = points[i+2]+dz;
+        const d = cy*z - sy*x;
+        const k = scale / (1 + (d*cp - y*sp) / distance);
+        const px = centerX + k*(cy*x + sy*z), py = centerY - k*(y*cp + d*sp);
+        if (px > -width && px < w && py > -height && py < h) ctx.fillRect(px,py,width,height);
+      }
+    }
     function p(x, y, z) {
       const d = cy * z - sy * x;
       const k = scale / (1 + (d * cp - y * sp) / distance);
@@ -62,7 +72,7 @@
       ink.addColorStop(1, end);
       return ink;
     }
-    return {p, shape, path, light, dot, gradient, u};
+    return {p, cloud, shape, path, light, dot, gradient, u};
   }
 
   // Each section describes the hood, windows and roof, front to back.
@@ -94,54 +104,72 @@
               return start + (end - start) * r/n + (rnd() - .5) * .04;
             });
             const shade = glass ? 0 : Math.min(3, Math.floor(rnd() * 3 + (j === 6 ? -.05 : .55)));
-            buckets[Math.max(0, shade)].push(v);
+            buckets[Math.max(0, shade)].push(...v);
           }
         }
       }
     }
-    return buckets;
+    return buckets.map(points => Float32Array.from(points));
   }
-  const bodyCloud = carSurface();
+
+  // The camera moves, but the world-space returns and window patterns are fixed.
+  // Build them only on first use of the driving illustration.
+  let city;
+  function sampleCity() {
+    const rnd = randomSequence(), blocks = [], road = [], rain = [];
+    for (const side of [-1,1]) {
+      for (let i=10; i>=0; i--) {
+        const z = i*3.45 - 7, x = side*(5.75 + rnd()*.6);
+        const height = 2.4 + rnd()*6, ox = x + side*2.6;
+        const samples = [[],[]], windows = [];
+        for (let j=0; j<12; j++) {
+          const bucket = samples[j%3 === 0 ? 0 : 1];
+          for (let dy=.12; dy<height; dy+=.16) {
+            if (rnd() >= .34) bucket.push(x,dy,z+j/4);
+          }
+        }
+        for (let y=.45; y<height; y+=.7) {
+          const color = rnd() < .13 ? '#faac5380' : '#4bace955';
+          for (let j=1; j<=5; j++) {
+            if (rnd() > .67) continue;
+            const dx = x + side*j*.4;
+            windows.push({line:[[dx,y,z],[dx+side*.19,y,z]],color});
+          }
+        }
+        blocks.push({
+          front: [[ox,0,z],[x,0,z],[x,height,z],[ox,height,z]],
+          side: [[x,0,z],[x,height,z],[x,height,z+3.05],[x,0,z+3.05]],
+          facade: Float32Array.from(samples[0]), shade: Float32Array.from(samples[1]), windows
+        });
+      }
+    }
+    for (let i=0; i<2900; i++) {
+      const x=(rnd()-.5)*12, z=rnd()*17-6;
+      road.push(x,rnd()*.025,z);
+    }
+    for (let i=0; i<455; i++) rain.push(rnd(),.56+rnd()*.85,rnd()+.2,3+rnd()*11);
+    return {blocks,road:Float32Array.from(road),rain:Float32Array.from(rain),body:carSurface()};
+  }
 
   function street(ctx, w, h, t, work) {
-    const rnd = randomSequence();
+    if (!city) city = sampleCity();
     const motion = work === 'dego', rain = work === 'soma';
     const [yaw,pitch,distance,zoom] = motion ? [1.14,.64,35,1.1] : rain ? [.46,.28,16,1.06] :
       [.65,.36,15,1];
     const scale = Math.min(w / 13.4, h / 7.75)*zoom;
     const view = camera(ctx,w,h,yaw+.042*sin(t*.47),pitch+.016*cos(t*.53),distance,scale,w*.542,h*.586);
-    const {p, shape, path, dot, light, gradient, u} = view;
+    const {p, cloud, shape, path, dot, light, gradient, u} = view;
     const scan = 9 * sin(.48*t) - 1.25;
     light([0,2,9], 10, '#1156b9', .5, .48);
 
-    // Sparse returns from the streetscape behind the road.
-    for (let side of [-1,1]) {
-      for (let i = 10; i >= 0; i--) {
-        const z = i*3.45 - 7;
-        const x = side * (5.75 + rnd() * .6);
-        const depth = 3.05, height = 2.4 + rnd()*6;
-        const ox = x + side*2.6;
-        shape([[ox,0,z],[x,0,z],[x,height,z],[ox,height,z]], '#091930', '#23528a99',.8);
-        shape([[x,0,z],[x,height,z],[x,height,z+depth],[x,0,z+depth]], '#0a203a', '#23528a99',.8);
-        for (let j = 0; j < 12; j++) {
-          const dz = z + j/4;
-          const col = j%3 === 0 ? '#3278ae85' : '#28659a77';
-          for (let dy = .12; dy < height; dy += .16) {
-            if (rnd() < .34) continue;
-            const [px,py] = p(x,dy,dz);
-            ctx.fillStyle = col;
-            ctx.fillRect(px,py,1.1*u,1.3*u);
-          }
-        }
-        for (let k = .45; k < height; k += .7) {
-          const col = rnd() < .13 ? '#faac5380' : '#4bace955';
-          for (let j = 1; j <= 5; j++) {
-            if (rnd() > .67) continue;
-            const dx = x + side * j * .4;
-            path([[dx,k,z],[dx+side*.19,k,z]], col,1.75);
-          }
-        }
-      }
+    for (const block of city.blocks) {
+      shape(block.front, '#091930', '#23528a99', .8);
+      shape(block.side, '#0a203a', '#23528a99', .8);
+      ctx.fillStyle = '#3278ae85';
+      cloud(block.facade,1.1*u,1.3*u);
+      ctx.fillStyle = '#28659a77';
+      cloud(block.shade,1.1*u,1.3*u);
+      for (const pane of block.windows) path(pane.line,pane.color,1.75);
     }
     // Road edges, reflected light and a receding grid.
     shape([[-5.4,0,-7],[5.4,0,-7],[5.4,0,33],[-5.4,0,33]],
@@ -163,12 +191,7 @@
       shape([[-.048,.01,z],[.048,.01,z],[.048,.01,z+1.2],[-.048,.01,z+1.2]],'#b3e3ff85');
     }
     ctx.fillStyle = '#4d9de7a8';
-    for (let i=0;i<2900;i++) {
-      const x = (rnd()-.5)*12;
-      const z = rnd()*17-6;
-      const [px,py] = p(x,rnd()*.025,z);
-      ctx.fillRect(px,py,u,u);
-    }
+    cloud(city.road,u,u);
     const near = [-5,.03,scan], far = [5,.03,scan];
     shape([near,far,[5,.03,scan+2],[-5,.03,scan+2]],
       gradient([0,.03,scan],[0,.03,scan+2],'#26adff67','#2297ff00'));
@@ -198,13 +221,10 @@
       }
       paint([[-.92,.21,-2.25],[-.92,.66,-2.32],[.92,.66,-2.32],[.92,.21,-2.25]],'#071529');
       ctx.globalCompositeOperation = 'lighter';
-      bodyCloud.forEach((bucket, i) => {
+      city.body.forEach((bucket, i) => {
         ctx.fillStyle = palette[i];
         const size = (i===3 ? 1.45 : 1.02)*u;
-        for (const [a,b,c] of bucket) {
-          const [px,py] = p(x+a,b,z+c);
-          ctx.fillRect(px,py,size,size);
-        }
+        cloud(bucket,size,size,x,z);
       });
       ctx.globalCompositeOperation = 'source-over';
       for (const j of [2,5,6]) stroke(panels.map(section => section[j]), palette[2],.95);
@@ -256,10 +276,7 @@
         for (const j of [2,5,6,7]) path(panels.map(row=>shift(row[j])),ink,1.1);
         for (let j=2;j<panels.length;j++) path(panels[j].map(shift),ink,.66);
         ctx.fillStyle = ink;
-        for (const v of bodyCloud[3]) {
-          const [px,py] = p(...shift(v));
-          ctx.fillRect(px,py,u,u);
-        }
+        cloud(city.body[3],u,u,0,offset);
       }
       for (let x of [-.98,.98]) {
         const start=[x,.18,z+1],end=[x,.18,z+7.6];
@@ -308,10 +325,11 @@
       ctx.strokeStyle = '#bfeaff59';
       ctx.lineWidth = u*.75;
       ctx.beginPath();
-      for(let i=0;i<455;i++) {
-        const y = (rnd()+t*(.56+rnd()*.85))%1;
-        const x = (rnd()+.2-.16*y)%1;
-        const len = u*(3+rnd()*11);
+      const drops = city.rain;
+      for(let i=0;i<drops.length;i+=4) {
+        const y = (drops[i]+t*drops[i+1])%1;
+        const x = (drops[i+2]-.16*y)%1;
+        const len = u*drops[i+3];
         ctx.moveTo(w*x,h*y);
         ctx.lineTo(w*x-len*.27,h*y+len);
       }
