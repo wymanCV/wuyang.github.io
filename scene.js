@@ -5,7 +5,6 @@
   const mode = hero.querySelector('.mode');
   const sky = document.querySelector('#sky').getContext('2d');
   const waves = document.querySelector('#waves').getContext('2d');
-  const mobile = matchMedia('(max-width: 760px)');
   let time = 0;
   let width, height, ratio, compact;
   const pointer = {x: 0, y: 0, targetX: 0, targetY: 0};
@@ -179,7 +178,7 @@
 
   function resize() {
     width = hero.clientWidth;
-    compact = mobile.matches;
+    compact = getComputedStyle(hero).getPropertyValue('--stacked').trim() === '1';
     height = compact ? portrait.offsetTop + portrait.offsetHeight * .82 + portrait.parentElement.offsetTop : hero.clientHeight;
     ratio = Math.min(2, devicePixelRatio || 1);
     for (const ctx of [sky, waves]) {
@@ -208,9 +207,9 @@
   hero.addEventListener('pointerleave', () => { pointer.targetX = pointer.targetY = 0; });
   mode.addEventListener('click', () => {
     const cloud = hero.classList.toggle('cloud');
-    mode.setAttribute('aria-pressed', String(cloud));
+    mode.querySelector('use').setAttribute('href', cloud ? '#photo-icon' : '#points');
     mode.querySelector('span').textContent = cloud ? 'Photo' : 'Point cloud';
-    mode.setAttribute('aria-label', cloud ? 'Photo portrait' : 'Point cloud portrait');
+    mode.setAttribute('aria-label', cloud ? 'Show photo' : 'Show point cloud');
     mode.title = mode.getAttribute('aria-label');
     if (pageMotion.playing) portrait.querySelector(".photo").animate([{opacity: .3, filter: 'blur(4px)'}, {opacity: 1, filter: 'blur(0)'}], {duration: 390});
   });

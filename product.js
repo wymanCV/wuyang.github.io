@@ -133,15 +133,28 @@
   const ctx = sky.getContext('2d');
   if (!ctx) return;
   const compact = matchMedia('(max-width: 760px)');
-  let w, h, t = 0, active = false, inputX = .4, inputY = .55, px = .4, py = .55, energy = 0;
+  let w, h, ink, t = 0, active = false, inputX = .4, inputY = .55, px = .4, py = .55, energy = 0;
+  let pointer = null, interactiveUntil = 0;
   const {sin, cos, exp, PI} = Math;
   const dots = Array.from({length: 370}, () => [Math.random(), Math.random(), Math.random()]);
   const colors = ['#75ffd5', '#73dfff', '#a5aaff', '#efb6ff'];
-  const grad = () => {
-    const g = ctx.createLinearGradient(0, 0, w, 0);
-    colors.forEach((c, i) => g.addColorStop(i / 3, c));
-    return g;
-  };
+  const segments = 230;
+  const bands = Array.from({length: 45}, (_, i) => {
+    const spread = (i - 22) / 22;
+    return {spread, offset: sin(spread * .52), scale: cos(spread * .52), y: new Float32Array(segments + 1)};
+  });
+  const center = bands[22].y;
+  function trace(y) {
+    ctx.beginPath();
+    ctx.moveTo(0, y[0]);
+    for (let i = 1; i <= segments; i++) ctx.lineTo(w * i / segments, y[i]);
+    ctx.stroke();
+  }
+  function line(u, y = center) {
+    const index = Math.max(0, Math.min(segments, u * segments));
+    const i = Math.min(segments - 1, Math.floor(index));
+    return y[i] + (index - i) * (y[i + 1] - y[i]);
+  }
   function star(x, y, r, color) {
     ctx.save();
     ctx.translate(x, y);
@@ -160,18 +173,36 @@
     ctx.restore();
   }
   function draw(dt) {
-    if (!w || !h || dialog.open) return;
+    if (!w || !h || dialog.open || document.fullscreenElement) return;
     t += dt;
-    px += (inputX-px)*.15; py += (inputY-py)*.15;
-    energy += ((active ? 1 : 0)-energy)*.13;
+    // Coalesce high-frequency pointer events into one layout read per displayed frame.
+    if (pointer) {
+      const box = sky.getBoundingClientRect();
+      inputX = (pointer.clientX - box.left) / box.width;
+      inputY = (pointer.clientY - box.top) / box.height;
+      pointer = null;
+      if (energy < .01) { px = inputX; py = inputY; }
+    }
+    const follow = 1 - exp(-dt * 28);
+    px += (inputX - px) * follow;
+    py += (inputY - py) * follow;
+    energy += ((active ? 1 : 0) - energy) * (1 - exp(-dt * 14));
     ctx.clearRect(0,0,w,h);
     const small = compact.matches;
     const maxAmp = small ? Math.min(54, w*.1) : Math.min(h*.23,w*.14);
     const base = small ? h*.46 : h*.74;
-    const line = (u, j=0) => base + maxAmp * (
-      .76*sin(u*7.4-.94+t*.25) + .31*sin(u*13+t*.33+j*.52)
-      + .63*j*cos(u*9-t*.29) + .24*j*sin(u*20+t*.82)
-    ) + energy*(py*h-base)*.62*exp(-((u-px)**2)*46);
+    // Share each column's wave and cursor displacement across all 45 paths and their particles.
+    const lift = energy * (py * h - base) * .62;
+    for (let i = 0; i <= segments; i++) {
+      const u = i / segments;
+      const axis = base + maxAmp * .76 * sin(u*7.4 - .94 + t*.25) + lift * exp(-46 * (u-px)**2);
+      const slope = maxAmp * (.63*cos(u*9 - t*.29) + .24*sin(u*20 + t*.82));
+      const phase = u*13 + t*.33;
+      const a = maxAmp * .31 * sin(phase), b = maxAmp * .31 * cos(phase);
+      for (const band of bands) {
+        band.y[i] = axis + slope * band.spread + a * band.scale + b * band.offset;
+      }
+    }
     ctx.globalCompositeOperation = 'lighter';
     for (const [x,y,z] of dots) {
       const u = (x+t*.004*(.5+z))%1;
@@ -179,27 +210,20 @@
       ctx.fillStyle = colors[Math.floor(x*4)];
       ctx.fillRect(w*u,h*y,1+z,1+z);
     }
-    ctx.strokeStyle = grad();
-    const step = Math.max(3,w/230);
-    for (let i=-22;i<=22;i++) {
-      const spread = i/22;
-      ctx.globalAlpha = i===0 ? .73 : .2-.12*Math.abs(spread);
-      ctx.lineWidth = i===0 ? 1.35 : .54;
-      ctx.beginPath();
-      for (let x=0;x<w+step;x+=step) ctx.lineTo(x,line(x/w,spread));
-      ctx.stroke();
+    ctx.strokeStyle = ink;
+    for (const band of bands) {
+      ctx.globalAlpha = band.spread === 0 ? .73 : .2 - .12 * Math.abs(band.spread);
+      ctx.lineWidth = band.spread === 0 ? 1.35 : .54;
+      trace(band.y);
     }
     ctx.lineWidth = 10;
     ctx.globalAlpha = .034;
-    ctx.strokeStyle = grad();
-    ctx.beginPath();
-    for (let x=0;x<w+step;x+=step) ctx.lineTo(x,line(x/w));
-    ctx.stroke();
-    ctx.fillStyle = ctx.strokeStyle;
+    trace(center);
+    ctx.fillStyle = ink;
     for (const [x,y,z] of dots) {
       const u=(x+t*(.013+z*.012))%1;
       ctx.globalAlpha=.3+.26*sin(t*1.8+y*127);
-      ctx.fillRect(w*u,line(u,(y-.5)*1.95)+sin(40*x+t)*maxAmp*.09,1+z,1+z);
+      ctx.fillRect(w*u,line(u,bands[Math.round(y*44)].y)+sin(40*x+t)*maxAmp*.09,1+z,1+z);
     }
     ctx.globalAlpha = 1;
     for(const [i,origin] of [.012,.395,.5,.946].entries()) {
@@ -211,18 +235,25 @@
   }
   root.addEventListener('pointermove', e => {
     if (e.pointerType==='touch' || !pageMotion.playing) return;
-    const box=sky.getBoundingClientRect();
-    inputX=(e.clientX-box.left)/box.width;
-    inputY=(e.clientY-box.top)/box.height;
-    active=true;
-  });
-  root.addEventListener('pointerleave', () => { active=false; });
+    pointer = e;
+    active = true;
+    interactiveUntil = performance.now() + 300;
+  }, {passive: true});
+  function release() {
+    pointer = null;
+    active = false;
+    interactiveUntil = performance.now() + 360;
+  }
+  root.addEventListener('pointerleave', release);
+  root.addEventListener('pointercancel', release);
   new ResizeObserver(() => {
     const ratio=Math.min(2,devicePixelRatio || 1);
     w=sky.clientWidth; h=sky.clientHeight;
     sky.width=Math.round(w*ratio); sky.height=Math.round(h*ratio);
     ctx.setTransform(ratio,0,0,ratio,0,0);
+    ink = ctx.createLinearGradient(0, 0, w, 0);
+    colors.forEach((c, i) => ink.addColorStop(i / 3, c));
     draw(0);
   }).observe(sky);
-  pageMotion.watch(sky, draw);
+  pageMotion.watch(sky, draw, now => now < interactiveUntil);
 })();

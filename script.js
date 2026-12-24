@@ -9,7 +9,7 @@ window.pageMotion = (() => {
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const scenes = new Map();
   const visible = new Set();
-  let playing = !preference.matches, frame, lastTick = 0;
+  let playing = !preference.matches, frame;
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (entry.isIntersecting) visible.add(entry.target);
@@ -22,10 +22,13 @@ window.pageMotion = (() => {
     if (playing && !document.hidden && visible.size) frame = requestAnimationFrame(tick);
   }
   function tick(now) {
-    if (now - lastTick >= 32) {
-      const dt = Math.min(.066, (now - lastTick) / 1000);
-      lastTick = now;
-      for (const element of visible) scenes.get(element)?.(dt);
+    for (const element of visible) {
+      const scene = scenes.get(element);
+      const elapsed = now - scene.last;
+      // Follow the display while interacting. Ambient scenes keep their lower cadence.
+      if (elapsed < 32 && !scene.interactive?.(now)) continue;
+      scene.last = now;
+      scene.draw(Math.min(.066, elapsed / 1000));
     }
     frame = requestAnimationFrame(tick);
   }
@@ -50,7 +53,10 @@ window.pageMotion = (() => {
   sync();
   return {
     get playing() { return playing; },
-    watch(element, draw) { scenes.set(element, draw); observer.observe(element); },
+    watch(element, draw, interactive) {
+      scenes.set(element, {draw, interactive, last: 0});
+      observer.observe(element);
+    },
     arrive(element, delay = 0, dy = 16) {
       if (!playing || preference.matches || !element) return;
       element.animate([

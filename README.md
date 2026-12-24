@@ -7,6 +7,7 @@ With Node.js, run `npx http-server . -a 127.0.0.1 -p 8261 -c-1` and open [the pr
 ## Updating the site
 
 - Edit the profile, news, honors and publications in `index.html`. Keep the title in the metadata and downloadable CV in sync.
+- The opening screen holds the profile and both notes. Its minimum height leaves the AI Stability overview below the fold. Short screens can scroll without clipping the bio. The SVI star count is a rounded milestone linked to [the repository](https://github.com/vita-epfl/Stable-Video-Infinity).
 - Add papers in reverse chronological order as `<details class="paper">` entries. Each needs a unique `paper-…` ID, year and space-separated topics matching the filter buttons. Search and deep links use these entries.
 - The Spotlight link opens `#spotlight` and filters the archive to conference presentations. Its count comes from the papers with an `.honor` beginning with Oral, Spotlight or Highlight. Keep the visible number in the HTML fallback in sync. The `#scholago` link opens the entrepreneurship entry.
 - The research overview at `#research` connects a falling apple, a thrown ball and changing tides to the law of universal gravitation. The aircraft illustrates designing for lift against weight. Move the pointer across the equation to vary the distance between the two masses. The length of each force arrow varies with the inverse square of the distance. On touchscreens the diagram animates automatically when motion is enabled.
@@ -16,8 +17,8 @@ With Node.js, run `npx http-server . -a 127.0.0.1 -p 8261 -c-1` and open [the pr
 - The [TTT2Reel demo](https://anon-submission-01.github.io/ttt2reel-demo/) at `#demo-ttt2reel` shows the full two-minute clownfish sequence. The [RDM comparisons](https://alan-lanfeng.github.io/rdm/) at `#demo-rdm` use matching teacher and student images. Keep both images for each prompt together when updating `images/rdm/`.
 - The [SIGMA](https://github.com/CUHK-AIM-Group/SIGMA) graph matching animation is a concept illustration. The paper figure and award are in `#paper-sigma`. The previous `#demo-cliff` bookmark opens SIGMA. The CLIFF paper remains at `#paper-cliff`.
 - The Product section at `#product` shows the full 66-second phone recording from the [Glimmer](https://glimmer-antgroup.github.io/glimmer/) supplementary materials. The original 592 × 1280 video stream is stored in `video/glimmer/mobile-demo.mp4` without audio. The poster comes from the recording, and the Ant Group wordmark comes from the project page. Playback, seeking and the on-demand project viewer are in `product.js`.
-- The portrait displays `images/me.webp` inside a circular frame and links to `images/me.png`. The WebP matches the original dimensions. No subject mask is required.
-- `script.js` coordinates navigation, the archive, the animation clock and motion preferences. `scene.js` draws the hero and lower sections. `spatial.js` draws the research illustrations. The global pause control covers automatic playback and motion.
+- The opening portrait uses a blue point pattern by default. Photo and Point cloud switch between two CSS treatments of `images/me.webp`. The portrait links to the original `images/me.png`.
+- `script.js` coordinates navigation, the archive, the animation clock and motion preferences. `scene.js` draws the hero and lower sections. `spatial.js` draws the research illustrations. Glimmer draws on every browser animation frame during pointer movement and briefly after it ends. Ambient scenes run at about 30 fps. The global pause control covers automatic playback and motion.
 
 ## Verification
 

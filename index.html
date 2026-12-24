@@ -12,14 +12,14 @@
   <meta property="og:type" content="profile">
   <link rel="icon" href="images/mark.svg" type="image/svg+xml">
   <link rel="preload" href="images/me.webp" as="image">
-  <link rel="stylesheet" href="stylesheet.css?v=8">
+  <link rel="stylesheet" href="stylesheet.css?v=9">
   <link rel="stylesheet" href="product.css?v=2">
-  <script defer src="script.js?v=5"></script>
-  <script defer src="scene.js"></script>
+  <script defer src="script.js?v=6"></script>
+  <script defer src="scene.js?v=2"></script>
   <script defer src="spatial.js?v=2"></script>
   <script defer src="research.js?v=5"></script>
   <script defer src="overview.js?v=5"></script>
-  <script defer src="product.js?v=2"></script>
+  <script defer src="product.js?v=3"></script>
 </head>
 <body>
   <a href="#research" class="skip">Skip to research</a>
@@ -42,6 +42,9 @@
     </symbol>
     <symbol id="points" viewBox="0 0 20 20">
       <path stroke-dasharray=".2 6" stroke-width="2.7" d="M4 4h14M4 10h14M4 16h14"/>
+    </symbol>
+    <symbol id="photo-icon" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/>
     </symbol>
     <symbol id="pause" viewBox="0 0 20 20"><path d="M7 4.5v11m6-11v11" stroke-width="2.8"/></symbol>
     <symbol id="play" viewBox="0 0 20 20"><path d="M5 3.5v13l11-6.5Z"/></symbol>
@@ -69,61 +72,63 @@
   </header>
 
   <main>
-    <section id="home" aria-labelledby="name">
-      <div class="cosmos" aria-hidden="true"></div>
-      <canvas id="sky" aria-hidden="true"></canvas>
-      <div class="wrap stage">
-        <div class="intro">
-          <a class="recognition" href="https://elsevier.digitalcommonsdata.com/datasets/btchxktzyw/9" title="Stanford University &amp; Elsevier">
-            <svg class="icon" aria-hidden="true"><use href="#award"/></svg>
-            World's Top 2% Scientists <span>2026</span>
-            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
-          </a>
-          <h1 id="name">Wuyang Li<span>.</span></h1>
-          <p class="role">Staff Research Scientist at <a href="https://www.antgroup.com/en">Ant Group</a></p>
-          <p class="focus">
-            <span class="statement"><span>I build <strong>Stable AI</strong>,</span> <span>focusing on Omni-Stability.</span></span>
-            <a href="#omni-stability">Omni-Stability</a> means maintaining one coherent world&nbsp;model across perception, understanding, and generation.
-          </p>
-          <div class="profiles">
-            <a href="#research" class="explore"><span><span class="long-label">Explore </span>research</span> <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
-            <a class="cv" href="CV_WuyangLi.pdf?v=2" target="_blank" rel="noopener">CV <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-            <a class="social" aria-label="Google Scholar" href="https://scholar.google.com/citations?user=3Ml_EbAAAAAJ&amp;hl=en"><svg class="icon" aria-hidden="true"><use href="#scholar"/></svg></a>
-            <a class="social" aria-label="GitHub" href="https://github.com/wymanCV"><svg class="icon" aria-hidden="true"><use href="#github"/></svg></a>
-            <a class="social" aria-label="LinkedIn" href="https://www.linkedin.com/in/wuyang-li-820176208/"><svg class="icon" aria-hidden="true"><use href="#linkedin"/></svg></a>
+    <div class="opening">
+      <section id="home" class="cloud" aria-labelledby="name">
+        <div class="cosmos" aria-hidden="true"></div>
+        <canvas id="sky" aria-hidden="true"></canvas>
+        <div class="wrap stage">
+          <div class="intro">
+            <a class="recognition" href="https://elsevier.digitalcommonsdata.com/datasets/btchxktzyw/9" title="Stanford University &amp; Elsevier">
+              <svg class="icon" aria-hidden="true"><use href="#award"/></svg>
+              World's Top 2% Scientists <span>2026</span>
+              <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+            </a>
+            <h1 id="name">Wuyang Li<span>.</span></h1>
+            <p class="role">Staff Research Scientist at <a href="https://www.antgroup.com/en">Ant Group</a></p>
+            <p class="focus">
+              <span class="statement"><span>I build <strong>Stable AI</strong>,</span> <span>focusing on Omni-Stability.</span></span>
+              <a href="#omni-stability">Omni-Stability</a> means maintaining one coherent world&nbsp;model across perception, understanding, and generation.
+            </p>
+            <div class="profiles">
+              <a href="#research" class="explore"><span><span class="long-label">Explore </span>research</span> <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
+              <a class="cv" href="CV_WuyangLi.pdf?v=2" target="_blank" rel="noopener">CV <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+              <a class="social" aria-label="Google Scholar" href="https://scholar.google.com/citations?user=3Ml_EbAAAAAJ&amp;hl=en"><svg class="icon" aria-hidden="true"><use href="#scholar"/></svg></a>
+              <a class="social" aria-label="GitHub" href="https://github.com/wymanCV"><svg class="icon" aria-hidden="true"><use href="#github"/></svg></a>
+              <a class="social" aria-label="LinkedIn" href="https://www.linkedin.com/in/wuyang-li-820176208/"><svg class="icon" aria-hidden="true"><use href="#linkedin"/></svg></a>
+            </div>
+          </div>
+          <div class="visual">
+            <div class="halo" aria-hidden="true"></div>
+            <div class="orrery" aria-hidden="true">
+              <span class="scale"></span>
+              <span class="track primary"><i></i></span>
+              <span class="track secondary"><i></i></span>
+              <span class="track tertiary"><i></i></span>
+            </div>
+            <a class="portrait" aria-label="Open Wuyang Li’s original photo" href="images/me.png" target="_blank" rel="noopener">
+              <img class="photo" src="images/me.webp" alt="Wuyang Li in a black jacket outdoors" width="942" height="1670" fetchpriority="high">
+            </a>
+            <button type="button" class="mode" aria-label="Show photo" title="Show photo" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#photo-icon"/></svg><span>Photo</span>
+            </button>
           </div>
         </div>
-        <div class="visual">
-          <div class="halo" aria-hidden="true"></div>
-          <div class="orrery" aria-hidden="true">
-            <span class="scale"></span>
-            <span class="track primary"><i></i></span>
-            <span class="track secondary"><i></i></span>
-            <span class="track tertiary"><i></i></span>
-          </div>
-          <a class="portrait" aria-label="Open Wuyang Li’s original photo" href="images/me.png" target="_blank" rel="noopener">
-            <img class="photo" src="images/me.webp" alt="Wuyang Li in a black jacket outdoors" width="942" height="1670" fetchpriority="high">
-          </a>
-          <button type="button" class="mode" aria-pressed="false" aria-label="Point cloud portrait" title="Point cloud portrait" hidden>
-            <svg class="icon" aria-hidden="true"><use href="#points"/></svg><span>Point cloud</span>
-          </button>
-        </div>
-      </div>
-      <canvas id="waves" aria-hidden="true"></canvas>
-    </section>
+        <canvas id="waves" aria-hidden="true"></canvas>
+      </section>
 
-    <div class="wrap profile-notes">
-      <section aria-labelledby="spotlight-title">
-        <div class="note-heading">
-          <h2 id="spotlight-title"><svg class="icon" aria-hidden="true"><use href="#glint"/></svg>Spotlight</h2>
-          <a href="#spotlight"><span>8 featured papers</span> <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
-        </div>
-        <p><a href="#paper-sigma">SIGMA</a> was a <strong>CVPR 2022 Best Paper Finalist</strong>. <a href="https://resources.paperdigest.org/2025/09/most-influential-aaai-papers-2025-09-version/" title="Most Influential AAAI Papers · September 2025">Paper Digest</a> ranked <a href="#paper-u-kan">U-KAN</a> <strong>#1</strong> on its list of the most influential papers at AAAI&nbsp;2025.</p>
-      </section>
-      <section aria-labelledby="industry-title">
-        <div class="note-heading"><h2 id="industry-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5Zm-9 10 9 5 9-5M3 17l9 5 9-5"/></svg>Industry &amp; mentorship</h2></div>
-        <p>I founded <a href="#scholago">ScholaGO</a>, a seed-funded Hong Kong startup, and helped deploy <a href="#product">Glimmer</a> at enterprise scale. I’ve run experiments on clusters with <strong>1,000+ GPUs</strong> and mentored <strong>10+ PhD students</strong>.</p>
-      </section>
+      <div class="wrap profile-notes">
+        <section aria-labelledby="spotlight-title">
+          <div class="note-heading">
+            <h2 id="spotlight-title"><svg class="icon" aria-hidden="true"><use href="#glint"/></svg>Spotlight</h2>
+            <a href="#spotlight"><span>8 featured papers</span> <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
+          </div>
+          <p><a href="#paper-svi" title="Stable Video Infinity">SVI</a> has drawn widespread community interest, earning <a href="https://github.com/vita-epfl/Stable-Video-Infinity"><strong>2.6k+ GitHub stars</strong></a>. <a href="#paper-sigma">SIGMA</a> was a <strong>CVPR 2022 Best Paper Finalist</strong>. <a href="https://resources.paperdigest.org/2025/09/most-influential-aaai-papers-2025-09-version/" title="Most Influential AAAI Papers · September 2025">Paper Digest</a> ranked <a href="#paper-u-kan">U-KAN</a> <strong>#1</strong> among AAAI&nbsp;2025 papers by influence.</p>
+        </section>
+        <section aria-labelledby="industry-title">
+          <div class="note-heading"><h2 id="industry-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5Zm-9 10 9 5 9-5M3 17l9 5 9-5"/></svg>Industry &amp; mentorship</h2></div>
+          <p>I founded <a href="#scholago">ScholaGO</a>, a seed-funded Hong Kong startup. As a <strong>core contributor</strong> to <a href="#product">Glimmer</a> at Ant Group, I helped deploy it at enterprise scale. I’ve run experiments on clusters with <strong>1,000+ GPUs</strong> and mentored <strong>10+ PhD students</strong>.</p>
+        </section>
+      </div>
     </div>
 
     <section class="wrap block" id="research" aria-labelledby="research-title">
