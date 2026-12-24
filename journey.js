@@ -53,9 +53,15 @@
     return button;
   }
   const cities = articles.map((article, i) => {
-    const name = article.querySelector('h4').textContent;
+    const heading = article.querySelector('h4');
+    const name = heading.textContent;
     const year = article.querySelector('span').textContent.match(/\d{4}/)[0];
     const label = control(labels, name, i);
+    const flag = heading.querySelector('.place-flag')?.cloneNode(false);
+    if (flag) {
+      flag.alt = '';
+      label.prepend(flag);
+    }
     const stop = control(stops, name, i);
     const date = document.createElement('span');
     const title = document.createElement('b');
@@ -69,6 +75,8 @@
     svg(point,'circle',{r:4.3,class:'beacon'});
     return {article, name, label, stop, leader, point};
   });
+  const west = document.createTextNode('');
+  cities[swiss].label.prepend(west);
   const progress = document.createElement('div');
   progress.className = 'route-progress';
   stops.append(progress);
@@ -93,15 +101,13 @@
     const small = layer.clientWidth < 510;
     arrowScale = Math.max(1,520 / Math.max(260,layer.clientWidth));
     const positions = regional
-      ? small ? [[612,31],[770,171],[593,447],[147,127],[763,309]]
+      ? small ? [[645,17],[770,164],[628,450],[172,127],[764,314]]
               : [[633,71],[720,162],[654,419],[135,127],[736,300]]
-      : small ? [[653,0],[900,71],[590,336],[363,65],[890,264]]
-              : [[761,45],[911,99],[752,269],[419,83],[915,210]];
-    cities.forEach(({label, leader, point, name}, i) => {
+      : small ? [[618,-8],[880,36],[507,355],[312,80],[853,290]]
+              : [[753,45],[911,99],[695,286],[410,83],[896,218]];
+    cities.forEach(({label, leader, point}, i) => {
       const [x,y] = positions[i];
       const outside = regional && i === swiss;
-      const text = outside ? '← '+name : name;
-      if (label.textContent !== text) label.textContent = text;
       label.style.left = x/10+'%';
       label.style.top = y/5+'%';
       const pin = i === 0 ? route[0].samples[0] : route[i-1].samples[steps];
@@ -118,6 +124,7 @@
   function project(local) {
     const changed = regional !== local;
     regional = local;
+    west.data = local ? '← ' : '';
     atlas.classList.toggle('regional',local);
     views.forEach((view,i)=>view.setAttribute('aria-pressed',String(Boolean(i) === local)));
     section.querySelector('.world').setAttribute('aria-hidden',String(local));
