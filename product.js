@@ -1,75 +1,86 @@
-// Outside the viewer the comparison, poster and light field are all first-party.
+// The embedded product demo uses the original mobile recording. Load the project site on demand.
 (() => {
   const root = document.querySelector('.glimmer');
-  const video = root.querySelector('video');
-  const [back, next] = root.querySelectorAll('figcaption button');
-  const title = root.querySelector('.glimmer-scene');
-  const play = root.querySelector('.glimmer-play');
+  const video = document.getElementById('mobile-demo');
+  const figure = root.querySelector('.glimmer-demo');
+  const controls = root.querySelector('.glimmer-controls');
+  const play = controls.querySelector('.glimmer-play');
+  const enlarge = controls.querySelector('.glimmer-enlarge');
+  const scrub = controls.querySelector('input');
+  const timestamp = controls.querySelector('.glimmer-time');
   const launch = root.querySelector('.glimmer-open');
   const dialog = document.getElementById('glimmer-viewer');
   const mount = dialog.querySelector('.glimmer-window');
-  const scenes = [
-    ['amazon-rainforest', 'Amazon rainforest', video.getAttribute('aria-label')],
-    ['ice-age', 'Ice Age', 'A motorcycle ride through the mountains becomes a ride past glaciers and mammoths.'],
-    ['african-savanna', 'African savanna', 'The landscape around a person in a field changes to the African savanna.']
-  ];
-  let index = 0, visible = false, requested = pageMotion.playing;
-  function setPlaying(playing) {
-    play.setAttribute('aria-label', playing ? 'Pause comparison' : 'Play comparison');
-    play.querySelector('use').setAttribute('href', playing ? '#pause' : '#play');
+  let visible = false, requested = pageMotion.playing, pendingSeek = null;
+
+  const time = seconds => Math.floor(seconds/60) + ':' + String(Math.floor(seconds%60)).padStart(2,'0');
+  function updateTime() {
+    const duration = video.duration || Number(scrub.max);
+    const current = pendingSeek ?? video.currentTime;
+    scrub.value = current;
+    scrub.style.setProperty('--position', current / duration * 100 + '%');
+    timestamp.textContent = time(current) + ' / ' + time(duration);
+    scrub.setAttribute('aria-valuetext', time(current) + ' of ' + time(duration));
+  }
+  function updatePlayButton() {
+    play.setAttribute('aria-label', video.paused ? 'Play mobile demo' : 'Pause mobile demo');
+    play.querySelector('use').setAttribute('href', video.paused ? '#play' : '#pause');
   }
   function sync() {
-    if (!visible || document.hidden || dialog.open || !requested) {
+    if ((!visible && document.fullscreenElement !== figure) || document.hidden || dialog.open || !requested) {
       video.pause();
-      return;
+    } else {
+      video.play().catch(updatePlayButton);
     }
-    const src = 'video/glimmer/' + scenes[index][0] + '.mp4';
-    if (video.getAttribute('src') !== src) video.src = src;
-    video.play().catch(error => {
-      if (error.name !== 'AbortError') setPlaying(false);
-    });
   }
-  function select(offset) {
-    index = (index + offset + scenes.length) % scenes.length;
-    const [id, name, description] = scenes[index];
-    video.pause();
-    video.poster = 'video/glimmer/' + id + '.webp';
-    video.setAttribute('aria-label', description);
-    video.removeAttribute('src');
-    video.load();
-    title.textContent = name;
-    pageMotion.arrive(video, 0, 3);
+  function toggleVideo() {
+    requested = video.paused;
     sync();
   }
-  back.hidden = next.hidden = play.hidden = false;
-  back.addEventListener('click', () => select(-1));
-  next.addEventListener('click', () => select(1));
-  play.addEventListener('click', () => { requested = video.paused; sync(); });
-  video.addEventListener('playing', () => setPlaying(true));
-  video.addEventListener('pause', () => setPlaying(false));
-  const figure = root.querySelector('figure');
-  figure.addEventListener('keydown', event => {
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-      event.preventDefault();
-      select(event.key === 'ArrowRight' ? 1 : -1);
+  video.controls = false;
+  controls.hidden = false;
+  play.addEventListener('click', toggleVideo);
+  video.addEventListener('click', toggleVideo);
+  video.addEventListener('play', updatePlayButton);
+  video.addEventListener('pause', updatePlayButton);
+  video.addEventListener('timeupdate', updateTime);
+  video.addEventListener('loadedmetadata', () => {
+    scrub.max = video.duration;
+    if (pendingSeek !== null) {
+      video.currentTime = pendingSeek;
+      pendingSeek = null;
     }
+    updateTime();
   });
-  let touch;
-  video.addEventListener('touchstart', e => {
-    touch = e.touches.length === 1 ? e.touches[0] : null;
-  }, {passive: true});
-  video.addEventListener('touchend', e => {
-    if (!touch || e.touches.length) return;
-    const dx = e.changedTouches[0].clientX - touch.clientX;
-    const dy = e.changedTouches[0].clientY - touch.clientY;
-    if (Math.abs(dx) > Math.max(42, Math.abs(dy) * 1.5)) select(dx < 0 ? 1 : -1);
-    touch = null;
+  scrub.addEventListener('input', () => {
+    if (video.readyState) video.currentTime = scrub.valueAsNumber;
+    else {
+      pendingSeek = scrub.valueAsNumber;
+      video.preload = 'auto';
+    }
+    updateTime();
+  });
+  updateTime();
+  enlarge.addEventListener('click', async () => {
+    if (document.fullscreenElement) return document.exitFullscreen();
+    if (figure.requestFullscreen) {
+      try { await figure.requestFullscreen(); return; } catch { /* Native playback fallback. */ }
+    }
+    if (video.webkitEnterFullscreen && video.readyState) {
+      try { video.webkitEnterFullscreen(); return; } catch { /* Offer the direct recording. */ }
+    }
+    window.open(video.src, '_blank', 'noopener');
+  });
+  document.addEventListener('fullscreenchange', () => {
+    const expanded = document.fullscreenElement === figure;
+    enlarge.setAttribute('aria-label', expanded ? 'Exit full screen' : 'Enlarge mobile demo');
+    enlarge.querySelector('path').setAttribute('d', expanded
+      ? 'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5' : 'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5');
   });
   new IntersectionObserver(entries => {
-    visible = entries[entries.length - 1].intersectionRatio >= .32;
+    visible = entries[entries.length - 1].intersectionRatio >= .28;
     sync();
-  }, {threshold: [0, .32]}).observe(video);
+  }, {threshold: [0,.28]}).observe(video);
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('motionchange', () => {
     requested = pageMotion.playing;

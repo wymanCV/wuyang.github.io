@@ -101,6 +101,11 @@ window.pageMotion = (() => {
 
   const limit = 6;
   const papers = Array.from(document.querySelectorAll('.paper'));
+  // Keep the Spotlight collection tied to the conferences' presentation labels.
+  const spotlight = new Set(papers.filter(paper =>
+    /^(Oral|Spotlight|Highlight)\b/.test(paper.querySelector('.honor')?.textContent)
+  ));
+  document.querySelector('.profile-notes a[href="#spotlight"] span').textContent = spotlight.size + ' featured papers';
   const filters = document.querySelectorAll('.filters button');
   const query = document.querySelector('#query');
   const expand = document.querySelector('.expand');
@@ -116,20 +121,21 @@ window.pageMotion = (() => {
 
   function renderPapers(linkedPaper) {
     const terms = normalize(query.value).split(' ').filter(Boolean);
+    const selected = category === 'spotlight';
     let count = 0;
     let visible = 0;
     papers.forEach((paper, i) => {
-      const inCategory = category === 'all' || paper.dataset.category.split(' ').includes(category);
+      const inCategory = selected ? spotlight.has(paper) : category === 'all' || paper.dataset.category.split(' ').includes(category);
       const match = inCategory && terms.every(term => searchText[i].includes(term));
       if (match) count++;
-      paper.hidden = !match || (!expanded && count > limit && paper !== linkedPaper);
+      paper.hidden = !match || (!selected && !expanded && count > limit && paper !== linkedPaper);
       if (!paper.hidden) visible++;
       if (paper.hidden) paper.open = false;
     });
     filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
     const more = visible < count;
     status.textContent = more ? 'Showing ' + visible + ' of ' + count + ' papers' : count + (count === 1 ? ' paper' : ' papers');
-    expand.hidden = count <= limit;
+    expand.hidden = selected || count <= limit;
     expand.textContent = expanded ? 'Show fewer papers' : 'Show all ' + count + ' papers';
     empty.hidden = count > 0;
     if (!linkedPaper && !query.value && !expanded) {
@@ -137,10 +143,15 @@ window.pageMotion = (() => {
     }
   }
 
-  filters.forEach(button => button.addEventListener('click', () => {
-    category = button.dataset.filter;
+  function setFilter(value) {
+    category = value;
     expanded = false;
     renderPapers();
+  }
+  filters.forEach(button => button.addEventListener('click', () => {
+    setFilter(button.dataset.filter);
+    if (category === 'spotlight') history.replaceState(null, '', '#spotlight');
+    else if (location.hash === '#spotlight') history.replaceState(null, '', '#publications');
   }));
   query.addEventListener('input', () => {
     expanded = false;
@@ -148,9 +159,8 @@ window.pageMotion = (() => {
   });
   document.querySelector('.reset').addEventListener('click', () => {
     query.value = '';
-    category = 'all';
-    expanded = false;
-    renderPapers();
+    setFilter('all');
+    if (location.hash === '#spotlight') history.replaceState(null, '', '#publications');
     query.focus();
   });
   expand.addEventListener('click', () => {
@@ -227,10 +237,39 @@ window.pageMotion = (() => {
       if (location.hash !== link.hash) history.pushState(null, '', link.hash);
       openPaper(link.hash);
   });
-  window.addEventListener('hashchange', () => openPaper(location.hash));
+  function followProfileLink() {
+    if (location.hash === '#spotlight') {
+      query.value = '';
+      setFilter('spotlight');
+    } else if (location.hash === '#publications' && category === 'spotlight') {
+      query.value = '';
+      setFilter('all');
+    } else if (location.hash === '#scholago') {
+      const company = document.getElementById('scholago');
+      company.open = true;
+      company.querySelector('summary').focus({preventScroll: true});
+      company.scrollIntoView({block: 'start'});
+    } else {
+      openPaper(location.hash);
+    }
+  }
+  window.addEventListener('hashchange', followProfileLink);
   document.querySelector('.tools').hidden = false;
-  renderPapers();
-  openPaper(location.hash);
+  if (location.hash !== '#spotlight') renderPapers();
+  followProfileLink();
+
+  // WebKit can restore the scroll position before a filtered list has settled.
+  const initialHash = location.hash;
+  if (['#spotlight', '#scholago', '#product', '#publications', '#news', '#about'].includes(initialHash)) {
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) return;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (location.hash !== initialHash) return;
+        document.querySelector(initialHash).scrollIntoView({block: 'start', behavior: 'instant'});
+        updateNavigation();
+      }));
+    }, {once: true});
+  }
 })();
 
 // Arrivals use finished content as the default so anchors and fast scrolling never hide a section.
@@ -243,7 +282,7 @@ window.pageMotion = (() => {
       if (boundingClientRect.top > 70) pageMotion.arrive(target, Math.min(4, order++) * 55);
     }
   }, {rootMargin: '0px 0px -4% 0px'});
-  const targets = '.theme, .chapters, .cinema, .reel, .section-head, .tools, .split h2, .updates > li, .bio > p, .fold, .foot-top, .foot-links';
+  const targets = '.profile-notes section, .theme, .chapters, .cinema, .reel, .section-head, .tools, .split h2, .updates > li, .bio > p, .fold, .foot-top, .foot-links';
   document.querySelectorAll(targets).forEach(element => arrivals.observe(element));
   document.querySelectorAll('.intro > *').forEach((element, i) => pageMotion.arrive(element, i * 62, 12));
   const progress = document.querySelector('.reading');

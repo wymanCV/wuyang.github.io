@@ -5,21 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wuyang Li — Staff Research Scientist at Ant Group</title>
   <meta name="author" content="Wuyang Li">
-  <meta name="description" content="Wuyang Li, Staff Research Scientist at Ant Group. I build Stable AI. My research spans video generation, world models, and Omni-Stability.">
+  <meta name="description" content="Wuyang Li, Staff Research Scientist at Ant Group. I build Stable AI, focusing on Omni-Stability. Explore my work on video generation and world models.">
   <meta name="theme-color" content="#060911">
   <meta property="og:title" content="Wuyang Li — Stable AI">
-  <meta property="og:description" content="I build Stable AI. Omni-Stability means maintaining one coherent world model across perception, understanding, and generation.">
+  <meta property="og:description" content="I build Stable AI, focusing on Omni-Stability. Omni-Stability means maintaining one coherent world model across perception, understanding, and generation.">
   <meta property="og:type" content="profile">
   <link rel="icon" href="images/mark.svg" type="image/svg+xml">
   <link rel="preload" href="images/me.webp" as="image">
-  <link rel="stylesheet" href="stylesheet.css?v=7">
-  <link rel="stylesheet" href="product.css">
-  <script defer src="script.js?v=4"></script>
+  <link rel="stylesheet" href="stylesheet.css?v=8">
+  <link rel="stylesheet" href="product.css?v=2">
+  <script defer src="script.js?v=5"></script>
   <script defer src="scene.js"></script>
   <script defer src="spatial.js?v=2"></script>
   <script defer src="research.js?v=5"></script>
   <script defer src="overview.js?v=5"></script>
-  <script defer src="product.js"></script>
+  <script defer src="product.js?v=2"></script>
 </head>
 <body>
   <a href="#research" class="skip">Skip to research</a>
@@ -46,10 +46,6 @@
     <symbol id="pause" viewBox="0 0 20 20"><path d="M7 4.5v11m6-11v11" stroke-width="2.8"/></symbol>
     <symbol id="play" viewBox="0 0 20 20"><path d="M5 3.5v13l11-6.5Z"/></symbol>
     <symbol id="glint" viewBox="0 0 40 40"><path class="fill" d="M20 0C21.8 15.7 24.3 18.2 40 20 24.3 21.8 21.8 24.3 20 40 18.2 24.3 15.7 21.8 0 20 15.7 18.2 18.2 15.7 20 0Z"/></symbol>
-    <clipPath id="glimmer-cut" clipPathUnits="objectBoundingBox">
-      <rect width=".481" height="1" rx=".044" ry=".0542"/>
-      <rect x=".519" width=".481" height="1" rx=".044" ry=".0542"/>
-    </clipPath>
   </svg>
 
   <header>
@@ -86,7 +82,7 @@
           <h1 id="name">Wuyang Li<span>.</span></h1>
           <p class="role">Staff Research Scientist at <a href="https://www.antgroup.com/en">Ant Group</a></p>
           <p class="focus">
-            <span class="statement">I build <strong>Stable AI</strong>.</span>
+            <span class="statement"><span>I build <strong>Stable AI</strong>,</span> <span>focusing on Omni-Stability.</span></span>
             <a href="#omni-stability">Omni-Stability</a> means maintaining one coherent world&nbsp;model across perception, understanding, and generation.
           </p>
           <div class="profiles">
@@ -115,6 +111,20 @@
       </div>
       <canvas id="waves" aria-hidden="true"></canvas>
     </section>
+
+    <div class="wrap profile-notes">
+      <section aria-labelledby="spotlight-title">
+        <div class="note-heading">
+          <h2 id="spotlight-title"><svg class="icon" aria-hidden="true"><use href="#glint"/></svg>Spotlight</h2>
+          <a href="#spotlight"><span>8 featured papers</span> <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
+        </div>
+        <p><a href="#paper-sigma">SIGMA</a> was a <strong>CVPR 2022 Best Paper Finalist</strong>. <a href="https://resources.paperdigest.org/2025/09/most-influential-aaai-papers-2025-09-version/" title="Most Influential AAAI Papers · September 2025">Paper Digest</a> ranked <a href="#paper-u-kan">U-KAN</a> <strong>#1</strong> on its list of the most influential papers at AAAI&nbsp;2025.</p>
+      </section>
+      <section aria-labelledby="industry-title">
+        <div class="note-heading"><h2 id="industry-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5Zm-9 10 9 5 9-5M3 17l9 5 9-5"/></svg>Industry &amp; mentorship</h2></div>
+        <p>I founded <a href="#scholago">ScholaGO</a>, a seed-funded Hong Kong startup, and helped deploy <a href="#product">Glimmer</a> at enterprise scale. I’ve run experiments on clusters with <strong>1,000+ GPUs</strong> and mentored <strong>10+ PhD students</strong>.</p>
+      </section>
+    </div>
 
     <section class="wrap block" id="research" aria-labelledby="research-title">
       <div class="overview" id="omni-stability" tabindex="-1">
@@ -223,9 +233,16 @@
       <div class="glimmer">
         <canvas class="glimmer-sky" aria-hidden="true"></canvas>
         <div class="glimmer-copy">
-          <p class="glimmer-kicker">Generative AR <span>Ant Group</span></p>
+          <div class="glimmer-kicker">
+            <a href="https://www.antgroup.com/en" aria-label="Ant Group">
+              <svg viewBox="1278 777 1300 567" width="104" height="45" aria-hidden="true">
+                <image href="images/ant-group-reversed.png" width="3863" height="2251"/>
+              </svg>
+            </a>
+            <span>Mobile Generative AR</span>
+          </div>
           <h3>Glimmer<svg class="icon" aria-hidden="true"><use href="#glint"/></svg></h3>
-          <p class="glimmer-intro">Describe a world. Glimmer brings it into your live camera feed as you move.</p>
+          <p class="glimmer-intro">Describe a world and see it through your phone’s camera in real time.</p>
           <div class="glimmer-actions">
             <a class="glimmer-open" href="https://glimmer-antgroup.github.io/glimmer/" target="_blank" rel="noopener">Explore Glimmer
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
@@ -233,32 +250,33 @@
             <a class="glimmer-paper" href="https://glimmer-antgroup.github.io/glimmer/Glimmer.pdf" target="_blank" rel="noopener">Paper <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
           </div>
         </div>
-        <figure class="glimmer-demo" aria-label="Glimmer video comparisons">
-          <div class="glimmer-pair">
-            <video muted playsinline loop preload="none" width="768" height="624" poster="video/glimmer/amazon-rainforest.webp"
-              aria-label="A mountain road in the camera feed becomes a sunlit rainforest in Glimmer."></video>
-            <span class="glimmer-source" aria-hidden="true">Camera</span>
-            <span class="glimmer-result" aria-hidden="true"><svg class="icon"><use href="#glint"/></svg>Glimmer</span>
-            <svg class="glimmer-arrow icon" aria-hidden="true"><use href="#right"/></svg>
-            <button type="button" class="glimmer-play" aria-label="Play comparison" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg></button>
+        <figure class="glimmer-demo" aria-label="Glimmer mobile demo">
+          <div class="glimmer-phone">
+            <video id="mobile-demo" muted playsinline loop controls preload="none" width="592" height="1280"
+              poster="video/glimmer/mobile-demo.webp" src="video/glimmer/mobile-demo.mp4"
+              aria-label="Phone screen recording. A city street becomes a prehistoric forest with dinosaurs as the camera moves."></video>
           </div>
-          <figcaption>
-            <button type="button" aria-label="Previous scene" hidden><svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
-            <span class="glimmer-scene" aria-live="polite" aria-atomic="true">Amazon rainforest</span>
-            <button type="button" aria-label="Next scene" hidden><svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
+          <figcaption class="glimmer-controls" hidden>
+            <button type="button" class="glimmer-play" aria-label="Play mobile demo" aria-controls="mobile-demo"><svg class="icon" aria-hidden="true"><use href="#play"/></svg></button>
+            <input type="range" aria-label="Mobile demo position" aria-controls="mobile-demo" min="0" max="66.1" step="0.1" value="0">
+            <span class="glimmer-time">0:00 / 1:06</span>
+            <button type="button" class="glimmer-enlarge" aria-label="Enlarge mobile demo" aria-controls="mobile-demo">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
+            </button>
           </figcaption>
         </figure>
       </div>
     </section>
 
     <section class="wrap block" id="publications" aria-labelledby="pub-title">
-      <div class="section-head">
+      <div class="section-head" id="spotlight">
         <h2 id="pub-title">Publications</h2>
         <a class="more" href="https://scholar.google.com/citations?user=3Ml_EbAAAAAJ&amp;hl=en">Google Scholar <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
       </div>
       <div class="tools" hidden>
-        <div class="filters" role="group" aria-label="Filter publications by topic">
+        <div class="filters" role="group" aria-label="Filter publications">
           <button type="button" aria-pressed="true" data-filter="all">All</button>
+          <button type="button" aria-pressed="false" data-filter="spotlight" aria-controls="paper-list">Spotlight</button>
           <button type="button" aria-pressed="false" data-filter="digital-twins">Video &amp; 3D</button>
           <button type="button" aria-pressed="false" data-filter="autonomous-mobility">Mobility</button>
           <button type="button" aria-pressed="false" data-filter="scientific-innovation">Science</button>
@@ -268,7 +286,7 @@
       </div>
       <div class="list-note">
         <span role="status" id="result-count"></span>
-        <span><i></i> First-author highlights &nbsp; · &nbsp; * Equal contribution &nbsp; · &nbsp; † Project lead</span>
+        <span><i></i> First author &nbsp; · &nbsp; * Equal contribution &nbsp; · &nbsp; † Project lead</span>
       </div>
       <div id="paper-list">
         <details class="paper" id="paper-ttt2reel" data-category="digital-twins" data-year="2027">
@@ -318,7 +336,8 @@
         <details class="paper featured-author" id="paper-svi" data-category="digital-twins" data-year="2026">
           <summary>
             <span class="paper-venue">ICLR 2026</span>
-            <span class="paper-title">Stable Video Infinity: Infinite-Length Video Generation with Error Recycling <span class="honor">Oral</span></span>
+            <span class="paper-title">Stable Video Infinity: Infinite-Length Video Generation with Error Recycling</span>
+            <span class="honor">Oral</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
@@ -516,7 +535,8 @@
         <details class="paper featured-author" id="paper-voxdet" data-category="digital-twins autonomous-mobility" data-year="2025">
           <summary>
             <span class="paper-venue">NeurIPS 2025</span>
-            <span class="paper-title">VoxDet: Rethinking 3D Semantic Occupancy Prediction as Dense Object Detection <span class="honor">Spotlight</span></span>
+            <span class="paper-title">VoxDet: Rethinking 3D Semantic Occupancy Prediction as Dense Object Detection</span>
+            <span class="honor">Spotlight</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
@@ -556,7 +576,8 @@
         <details class="paper featured-author" id="paper-metascope" data-category="scientific-innovation transforming-medicine" data-year="2025">
           <summary>
             <span class="paper-venue">ICCV 2025</span>
-            <span class="paper-title">MetaScope: Optics-Driven Neural Network for Ultra-Micro Metalens Endoscopy <span class="honor">Highlight</span></span>
+            <span class="paper-title">MetaScope: Optics-Driven Neural Network for Ultra-Micro Metalens Endoscopy</span>
+            <span class="honor">Highlight</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
@@ -598,7 +619,8 @@
         <details class="paper featured-author" id="paper-u-kan" data-category="scientific-innovation transforming-medicine" data-year="2025">
           <summary>
             <span class="paper-venue">AAAI 2025</span>
-            <span class="paper-title">U-KAN Makes Strong Backbone for Medical Image Segmentation and Generation <span class="honor">Paper Digest #1</span></span>
+            <span class="paper-title">U-KAN Makes Strong Backbone for Medical Image Segmentation and Generation</span>
+            <span class="honor">Paper Digest #1</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
@@ -825,7 +847,8 @@
         <details class="paper featured-author" id="paper-cliff" data-category="autonomous-mobility" data-year="2024">
           <summary>
             <span class="paper-venue">ECCV 2024</span>
-            <span class="paper-title">CLIFF: Continual Latent Diffusion for Open-Vocabulary Object Detection <span class="honor">Oral</span></span>
+            <span class="paper-title">CLIFF: Continual Latent Diffusion for Open-Vocabulary Object Detection</span>
+            <span class="honor">Oral</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
@@ -867,7 +890,8 @@
         <details class="paper" id="paper-metalens" data-category="scientific-innovation" data-year="2024">
           <summary>
             <span class="paper-venue">ACS Photonics 2024</span>
-            <span class="paper-title">Stereo Vision Meta-lens-assisted Driving Vision <span class="honor">Cover Paper</span></span>
+            <span class="paper-title">Stereo Vision Meta-lens-assisted Driving Vision</span>
+            <span class="honor">Cover Paper</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
@@ -1016,7 +1040,8 @@
         <details class="paper featured-author" id="paper-soma" data-category="autonomous-mobility" data-year="2023">
           <summary>
             <span class="paper-venue">ICCV 2023</span>
-            <span class="paper-title">Novel Scenes &amp; Classes: Towards Adaptive Open-set Object Detection <span class="honor">Oral</span></span>
+            <span class="paper-title">Novel Scenes &amp; Classes: Towards Adaptive Open-set Object Detection</span>
+            <span class="honor">Oral</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
@@ -1027,7 +1052,6 @@
               <p>SOMA adapts an object detector to new environments while recognizing objects from unfamiliar categories.</p>
               <div class="paper-links">
                 <a href="https://openaccess.thecvf.com/content/ICCV2023/papers/Li_Novel_Scenes__Classes_Towards_Adaptive_Open-set_Object_Detection_ICCV_2023_paper.pdf">Paper</a>
-                <a href="https://github.com/CityU-AIM-Group/SOMA">Code</a>
               </div>
             </div>
           </div>
@@ -1066,7 +1090,6 @@
               <p>ANNA uses causal adjustment to reduce bias when transferring a model to unlabeled data with unfamiliar categories.</p>
               <div class="paper-links">
                 <a href="https://openaccess.thecvf.com/content/CVPR2023/html/Li_Adjustment_and_Alignment_for_Unbiased_Open_Set_Domain_Adaptation_CVPR_2023_paper.html">Paper</a>
-                <a href="https://github.com/CityU-AIM-Group/Anna">Code</a>
                 <a href="https://www.youtube.com/watch?v=hFZn16ntyXw">Video</a>
               </div>
             </div>
@@ -1087,7 +1110,7 @@
               <p>SIGMA++ matches groups of features with hypergraphs to improve detection across domains.</p>
               <div class="paper-links">
                 <a href="https://ieeexplore.ieee.org/document/10012542">Paper</a>
-                <a href="https://github.com/CityU-AIM-Group/SIGMA/tree/SIGMA++">Code</a>
+                <a href="https://github.com/CUHK-AIM-Group/SIGMA">SIGMA project</a>
               </div>
             </div>
           </div>
@@ -1155,7 +1178,8 @@
         <details class="paper featured-author" id="paper-sigma" data-category="autonomous-mobility" data-year="2022">
           <summary>
             <span class="paper-venue">CVPR 2022</span>
-            <span class="paper-title">SIGMA: Semantic-complete Graph Matching for Domain Adaptive Object Detection <span class="honor">Oral + Best Paper Finalist</span></span>
+            <span class="paper-title">SIGMA: Semantic-complete Graph Matching for Domain Adaptive Object Detection</span>
+            <span class="honor">Oral + Best Paper Finalist</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
@@ -1166,7 +1190,7 @@
               <p>SIGMA fills gaps in class representations and matches graphs to align object detectors across domains.</p>
               <div class="paper-links">
                 <a href="https://arxiv.org/pdf/2203.06398.pdf">Paper</a>
-                <a href="https://github.com/CityU-AIM-Group/SIGMA">Code</a>
+                <a href="https://github.com/CUHK-AIM-Group/SIGMA">Code</a>
                 <a href="https://zhuanlan.zhihu.com/p/492956292">知乎</a>
                 <a href="https://arxiv.org/abs/2203.06398">arXiv</a>
               </div>
@@ -1188,7 +1212,7 @@
               <p>NLTE models annotation noise and transferability together to adapt detectors trained on imperfect labels.</p>
               <div class="paper-links">
                 <a href="https://arxiv.org/abs/2204.02620">Paper</a>
-                <a href="https://github.com/CityU-AIM-Group/NLTE">Code</a>
+                <a href="https://github.com/CUHK-AIM-Group/NLTE">Code</a>
               </div>
             </div>
           </div>
@@ -1197,7 +1221,8 @@
         <details class="paper featured-author" id="paper-scan" data-category="autonomous-mobility" data-year="2022">
           <summary>
             <span class="paper-venue">AAAI 2022</span>
-            <span class="paper-title">SCAN: Cross Domain Object Detection with Semantic Conditioned Adaptation <span class="honor">Oral</span></span>
+            <span class="paper-title">SCAN: Cross Domain Object Detection with Semantic Conditioned Adaptation</span>
+            <span class="honor">Oral</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
@@ -1208,7 +1233,7 @@
               <p>SCAN uses class information and graph learning to align object features across domains.</p>
               <div class="paper-links">
                 <a href="https://ojs.aaai.org/index.php/AAAI/article/view/20031">Paper</a>
-                <a href="https://github.com/CityU-AIM-Group/SCAN">Code</a>
+                <a href="https://github.com/CUHK-AIM-Group/SCAN">Code</a>
               </div>
             </div>
           </div>
@@ -1217,7 +1242,8 @@
         <details class="paper" id="paper-fedini" data-category="transforming-medicine scientific-innovation" data-year="2022">
           <summary>
             <span class="paper-venue">MICCAI 2022</span>
-            <span class="paper-title">Intervention &amp; Interaction Federated Abnormality Detection with Noisy Clients <span class="honor">Oral</span></span>
+            <span class="paper-title">Intervention &amp; Interaction Federated Abnormality Detection with Noisy Clients</span>
+            <span class="honor">Oral</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
@@ -1228,7 +1254,7 @@
               <p>FedInI uses causal intervention to reduce bias when federated clients provide noisy medical labels.</p>
               <div class="paper-links">
                 <a href="https://link.springer.com/content/pdf/10.1007/978-3-031-16452-1_30.pdf?pdf=inline%20link">Paper</a>
-                <a href="https://github.com/CityU-AIM-Group/FedInI">Code</a>
+                <a href="https://github.com/CUHK-AIM-Group/FedInI">Code</a>
               </div>
             </div>
           </div>
@@ -1261,7 +1287,7 @@
               <p>HTD gives classification and box regression separate pathways so each can learn its own feature interactions.</p>
               <div class="paper-links">
                 <a href="https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&amp;arnumber=9615001">Paper</a>
-                <a href="https://github.com/CityU-AIM-Group/HTD">Code</a>
+                <a href="https://github.com/CUHK-AIM-Group/HTD">Code</a>
               </div>
             </div>
           </div>
@@ -1343,6 +1369,7 @@
           <summary>Selected honors</summary>
           <ul class="timeline">
             <li><span>2026</span><div><a href="https://elsevier.digitalcommonsdata.com/datasets/btchxktzyw/9">World's Top 2% Scientists</a> (2026), Stanford University &amp; Elsevier</div></li>
+            <li><span>Sep 2025</span><div><a href="#paper-u-kan">U-KAN</a> ranked first on Paper Digest’s list of the <a href="https://resources.paperdigest.org/2025/09/most-influential-aaai-papers-2025-09-version/">most influential AAAI 2025 papers</a>.</div></li>
             <li><span>2024</span><div><a href="https://neurips.cc/Conferences/2024/ProgramCommittee#top-reviewers/">NeurIPS Top Reviewer</a></div></li>
             <li><span>2022 – 2023</span><div>Outstanding Academic Performance Award and Research Tuition Scholarship, CityU</div></li>
             <li><span>2022</span><div><a href="#paper-sigma">CVPR Best Paper Finalist</a></div></li>
@@ -1356,9 +1383,9 @@
           <p>I review for CVPR, ICCV, ECCV, NeurIPS, ICML, ICLR and AAAI.</p>
           <p>Journals include TPAMI, IJCV, TNNLS, TIP, TASE, TMM, TMI, TCSVT, TIV, TITS and Pattern Recognition.</p>
         </details>
-        <details class="fold">
+        <details class="fold" id="scholago">
           <summary>Entrepreneurship</summary>
-          <p>Outside research, I sketch and design products. I co-founded <a href="https://www.scholago.com/">ScholaGO Education Technology Company Limited</a> (學旅通教育科技有限公司) with four others to build interactive learning tools. I serve as a director. HKSTP, HK Tech 300 and Alibaba Cloud support our work.</p>
+          <p>In 2023, <a href="https://www.cityu.edu.hk/hktech300/start-ups/seed-fund-teams/edugpt-immersive-general-education-system">HK Tech 300 awarded our team seed funding</a> for EduGPT. In 2024, I founded ScholaGO Education Technology Company Limited (學旅通教育科技有限公司) in Hong Kong with four co-founders. I serve as a director. We build interactive learning tools with support from HKSTP and Alibaba Cloud.</p>
         </details>
       </div>
     </section>
