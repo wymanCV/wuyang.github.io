@@ -121,8 +121,9 @@ h1 span { margin-left: .02em; color: #5b96ff; text-shadow: 0 0 32px #438bff66; }
 .role { font-size: clamp(20px, 1.92vw, 28px); line-height: 1.35; letter-spacing: -.033em; font-weight: 500; }
 .role a { color: var(--blue); }
 .role a:hover, .more:hover, .fold a:hover, .updates a:hover, .paper-links a:hover { color: white; text-decoration: underline; text-underline-offset: 4px; }
-.focus { max-width: 26em; margin-top: 12px; font-size: clamp(17px, 1.39vw, 20px); color: var(--soft); letter-spacing: -.012em; line-height: 1.57; text-wrap: pretty; }
-.focus strong { color: #eef4ff; font-weight: 600; }
+.focus { max-width: 28em; margin-top: 16px; font-size: clamp(17px, 1.32vw, 19px); color: var(--soft); letter-spacing: -.012em; line-height: 1.5; text-wrap: balance; }
+.statement { display: block; margin-bottom: 4px; color: var(--ink); font-size: 1.18em; letter-spacing: -.026em; font-weight: 500; line-height: 1.35; }
+.statement strong { font-weight: 750; }
 .focus a { color: #99c5ff; text-underline-offset: .23em; font-weight: 550; white-space: nowrap; }
 .focus a:hover { text-decoration: underline; }
 .profiles { margin-top: 24px; gap: 10px; }
@@ -372,7 +373,7 @@ footer a:hover, .bio a:hover { color: #8abaff; }
   .recognition { font-size: 12px; padding: 6px 10px; background: #0b1834ef; }
   h1 { font-size: clamp(51px, min(15.6vw,7.4svh), 79px); margin: 14px auto 10px; line-height: 1.05; }
   .role { font-size: clamp(16px, 4.7vw, 22px); }
-  .focus { max-width: 26em; margin: 12px auto 0; text-wrap: balance; font-size: 15px; }
+  .focus { max-width: 26em; margin: 12px auto 0; font-size: 15px; }
   .profiles { margin-top: 18px; gap: clamp(5px, 1.62vw, 11px); }
   .cv, .profiles .explore { padding-inline: 11px; font-size: 13px; }
   .social { width: 41px; height: 41px; }
@@ -642,7 +643,7 @@ footer { isolation: isolate; position: relative; overflow: hidden; }
   .eyebrow { font-size: clamp(8px,2.22vw,10px); letter-spacing: .125em; gap: 6px; }
   .eyebrow::before { width: 15px; }
   .theme h2 { font-size: clamp(28px,8.15vw,40px); margin: 7px 0 0 -.04em; }
-  .question { font-size: 15px; line-height: 1.42; text-wrap: pretty; }
+  .question { font-size: 15px; line-height: 1.42; }
   .lens { padding: 3px; margin-top: 9px; }
   .lens::before { inset: 3px auto 3px 3px; width: calc(50% - 3px); }
   .lens button { position: relative; width: clamp(73px,20.8vw,106px); min-height: 34px; font-size: clamp(11px,3vw,13px); }

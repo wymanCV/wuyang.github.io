@@ -2,21 +2,21 @@
 (() => {
   const chapters = {
     perception: [
-      ['voxdet', 'VoxDet', 'Object boundaries', 'Two cars can belong to the same class and still be separate objects. VoxDet groups 3D points around object centers to keep their boundaries distinct.'],
-      ['dego', 'DeGO', 'Motion', 'A turning car and a moving pedestrian change shape in different ways. DeGO models rigid and nonrigid motion separately to predict which parts of a scene are occupied.'],
-      ['soma', 'SOMA', 'Unseen objects', 'On a new road, a detector can meet both unfamiliar scenery and unfamiliar objects. SOMA adapts to the scene while separating known classes from unknown ones.'],
-      ['cliff', 'CLIFF', 'New categories', 'What happens when the list of objects changes? CLIFF adapts a detector to new categories while retaining what it learned about earlier ones.']
+      ['voxdet', 'VoxDet', 'Object boundaries', 'VoxDet groups 3D points around object centers to distinguish neighboring objects, even two cars parked side by side.'],
+      ['dego', 'DeGO', 'Motion', 'DeGO models rigid and nonrigid motion separately to predict the space occupied by moving objects such as cars and pedestrians.'],
+      ['soma', 'SOMA', 'Unseen objects', 'SOMA adapts to unfamiliar road scenes while distinguishing objects it knows from those it has never seen.'],
+      ['cliff', 'CLIFF', 'New categories', 'CLIFF teaches a detector to recognize new categories while retaining what it learned about earlier ones.']
     ],
     understanding: [
-      ['seetrek', 'See&Trek', 'Viewpoint changes', 'How does a room fit together as the camera moves? See&Trek pairs key views with camera motion so a model can reason about positions across frames.'],
-      ['ir3d-bench', 'IR3D-Bench', 'Scene reconstruction', 'Recognizing a chair and a table is only part of understanding a room. IR3D-Bench asks models to reconstruct where objects are, how big they are and how they fit together.']
+      ['seetrek', 'See&Trek', 'Viewpoint changes', 'See&Trek pairs key views with camera motion to help models reason about where objects are as the viewpoint changes.'],
+      ['ir3d-bench', 'IR3D-Bench', 'Scene reconstruction', 'IR3D-Bench tests spatial understanding by asking models to reconstruct the size, position, and arrangement of objects in a scene.']
     ],
     generation: [
-      ['svi', 'Stable Video Infinity', 'Long videos', 'Small errors can build up over a long video. SVI learns to correct its own mistakes so a character stays recognizable as the scene changes.', 'SVI'],
-      ['everanimate', 'EverAnimate', 'Identity', 'As a person moves, their appearance and surroundings can drift. EverAnimate remembers the character and restores visual detail over minutes of animation.', '', 'An animated dancer in a bright room'],
-      ['dr-nwm', 'DR-NWM', 'Geometry', 'A camera can move through a street without changing the street itself. DR-NWM uses reference views to keep the predicted route geometrically consistent.', '', 'Side-by-side views of a simulated route'],
-      ['surgvista', 'SurgVista', 'Tool interaction', 'What should move when a surgical instrument touches tissue? SurgVista tracks the correspondence between tools and tissue through a simulated procedure.', '', 'Simulation of a surgical tool manipulating tissue'],
-      ['avg', 'Anchored Video Generation', 'Scene layout', 'AVG first arranges the objects described in a prompt. It then animates the scene while keeping that layout as a reference.', 'AVG', 'A cat and a dog at a skate park']
+      ['svi', 'Stable Video Infinity', 'Long videos', 'SVI learns from its own errors to reduce drift and keep characters recognizable in long videos.', 'SVI'],
+      ['everanimate', 'EverAnimate', 'Identity', 'EverAnimate preserves a character’s identity and restores visual detail over minutes of continuous animation.', '', 'An animated dancer in a bright room'],
+      ['dr-nwm', 'DR-NWM', 'Geometry', 'DR-NWM uses reference views to preserve the geometry of a scene as the camera moves along a simulated route.', '', 'Side-by-side views of a simulated route'],
+      ['surgvista', 'SurgVista', 'Tool interaction', 'SurgVista tracks where instruments contact tissue to simulate how the tissue moves in response.', '', 'Simulation of a surgical tool manipulating tissue'],
+      ['avg', 'Anchored Video Generation', 'Scene layout', 'AVG arranges objects from a text prompt, then uses that layout to guide how the scene unfolds.', 'AVG', 'A cat and a dog at a skate park']
     ]
   };
   const icons = {

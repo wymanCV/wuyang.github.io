@@ -9,10 +9,10 @@
   const captions = tabs.map(tab => tab.querySelector('small'));
   const headings = [question, ...captions];
   const models = [
-    'My goal is a world model that tests its predictions against what it sees next.',
-    'Track objects as they move.',
-    'Learn the rules behind motion.',
-    'Imagine a consistent future.'
+    'A stable world model uses new observations to correct its predictions.',
+    'Track objects across views.',
+    'Infer the laws of motion.',
+    'Simulate what happens next.'
   ];
   // Both sets occupy one grid cell so a lens change never moves the controls.
   headings.forEach((el, i) => {
