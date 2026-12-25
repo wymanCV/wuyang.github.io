@@ -286,12 +286,17 @@
   hero.addEventListener('pointerleave',release);
   hero.addEventListener('pointercancel',release);
   document.addEventListener('motionchange',release);
+  function portraitLabel() {
+    const cloud = hero.classList.contains('cloud');
+    mode.querySelector('span').textContent = cloud ? localize('Photo', '照片') : localize('Point cloud', '点云');
+    mode.title = cloud ? localize('Show photo', '显示照片') : localize('Show point cloud', '显示点云');
+    mode.setAttribute('aria-label', mode.title);
+  }
+  document.addEventListener('localechange', portraitLabel);
   mode.addEventListener('click', () => {
     const cloud = hero.classList.toggle('cloud');
     mode.querySelector('use').setAttribute('href', cloud ? '#photo-icon' : '#points');
-    mode.querySelector('span').textContent = cloud ? 'Photo' : 'Point cloud';
-    mode.setAttribute('aria-label', cloud ? 'Show photo' : 'Show point cloud');
-    mode.title = mode.getAttribute('aria-label');
+    portraitLabel();
     if (pageMotion.playing) portrait.querySelector('.photo').animate(
       [{opacity:.36, scale:1.04}, {opacity:1, scale:1}], {duration:320, easing:'cubic-bezier(.2,.8,.24,1)'});
   });

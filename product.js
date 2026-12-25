@@ -24,10 +24,11 @@
     lastSecond = Math.floor(current);
     lastDuration = duration;
     timestamp.textContent = time(current) + ' / ' + time(duration);
-    scrub.setAttribute('aria-valuetext', time(current) + ' of ' + time(duration));
+    scrub.setAttribute('aria-valuetext', time(current) + localize(' of ', '，总时长 ') + time(duration));
   }
   function updatePlayButton() {
-    play.setAttribute('aria-label', video.paused ? 'Play mobile demo' : 'Pause mobile demo');
+    play.setAttribute('aria-label', video.paused
+      ? localize('Play mobile demo', '播放手机演示') : localize('Pause mobile demo', '暂停手机演示'));
     play.querySelector('use').setAttribute('href', video.paused ? '#play' : '#pause');
   }
   function sync() {
@@ -75,11 +76,19 @@
     }
     window.open(video.src, '_blank', 'noopener');
   });
-  document.addEventListener('fullscreenchange', () => {
+  function fullscreenLabel() {
     const expanded = document.fullscreenElement === figure;
-    enlarge.setAttribute('aria-label', expanded ? 'Exit full screen' : 'Enlarge mobile demo');
+    enlarge.setAttribute('aria-label', expanded
+      ? localize('Exit full screen', '退出全屏') : localize('Enlarge mobile demo', '全屏查看手机演示'));
     enlarge.querySelector('path').setAttribute('d', expanded
       ? 'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5' : 'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5');
+  }
+  document.addEventListener('fullscreenchange', fullscreenLabel);
+  document.addEventListener('localechange', () => {
+    lastSecond = -1;
+    updateTime();
+    updatePlayButton();
+    fullscreenLabel();
   });
   pageMotion.watchMedia(video, .28, onScreen => {
     visible = onScreen;
@@ -100,19 +109,20 @@
       if (event.metaKey || event.altKey || event.shiftKey || event.ctrlKey) return;
       event.preventDefault();
       const frame = document.createElement('iframe');
-      frame.title = 'Glimmer project website, Ant Group';
+      frame.title = localize('Glimmer project website, Ant Group', '蚂蚁集团 Glimmer 项目主页');
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads');
       frame.allow = "fullscreen; microphone 'none'; camera 'none'";
       frame.referrerPolicy = 'no-referrer';
       const notice = document.createElement('p');
       notice.setAttribute('role', 'status');
-      notice.textContent = 'Opening Glimmer…';
+      notice.textContent = localize('Opening Glimmer…', '正在打开 Glimmer…');
       frame.addEventListener('load', () => {
         clearTimeout(timer);
         notice.remove();
       }, {once: true});
       timer = setTimeout(() => {
-        notice.textContent = 'Still loading. Use “Open separately” to visit Glimmer directly.';
+        notice.textContent = localize('Still loading. Use “Open separately” to visit Glimmer directly.',
+          '仍在加载。也可以选择“在新窗口打开”，直接访问 Glimmer。');
       }, 9000);
       dialog.showModal();
       sync();

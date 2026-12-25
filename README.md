@@ -4,6 +4,15 @@
 For a local preview, use a static server that supports HTTP byte ranges so the video players can seek before a download finishes.
 With Node.js, run `npx http-server . -a 127.0.0.1 -p 8261 -c-1` and open [the preview](http://127.0.0.1:8261/).
 
+## English and Simplified Chinese
+
+The header button switches the page in place between English (Wuyang Li) and [Simplified Chinese (李舞阳)](https://wymancv.github.io/wuyang.github.io/?lang=zh). The first visit defaults to English. An explicit `?lang=zh` or `?lang=en` takes priority over the last manual selection stored in this browser. Share a section by keeping the query before the fragment, as in [the Chinese research overview](https://wymancv.github.io/wuyang.github.io/?lang=zh#research).
+
+- In `index.html`, keep the English copy as the default. Add a `data-zh` translation to the corresponding element. Each `{}` marks one direct child element, including links, icons and line breaks, in order. For example, `<a data-zh="简历{}">CV <svg>…</svg></a>` preserves the icon. Use `data-zh-label`, `data-zh-title`, `data-zh-alt`, `data-zh-placeholder` and `data-zh-content` for translated attributes.
+- Load `language.js` last so the other scripts can read the original paper metadata and city names first. Dynamic controls use `localize(english, chinese)` and listen for `localechange`. Changing languages should never reload the video or reset a route.
+- For each paper, translate its title, summary, author highlight and media description. The archive indexes both languages. It displays the original English title inside the expanded Chinese entry for citation.
+- Keep the English fallback readable when JavaScript is disabled. Bump the version in each affected stylesheet or script URL on release.
+
 ## Updating the site
 
 - Edit the profile, news, honors and publications in `index.html`. Keep the title in the metadata and downloadable CV in sync.
@@ -25,6 +34,8 @@ With Node.js, run `npx http-server . -a 127.0.0.1 -p 8261 -c-1` and open [the pr
 - `scene.js` draws the opening ribbon immediately in Canvas 2D. Once the hero is visible and running, `ribbon.js` compiles the WebGL 2 shaders and switches to two GPU draw calls per frame. The 2D renderer handles unavailable or lost contexts. Both paths share the same animated surface, including pointer movement. The lower point fields are in `scene.js` and the driving illustrations are in `spatial.js`.
 
 ## Verification
+
+Switch languages from the keyboard, from the mobile header with the menu open, and during video and map playback. Check the original title and both names in search, try `视频生成 ICLR 2026`, and switch with an open paper. Reload the page, open each language link, and check for translation placeholder warnings.
 
 Check mobile and desktop layouts. Try keyboard navigation between chapters, sample selection and seeking, project deep links, the reduced-motion preference, filtering and expanding papers, and the original photo and CV links. Video previews load only for the selected project when in view. The surgical simulation requires a separate play action.
 

@@ -3,29 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wuyang Li — Staff Research Scientist at Ant Group</title>
-  <meta name="author" content="Wuyang Li">
-  <meta name="description" content="Wuyang Li, Staff Research Scientist at Ant Group. I build Stable AI, focusing on Omni-Stability. Explore my work on video generation and world models.">
+  <title data-zh="李舞阳 · 蚂蚁集团资深研究科学家">Wuyang Li — Staff Research Scientist at Ant Group</title>
+  <meta name="author" content="Wuyang Li" data-zh-content="李舞阳">
+  <meta name="description" content="Wuyang Li, Staff Research Scientist at Ant Group. I build Stable AI, focusing on Omni-Stability. Explore my work on video generation and world models." data-zh-content="李舞阳，蚂蚁集团资深研究科学家。我构建 Stable AI，聚焦全域稳定性，主要研究视频生成与世界模型。">
   <meta name="theme-color" content="#060911">
-  <meta property="og:title" content="Wuyang Li — Stable AI">
-  <meta property="og:description" content="I build Stable AI, focusing on Omni-Stability. Omni-Stability means maintaining one coherent world model across perception, understanding, and generation.">
+  <meta property="og:title" content="Wuyang Li — Stable AI" data-zh-content="李舞阳 · Stable AI">
+  <meta property="og:description" content="I build Stable AI, focusing on Omni-Stability. Omni-Stability means maintaining one coherent world model across perception, understanding, and generation." data-zh-content="我构建 Stable AI，聚焦全域稳定性。Omni-Stability 指 AI 在感知、理解与生成时，始终保持同一个连贯的世界模型。">
   <meta property="og:type" content="profile">
   <link rel="icon" href="images/mark.svg" type="image/svg+xml">
   <link rel="preload" href="images/me.webp" as="image">
-  <link rel="stylesheet" href="stylesheet.css?v=11">
+  <script>
+    // Decide before the first paint. The English fallback is still accessible if a deferred script fails.
+    const languageKey = 'wuyang.language';
+    const startInChinese = (() => {
+      const lang = new URLSearchParams(location.search).get('lang');
+      if (lang === 'en' || lang === 'zh' || lang === 'zh-CN') return lang !== 'en';
+      try { return localStorage.getItem(languageKey) === 'zh'; }
+      catch { return false; }
+    })();
+    if (startInChinese) {
+      document.documentElement.classList.add('loading-zh');
+      const reveal = () => document.documentElement.classList.remove('loading-zh');
+      document.addEventListener('DOMContentLoaded', reveal, {once: true});
+      setTimeout(reveal, 1500);
+    }
+  </script>
+  <link rel="stylesheet" href="stylesheet.css?v=12">
   <link rel="stylesheet" href="product.css?v=3">
   <link rel="stylesheet" href="journey.css?v=3">
-  <script defer src="script.js?v=9"></script>
+  <script defer src="script.js?v=10"></script>
   <script defer src="ribbon.js?v=1"></script>
-  <script defer src="scene.js?v=3"></script>
-  <script defer src="spatial.js?v=3"></script>
-  <script defer src="research.js?v=7"></script>
-  <script defer src="overview.js?v=6"></script>
-  <script defer src="product.js?v=5"></script>
-  <script defer src="journey.js?v=3"></script>
+  <script defer src="scene.js?v=4"></script>
+  <script defer src="spatial.js?v=4"></script>
+  <script defer src="research.js?v=8"></script>
+  <script defer src="overview.js?v=7"></script>
+  <script defer src="product.js?v=6"></script>
+  <script defer src="journey.js?v=4"></script>
+  <script defer src="language.js?v=1"></script>
 </head>
 <body>
-  <a href="#research" class="skip">Skip to research</a>
+  <a href="#research" class="skip" data-zh="跳到研究部分">Skip to research</a>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
@@ -56,20 +73,26 @@
 
   <header>
     <div class="wrap navigation">
-      <a href="#home" aria-label="Wuyang Li home" class="brand"><img alt="" src="images/mark.svg" width="62" height="32"></a>
-      <nav id="nav" aria-label="Main navigation">
-        <a href="#home" aria-current="location">Home</a>
-        <a href="#research">Research</a>
-        <a href="#product">Product</a>
-        <a href="#publications">Publications</a>
-        <a href="#news">News</a>
-        <a href="#about">About</a>
+      <a href="#home" aria-label="Wuyang Li home" class="brand" data-zh-label="李舞阳的首页"><img alt="" src="images/mark.svg" width="62" height="32"></a>
+      <nav id="nav" aria-label="Main navigation" data-zh-label="主导航">
+        <a href="#home" aria-current="location" data-zh="首页">Home</a>
+        <a href="#research" data-zh="研究">Research</a>
+        <a href="#product" data-zh="产品">Product</a>
+        <a href="#publications" data-zh="论文">Publications</a>
+        <a href="#news" data-zh="动态">News</a>
+        <a href="#about" data-zh="关于">About</a>
       </nav>
-      <button class="motion" aria-label="Pause animation" title="Pause animation" hidden>
-        <svg class="icon" aria-hidden="true"><use href="#pause"/></svg>
-      </button>
-      <a class="contact" href="mailto:wymanbest@outlook.com">Get in touch <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-      <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+      <div class="nav-actions">
+        <button class="motion" aria-label="Pause animation" title="Pause animation" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#pause"/></svg>
+        </button>
+        <button type="button" class="language" aria-label="中文 · Switch to Simplified Chinese" title="Switch to Chinese · 切换到中文" hidden data-zh-label="EN · 切换到英文" data-zh-title="切换到英文 · Switch to English">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></svg>
+          <span lang="zh-CN">中文</span>
+        </button>
+        <a class="contact" href="mailto:wymanbest@outlook.com" aria-label="Get in touch" data-zh-label="联系我"><span data-zh="联系我">Get in touch</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg><svg class="icon email-icon" aria-hidden="true"><use href="#mail"/></svg></a>
+        <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav" data-zh-label="展开或收起导航"><span></span><span></span></button>
+      </div>
     </div>
     <div class="reading" aria-hidden="true"></div>
   </header>
@@ -81,23 +104,23 @@
         <canvas id="sky" aria-hidden="true"></canvas>
         <div class="wrap stage">
           <div class="intro">
-            <a class="recognition" href="https://elsevier.digitalcommonsdata.com/datasets/btchxktzyw/9" title="Stanford University &amp; Elsevier">
+            <a class="recognition" href="https://elsevier.digitalcommonsdata.com/datasets/btchxktzyw/9" title="Stanford University &amp; Elsevier" data-zh="{}全球前 2% 顶尖科学家{}{}" data-zh-title="斯坦福大学与爱思唯尔">
               <svg class="icon" aria-hidden="true"><use href="#award"/></svg>
               World's Top 2% Scientists <span>2026</span>
               <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
             </a>
-            <h1 id="name">Wuyang Li<span>.</span></h1>
-            <p class="role">Staff Research Scientist at <a href="https://www.antgroup.com/en">Ant Group</a></p>
-            <p class="focus">
-              <span class="statement"><span>I build <strong>Stable AI</strong>,</span> <span>focusing on Omni-Stability.</span></span>
-              <a href="#omni-stability">Omni-Stability</a> means maintaining one coherent world&nbsp;model across perception, understanding, and generation.
+            <h1 id="name" data-zh="李舞阳{}">Wuyang Li<span>.</span></h1>
+            <p class="role" data-zh="{} · 资深研究科学家" title="Staff Research Scientist">Staff Research Scientist at <a href="https://www.antgroup.com/en" data-zh="蚂蚁集团">Ant Group</a></p>
+            <p class="focus" data-zh="{}{} 指 AI 在感知、理解与生成时，{}">
+              <span class="statement" data-zh="{}{}"><span data-zh="我构建 {}，">I build <strong>Stable AI</strong>,</span> <span data-zh="聚焦全域稳定性。">focusing on Omni-Stability.</span></span>
+              <a href="#omni-stability">Omni-Stability</a> means maintaining one coherent world&nbsp;model <span class="definition" data-zh="始终保持同一个连贯的世界模型。">across perception, understanding, and generation.</span>
             </p>
             <div class="profiles">
-              <a href="#research" class="explore"><span><span class="long-label">Explore </span>research</span> <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
-              <a class="cv" href="CV_WuyangLi.pdf?v=2" target="_blank" rel="noopener">CV <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-              <a class="social" aria-label="Google Scholar" href="https://scholar.google.com/citations?user=3Ml_EbAAAAAJ&amp;hl=en"><svg class="icon" aria-hidden="true"><use href="#scholar"/></svg></a>
+              <a href="#research" class="explore"><span data-zh="{}研究"><span class="long-label" data-zh="探索">Explore </span>research</span> <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
+              <a class="cv" href="CV_WuyangLi.pdf?v=2" target="_blank" rel="noopener" data-zh="简历{}">CV <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+              <a class="social" aria-label="Google Scholar" href="https://scholar.google.com/citations?user=3Ml_EbAAAAAJ&amp;hl=en" data-zh-label="谷歌学术"><svg class="icon" aria-hidden="true"><use href="#scholar"/></svg></a>
               <a class="social" aria-label="GitHub" href="https://github.com/wymanCV"><svg class="icon" aria-hidden="true"><use href="#github"/></svg></a>
-              <a class="social" aria-label="LinkedIn" href="https://www.linkedin.com/in/wuyang-li-820176208/"><svg class="icon" aria-hidden="true"><use href="#linkedin"/></svg></a>
+              <a class="social" aria-label="LinkedIn" href="https://www.linkedin.com/in/wuyang-li-820176208/" data-zh-label="领英"><svg class="icon" aria-hidden="true"><use href="#linkedin"/></svg></a>
             </div>
           </div>
           <div class="visual">
@@ -108,8 +131,8 @@
               <span class="track secondary"><i></i></span>
               <span class="track tertiary"><i></i></span>
             </div>
-            <a class="portrait" aria-label="Open Wuyang Li’s original photo" href="images/me.png" target="_blank" rel="noopener">
-              <img class="photo" src="images/me.webp" alt="Wuyang Li in a black jacket outdoors" width="942" height="1670" fetchpriority="high">
+            <a class="portrait" aria-label="Open Wuyang Li’s original photo" href="images/me.png" target="_blank" rel="noopener" data-zh-label="查看李舞阳的原始照片">
+              <img class="photo" src="images/me.webp" alt="Wuyang Li in a black jacket outdoors" width="942" height="1670" fetchpriority="high" data-zh-alt="李舞阳身穿黑色外套的户外肖像">
             </a>
             <button type="button" class="mode" aria-label="Show photo" title="Show photo" hidden>
               <svg class="icon" aria-hidden="true"><use href="#photo-icon"/></svg><span>Photo</span>
@@ -122,17 +145,17 @@
       <div class="wrap profile-notes">
         <section aria-labelledby="spotlight-title">
           <div class="note-heading">
-            <h2 id="spotlight-title"><svg class="icon" aria-hidden="true"><use href="#glint"/></svg>Spotlight</h2>
+            <h2 id="spotlight-title" data-zh="{}研究亮点"><svg class="icon" aria-hidden="true"><use href="#glint"/></svg>Spotlight</h2>
             <a href="#spotlight"><span>8 featured papers</span> <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
           </div>
-          <p><a href="#paper-svi" title="Stable Video Infinity">SVI</a> has drawn widespread community interest, earning <a href="https://github.com/vita-epfl/Stable-Video-Infinity"><strong>2.6k+ GitHub stars</strong></a>. <a href="#paper-sigma">SIGMA</a> was a <strong>CVPR 2022 Best Paper Finalist</strong>. <a href="https://resources.paperdigest.org/2025/09/most-influential-aaai-papers-2025-09-version/" title="Most Influential AAAI Papers · September 2025">Paper Digest</a> ranked <a href="#paper-u-kan">U-KAN</a> <strong>#1</strong> among AAAI&nbsp;2025 papers by influence.</p>
+          <p data-zh="{} 在开源社区广受关注，已在 GitHub 上获得 {}。{} 入围 {}。在 {} 的 AAAI 2025 论文影响力榜单中，{} 位列{}。"><a href="#paper-svi" title="Stable Video Infinity">SVI</a> has drawn widespread community interest, earning <a href="https://github.com/vita-epfl/Stable-Video-Infinity"><strong data-zh="2.6k+ 星标">2.6k+ GitHub stars</strong></a>. <a href="#paper-sigma">SIGMA</a> was a <strong data-zh="CVPR 2022 最佳论文">CVPR 2022 Best Paper Finalist</strong>. <a href="https://resources.paperdigest.org/2025/09/most-influential-aaai-papers-2025-09-version/" title="Most Influential AAAI Papers · September 2025" data-zh-title="AAAI 最具影响力论文榜单 · 2025 年 9 月">Paper Digest</a> ranked <a href="#paper-u-kan">U-KAN</a> <strong data-zh="第一">#1</strong> among AAAI&nbsp;2025 papers by influence.</p>
         </section>
         <section aria-labelledby="industry-title">
           <div class="note-heading">
-            <h2 id="industry-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5Zm-9 10 9 5 9-5M3 17l9 5 9-5"/></svg>Industry &amp; mentorship</h2>
-            <a href="#experience" aria-label="View map of my experience and education">View map <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
+            <h2 id="industry-title" data-zh="{}产业与育人"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5Zm-9 10 9 5 9-5M3 17l9 5 9-5"/></svg>Industry &amp; mentorship</h2>
+            <a href="#experience" aria-label="View map of my experience and education" data-zh="查看足迹{}" data-zh-label="查看足迹和教育经历地图">View map <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
           </div>
-          <p>I founded <a href="#scholago">ScholaGO</a>, a seed-funded Hong Kong startup. As a <strong>core contributor</strong> to <a href="#product">Glimmer</a> at Ant Group, I helped deploy it at enterprise scale. I’ve run experiments on clusters with <strong>1,000+ GPUs</strong> and mentored <strong>10+ PhD students</strong>.</p>
+          <p data-zh="我在香港创办的 {} 已获种子轮融资。作为{}，我推动蚂蚁集团 {} 在企业中规模化落地。我曾在配备 {} 的集群上开展实验，并指导了 {}。">I founded <a href="#scholago">ScholaGO</a>, a seed-funded Hong Kong startup. As a <strong data-zh="核心贡献者">core contributor</strong> to <a href="#product">Glimmer</a> at Ant Group, I helped deploy it at enterprise scale. I’ve run experiments on clusters with <strong data-zh="1,000 多张 GPU">1,000+ GPUs</strong> and mentored <strong data-zh="10 余名博士生">10+ PhD students</strong>.</p>
         </section>
       </div>
     </div>
@@ -142,14 +165,14 @@
         <div class="theme">
           <div class="theme-title">
             <span class="eyebrow">Research overview</span>
-            <h2 id="research-title">AI <span>Stability</span></h2>
+            <h2 id="research-title">AI <span data-zh="稳定性">Stability</span></h2>
           </div>
-          <p class="question" aria-live="polite">We discover the laws behind what we see. We use them to build what we imagine.</p>
-          <div class="lens" role="group" aria-label="Research overview perspective" hidden>
-            <button type="button" aria-pressed="true" aria-controls="journey">
+          <p class="question" aria-live="polite" data-zh="从万象中发现规律，再用规律创造想象中的世界。">We discover the laws behind what we see. We use them to build what we imagine.</p>
+          <div class="lens" role="group" aria-label="Research overview perspective" hidden data-zh-label="研究概览视角">
+            <button type="button" aria-pressed="true" aria-controls="journey" data-zh="{}现实世界">
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M3 9h18M3 15h18"/></svg>The world
             </button>
-            <button type="button" aria-pressed="false" aria-controls="journey">
+            <button type="button" aria-pressed="false" aria-controls="journey" data-zh="{}AI 模型">
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7Zm0 0v10m-9 5 9-5 9 5M3 7l9 5 9-5m-9 5v10"/></svg>AI models
             </button>
           </div>
@@ -157,7 +180,7 @@
         <div id="journey">
           <canvas id="phenomena" aria-hidden="true"></canvas>
           <div class="law">
-            <math class="gravity" display="block" aria-label="Newton’s law of universal gravitation. Force equals G times the product of two masses divided by the square of their separation.">
+            <math class="gravity" display="block" aria-label="Newton’s law of universal gravitation. Force equals G times the product of two masses divided by the square of their separation." data-zh-label="牛顿万有引力定律。引力等于引力常量 G 乘以两个物体的质量之积，再除以它们间距的平方。">
               <mi>F</mi><mo>=</mo><mi>G</mi><mspace width="0.14em"/>
               <mfrac>
                 <mrow><msub><mi>m</mi><mn>1</mn></msub><msub><mi>m</mi><mn>2</mn></msub></mrow>
@@ -165,18 +188,18 @@
               </mfrac>
             </math>
           </div>
-          <div class="chapters" role="tablist" aria-label="AI stability research">
+          <div class="chapters" role="tablist" aria-label="AI stability research" data-zh-label="AI 稳定性研究">
             <button id="perception" role="tab" aria-selected="false" aria-controls="showcase" tabindex="-1">
-              <span>Stable <b>Perception</b></span>
-              <small>An apple falls. A&nbsp;ball&nbsp;arcs. Tides&nbsp;rise.</small>
+              <span data-zh="稳定{}">Stable <b data-zh="感知">Perception</b></span>
+              <small data-zh="苹果落地，抛球划弧，潮水涨落。">An apple falls. A&nbsp;ball&nbsp;arcs. Tides&nbsp;rise.</small>
             </button>
             <button id="understanding" role="tab" aria-selected="false" aria-controls="showcase" tabindex="-1">
-              <span>Stable <b>Understanding</b></span>
-              <small>One law of gravity links all three.</small>
+              <span data-zh="稳定{}">Stable <b data-zh="理解">Understanding</b></span>
+              <small data-zh="万有引力揭示了共同的规律。">One law of gravity links all three.</small>
             </button>
             <button id="generation" role="tab" aria-selected="true" aria-controls="showcase">
-              <span>Stable <b>Generation</b></span>
-              <small>We design wings to counter gravity.</small>
+              <span data-zh="稳定{}">Stable <b data-zh="生成">Generation</b></span>
+              <small data-zh="设计机翼，以升力抵消重力。">We design wings to counter gravity.</small>
             </button>
           </div>
         </div>
@@ -198,8 +221,8 @@
               <video class="demo" muted playsinline loop preload="none" poster="images/svi-ironman.webp" aria-label="Iron Man flying above the clouds, generated by Stable Video Infinity"></video>
               <canvas id="spatial" role="img" hidden></canvas>
               <div class="rdm-pair" hidden>
-                <figure><img alt=""><figcaption>Teacher · 4 steps</figcaption></figure>
-                <figure><img alt=""><figcaption>iRDM · 1 step</figcaption></figure>
+                <figure><img alt=""><figcaption data-zh="教师模型 · 4 步">Teacher · 4 steps</figcaption></figure>
+                <figure><img alt=""><figcaption data-zh="iRDM · 1 步">iRDM · 1 step</figcaption></figure>
               </div>
             </div>
             <div class="samples" role="group" aria-label="Stable Video Infinity samples" hidden>
@@ -210,16 +233,16 @@
             <div class="media-bar">
               <button class="demo-control" type="button" aria-label="Play demo" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg></button>
               <span class="media-label">SVI · Video excerpt</span>
-              <input class="scrub" aria-label="Video position" type="range" min="0" max="1000" step="1" value="0" hidden>
+              <input class="scrub" aria-label="Video position" type="range" min="0" max="1000" step="1" value="0" hidden data-zh-label="视频进度">
               <span class="timestamp"></span>
               <button class="expand-video" type="button" aria-label="Enlarge video" hidden>
                 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
               </button>
             </div>
-            <button class="surgery-gate" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Play surgical simulation</button>
+            <button class="surgery-gate" hidden data-zh="{}播放手术模拟"><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Play surgical simulation</button>
           </div>
         </div>
-        <div class="reel" role="group" aria-label="Research projects">
+        <div class="reel" role="group" aria-label="Research projects" data-zh-label="研究项目">
           <a href="#paper-svi">SVI</a>
           <a href="#paper-ttt2reel">TTT2Reel</a>
           <a href="#paper-rdm">RDM</a>
@@ -238,38 +261,38 @@
 
     <section class="wrap block" id="product" aria-labelledby="product-title">
       <div class="section-head">
-        <h2 id="product-title">Product</h2>
-        <a class="more" href="https://glimmer-antgroup.github.io/glimmer/" target="_blank" rel="noopener">Project site <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+        <h2 id="product-title" data-zh="产品">Product</h2>
+        <a class="more" href="https://glimmer-antgroup.github.io/glimmer/" target="_blank" rel="noopener" data-zh="项目主页{}">Project site <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
       </div>
       <div class="glimmer">
         <canvas class="glimmer-sky" aria-hidden="true"></canvas>
         <div class="glimmer-copy">
           <div class="glimmer-kicker">
-            <a href="https://www.antgroup.com/en" aria-label="Ant Group">
+            <a href="https://www.antgroup.com/en" aria-label="Ant Group" data-zh-label="蚂蚁集团">
               <svg viewBox="1278 777 1300 567" width="104" height="45" aria-hidden="true">
                 <image href="images/ant-group-reversed.png" width="3863" height="2251"/>
               </svg>
             </a>
-            <span>Mobile Generative AR</span>
+            <span data-zh="手机端生成式 AR">Mobile Generative AR</span>
           </div>
           <h3>Glimmer<svg class="icon" aria-hidden="true"><use href="#glint"/></svg></h3>
-          <p class="glimmer-intro">Describe a world and see it through your phone’s camera in real time.</p>
+          <p class="glimmer-intro" data-zh="用一句话描述想象中的世界，让它在手机镜头中实时呈现。">Describe a world and see it through your phone’s camera in real time.</p>
           <div class="glimmer-actions">
-            <a class="glimmer-open" href="https://glimmer-antgroup.github.io/glimmer/" target="_blank" rel="noopener">Explore Glimmer
+            <a class="glimmer-open" href="https://glimmer-antgroup.github.io/glimmer/" target="_blank" rel="noopener" data-zh="体验 Glimmer{}">Explore Glimmer
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
             </a>
-            <a class="glimmer-paper" href="https://glimmer-antgroup.github.io/glimmer/Glimmer.pdf" target="_blank" rel="noopener">Paper <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+            <a class="glimmer-paper" href="https://glimmer-antgroup.github.io/glimmer/Glimmer.pdf" target="_blank" rel="noopener" data-zh="论文{}">Paper <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
           </div>
         </div>
-        <figure class="glimmer-demo" aria-label="Glimmer mobile demo">
+        <figure class="glimmer-demo" aria-label="Glimmer mobile demo" data-zh-label="Glimmer 手机端演示">
           <div class="glimmer-phone">
             <video id="mobile-demo" muted playsinline loop controls preload="none" width="592" height="1280"
               poster="video/glimmer/mobile-demo.webp" src="video/glimmer/mobile-demo.mp4"
-              aria-label="Phone screen recording. A city street becomes a prehistoric forest with dinosaurs as the camera moves."></video>
+              aria-label="Phone screen recording. A city street becomes a prehistoric forest with dinosaurs as the camera moves." data-zh-label="手机录屏。随着镜头移动，城市街道变成了有恐龙出没的史前森林。"></video>
           </div>
           <figcaption class="glimmer-controls" hidden>
             <button type="button" class="glimmer-play" aria-label="Play mobile demo" aria-controls="mobile-demo"><svg class="icon" aria-hidden="true"><use href="#play"/></svg></button>
-            <input type="range" aria-label="Mobile demo position" aria-controls="mobile-demo" min="0" max="66.1" step="0.1" value="0">
+            <input type="range" aria-label="Mobile demo position" aria-controls="mobile-demo" min="0" max="66.1" step="0.1" value="0" data-zh-label="手机演示播放进度">
             <span class="glimmer-time">0:00 / 1:06</span>
             <button type="button" class="glimmer-enlarge" aria-label="Enlarge mobile demo" aria-controls="mobile-demo">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
@@ -281,43 +304,43 @@
 
     <section class="wrap block" id="publications" aria-labelledby="pub-title">
       <div class="section-head" id="spotlight">
-        <h2 id="pub-title">Publications</h2>
-        <a class="more" href="https://scholar.google.com/citations?user=3Ml_EbAAAAAJ&amp;hl=en">Google Scholar <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+        <h2 id="pub-title" data-zh="论文">Publications</h2>
+        <a class="more" href="https://scholar.google.com/citations?user=3Ml_EbAAAAAJ&amp;hl=en" data-zh="谷歌学术{}">Google Scholar <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
       </div>
       <div class="tools" hidden>
-        <div class="filters" role="group" aria-label="Filter publications">
-          <button type="button" aria-pressed="true" data-filter="all">All</button>
-          <button type="button" aria-pressed="false" data-filter="spotlight" aria-controls="paper-list">Spotlight</button>
-          <button type="button" aria-pressed="false" data-filter="digital-twins">Video &amp; 3D</button>
-          <button type="button" aria-pressed="false" data-filter="autonomous-mobility">Mobility</button>
-          <button type="button" aria-pressed="false" data-filter="scientific-innovation">Science</button>
-          <button type="button" aria-pressed="false" data-filter="transforming-medicine">Medicine</button>
+        <div class="filters" role="group" aria-label="Filter publications" data-zh-label="筛选论文">
+          <button type="button" aria-pressed="true" data-filter="all" data-zh="全部">All</button>
+          <button type="button" aria-pressed="false" data-filter="spotlight" aria-controls="paper-list" data-zh="精选">Spotlight</button>
+          <button type="button" aria-pressed="false" data-filter="digital-twins" data-zh="视频与三维">Video &amp; 3D</button>
+          <button type="button" aria-pressed="false" data-filter="autonomous-mobility" data-zh="智能出行">Mobility</button>
+          <button type="button" aria-pressed="false" data-filter="scientific-innovation" data-zh="科学探索">Science</button>
+          <button type="button" aria-pressed="false" data-filter="transforming-medicine" data-zh="医学">Medicine</button>
         </div>
-        <label class="search"><svg class="icon" aria-hidden="true"><use href="#search"/></svg><input id="query" type="search" placeholder="Search papers" aria-label="Search by paper, author, year or venue"></label>
+        <label class="search"><svg class="icon" aria-hidden="true"><use href="#search"/></svg><input id="query" type="search" placeholder="Search papers" aria-label="Search by paper, author, year or venue" data-zh-label="按论文、作者、年份、会议或期刊搜索" data-zh-placeholder="搜索论文"></label>
       </div>
       <div class="list-note">
         <span role="status" id="result-count"></span>
-        <span><i></i> First author &nbsp; · &nbsp; * Equal contribution &nbsp; · &nbsp; † Project lead</span>
+        <span data-zh="{} 第一作者　·　* 同等贡献　·　† 项目负责人"><i></i> First author &nbsp; · &nbsp; * Equal contribution &nbsp; · &nbsp; † Project lead</span>
       </div>
       <div id="paper-list">
         <details class="paper" id="paper-ttt2reel" data-category="digital-twins" data-year="2027">
           <summary>
             <span class="paper-venue">ICLR 2027</span>
-            <span class="paper-title">TTT2Reel: End-to-End Test-Time Training for Long Video Generation</span>
+            <span class="paper-title" data-zh="TTT2Reel：面向长视频生成的端到端测试时训练">TTT2Reel: End-to-End Test-Time Training for Long Video Generation</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <video controls playsinline muted loop preload="none" data-poster="images/ttt2reel.webp" aria-label="Two minutes of a clownfish swimming through a coral reef, generated by TTT2Reel">
+              <video controls playsinline muted loop preload="none" data-poster="images/ttt2reel.webp" aria-label="Two minutes of a clownfish swimming through a coral reef, generated by TTT2Reel" data-zh-label="TTT2Reel 生成的两分钟视频，一条小丑鱼在珊瑚礁中游动。">
                 <source src="video/ttt2reel.mp4" type="video/mp4">
               </video>
             </div>
             <div class="paper-text">
-              <p class="authors">Hao Zhao, Zeming Chen, <strong>Wuyang Li</strong>, Qiyu Wu, Hiromi Wakaki, Yuki Mitsufuji, Alexandre Alahi, Antoine Bosselut</p>
-              <p>TTT2Reel updates a small set of model parameters as it generates each segment, carrying visual details beyond the model’s context window.</p>
+              <p class="authors">Hao Zhao, Zeming Chen, <strong data-zh="李舞阳">Wuyang Li</strong>, Qiyu Wu, Hiromi Wakaki, Yuki Mitsufuji, Alexandre Alahi, Antoine Bosselut</p>
+              <p data-zh="TTT2Reel 在生成每段视频时更新少量模型参数，让超出上下文窗口的视觉细节得以延续。">TTT2Reel updates a small set of model parameters as it generates each segment, carrying visual details beyond the model’s context window.</p>
               <div class="paper-links">
-                <a href="https://anon-submission-01.github.io/ttt2reel-demo/">Project</a>
-                <a href="https://openreview.net/forum?id=HbH4HDbltM">Paper</a>
-                <a href="https://huggingface.co/Marcellus-Zhao/TTT2Reel-Wan2.2-TI2V-5B">Model</a>
+                <a href="https://anon-submission-01.github.io/ttt2reel-demo/" data-zh="项目">Project</a>
+                <a href="https://openreview.net/forum?id=HbH4HDbltM" data-zh="论文">Paper</a>
+                <a href="https://huggingface.co/Marcellus-Zhao/TTT2Reel-Wan2.2-TI2V-5B" data-zh="模型">Model</a>
               </div>
             </div>
           </div>
@@ -325,21 +348,21 @@
         <details class="paper" id="paper-rdm" data-category="digital-twins" data-year="2027">
           <summary>
             <span class="paper-venue">ICLR 2027</span>
-            <span class="paper-title">Representation Distribution Matching for One-Step Visual Generation</span>
+            <span class="paper-title" data-zh="面向单步视觉生成的表征分布匹配">Representation Distribution Matching for One-Step Visual Generation</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media rdm-pair">
-              <figure><img src="images/rdm/teacher-25.jpg" width="512" height="512" loading="lazy" alt="A golden phoenix rising from embers, generated in four steps"><figcaption>Teacher · 4 steps</figcaption></figure>
-              <figure><img src="images/rdm/student-25.jpg" width="512" height="512" loading="lazy" alt="A fiery phoenix generated in one step from the same prompt"><figcaption>iRDM · 1 step</figcaption></figure>
+              <figure><img src="images/rdm/teacher-25.jpg" width="512" height="512" loading="lazy" alt="A golden phoenix rising from embers, generated in four steps" data-zh-alt="教师模型用四步生成的金色凤凰，从余烬中飞起。"><figcaption data-zh="教师模型 · 4 步">Teacher · 4 steps</figcaption></figure>
+              <figure><img src="images/rdm/student-25.jpg" width="512" height="512" loading="lazy" alt="A fiery phoenix generated in one step from the same prompt" data-zh-alt="iRDM 根据相同的提示词，一步生成了火焰中的凤凰。"><figcaption data-zh="iRDM · 1 步">iRDM · 1 step</figcaption></figure>
             </div>
             <div class="paper-text">
-              <p class="authors">Lan Feng, <strong>Wuyang Li</strong>, Éloi Zablocki, Matthieu Cord, Alexandre Alahi</p>
-              <p>RDM trains a one-step image generator by matching the feature distributions of real and generated images across several pretrained encoders.</p>
+              <p class="authors">Lan Feng, <strong data-zh="李舞阳">Wuyang Li</strong>, Éloi Zablocki, Matthieu Cord, Alexandre Alahi</p>
+              <p data-zh="RDM 利用多个预训练编码器，匹配真实图像与生成图像的特征分布，训练出只需一步就能生成图像的模型。">RDM trains a one-step image generator by matching the feature distributions of real and generated images across several pretrained encoders.</p>
               <div class="paper-links">
-                <a href="https://alan-lanfeng.github.io/rdm/">Project</a>
-                <a href="https://arxiv.org/abs/2607.02375">Paper</a>
-                <a href="https://github.com/vita-epfl/RDM">Code</a>
-                <a href="https://alan-lanfeng.github.io/rdm/#demo">Live demo</a>
+                <a href="https://alan-lanfeng.github.io/rdm/" data-zh="项目">Project</a>
+                <a href="https://arxiv.org/abs/2607.02375" data-zh="论文">Paper</a>
+                <a href="https://github.com/vita-epfl/RDM" data-zh="代码">Code</a>
+                <a href="https://alan-lanfeng.github.io/rdm/#demo" data-zh="在线演示">Live demo</a>
               </div>
             </div>
           </div>
@@ -347,23 +370,23 @@
         <details class="paper featured-author" id="paper-svi" data-category="digital-twins" data-year="2026">
           <summary>
             <span class="paper-venue">ICLR 2026</span>
-            <span class="paper-title">Stable Video Infinity: Infinite-Length Video Generation with Error Recycling</span>
-            <span class="honor">Oral</span>
+            <span class="paper-title" data-zh="Stable Video Infinity：基于误差回收的无限长视频生成">Stable Video Infinity: Infinite-Length Video Generation with Error Recycling</span>
+            <span class="honor" data-zh="口头报告">Oral</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <video controls playsinline muted loop preload="none" data-poster="images/svi-ironman.webp" aria-label="Iron Man flying above the clouds, generated by Stable Video Infinity">
+              <video controls playsinline muted loop preload="none" data-poster="images/svi-ironman.webp" aria-label="Iron Man flying above the clouds, generated by Stable Video Infinity" data-zh-label="Stable Video Infinity 生成的钢铁侠在云层上方飞行的画面。">
                 <source src="video/svi-ironman.mp4" type="video/mp4">
               </video>
             </div>
             <div class="paper-text">
-              <p class="authors"><strong>Wuyang Li</strong>, Wentao Pan, Po-Chien Luan, Yang Gao, Alexandre Alahi</p>
-              <p>Stable Video Infinity learns from its own errors to keep motion and scene transitions consistent across long videos.</p>
+              <p class="authors"><strong data-zh="李舞阳">Wuyang Li</strong>, Wentao Pan, Po-Chien Luan, Yang Gao, Alexandre Alahi</p>
+              <p data-zh="Stable Video Infinity 从自身的生成误差中学习，让长视频中的运动和场景转换保持连贯。">Stable Video Infinity learns from its own errors to keep motion and scene transitions consistent across long videos.</p>
               <div class="paper-links">
-                <a href="https://stable-video-infinity.github.io/homepage/">Project</a>
-                <a href="https://arxiv.org/abs/2510.09212">Paper</a>
+                <a href="https://stable-video-infinity.github.io/homepage/" data-zh="项目">Project</a>
+                <a href="https://arxiv.org/abs/2510.09212" data-zh="论文">Paper</a>
                 <a href="https://www.youtube.com/watch?v=p71Wp1FuqTw&amp;feature=youtu.be">YouTube</a>
-                <a href="https://github.com/vita-epfl/Stable-Video-Infinity">Code</a>
+                <a href="https://github.com/vita-epfl/Stable-Video-Infinity" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -372,21 +395,21 @@
         <details class="paper" id="paper-everanimate" data-category="digital-twins" data-year="2026">
           <summary>
             <span class="paper-venue">NeurIPS 2026</span>
-            <span class="paper-title">EverAnimate: Minute-Scale Human Animation via Latent Flow Restoration</span>
+            <span class="paper-title" data-zh="EverAnimate：通过潜在流恢复实现分钟级人物动画">EverAnimate: Minute-Scale Human Animation via Latent Flow Restoration</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <video controls playsinline muted loop preload="none" data-poster="images/everanimate.png" aria-label="EverAnimate demonstration of identity consistency during human animation">
+              <video controls playsinline muted loop preload="none" data-poster="images/everanimate.png" aria-label="EverAnimate demonstration of identity consistency during human animation" data-zh-label="EverAnimate 在人物动画中保持角色身份一致的演示。">
                 <source src="video/everanimate.mp4" type="video/mp4">
               </video>
             </div>
             <div class="paper-text">
-              <p class="authors"><strong>Wuyang Li</strong>, Yang Gao, Mariam Hassan, Lan Feng, Wentao Pan, Po-Chien Luan, Alexandre Alahi</p>
-              <p>EverAnimate uses latent memory to preserve a person’s appearance through minutes of animation.</p>
+              <p class="authors"><strong data-zh="李舞阳">Wuyang Li</strong>, Yang Gao, Mariam Hassan, Lan Feng, Wentao Pan, Po-Chien Luan, Alexandre Alahi</p>
+              <p data-zh="EverAnimate 借助潜在空间中的记忆，在持续数分钟的动画中保持人物外观一致。">EverAnimate uses latent memory to preserve a person’s appearance through minutes of animation.</p>
               <div class="paper-links">
-                <a href="https://everanimate.github.io/homepage/">Project</a>
-                <a href="https://arxiv.org/abs/2605.15042">Paper</a>
-                <a href="https://github.com/vita-epfl/EverAnimate">Code</a>
+                <a href="https://everanimate.github.io/homepage/" data-zh="项目">Project</a>
+                <a href="https://arxiv.org/abs/2605.15042" data-zh="论文">Paper</a>
+                <a href="https://github.com/vita-epfl/EverAnimate" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -395,19 +418,19 @@
         <details class="paper" id="paper-surgvista" data-category="digital-twins transforming-medicine" data-year="2026">
           <summary>
             <span class="paper-venue">NeurIPS 2026</span>
-            <span class="paper-title">SurgVista: Long-Horizon Surgical World Modeling with Plausible Instrument-Tissue Dynamics</span>
+            <span class="paper-title" data-zh="SurgVista：长时程手术世界建模与器械和组织的交互模拟">SurgVista: Long-Horizon Surgical World Modeling with Plausible Instrument-Tissue Dynamics</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <video controls playsinline muted loop preload="none" data-poster="images/surgvista_teaser.png" aria-label="SurgVista simulation of surgical instruments interacting with tissue">
+              <video controls playsinline muted loop preload="none" data-poster="images/surgvista_teaser.png" aria-label="SurgVista simulation of surgical instruments interacting with tissue" data-zh-label="SurgVista 模拟手术器械与组织之间的交互。">
                 <source src="video/surgvista.mp4" type="video/mp4">
               </video>
             </div>
             <div class="paper-text">
-              <p class="authors">Wentao Pan, <strong>Wuyang Li</strong><sup>†</sup>, Shengyuan Liu, Xinyu Liu, Hengyu Liu, Yixuan Yuan</p>
-              <p>SurgVista simulates how tissue moves in response to surgical tools over extended procedures.</p>
+              <p class="authors">Wentao Pan, <strong data-zh="李舞阳">Wuyang Li</strong><sup>†</sup>, Shengyuan Liu, Xinyu Liu, Hengyu Liu, Yixuan Yuan</p>
+              <p data-zh="SurgVista 模拟长时间手术中组织如何随器械操作而形变。">SurgVista simulates how tissue moves in response to surgical tools over extended procedures.</p>
               <div class="paper-links">
-                <a href="https://arxiv.org/abs/2606.19889">Paper</a>
+                <a href="https://arxiv.org/abs/2606.19889" data-zh="论文">Paper</a>
               </div>
             </div>
           </div>
@@ -416,20 +439,20 @@
         <details class="paper" id="paper-dr-nwm" data-category="digital-twins autonomous-mobility" data-year="2026">
           <summary>
             <span class="paper-venue">NeurIPS 2026</span>
-            <span class="paper-title">Drift-Resistant Navigation World Model with Anchored Epipolar Guidance</span>
+            <span class="paper-title" data-zh="利用锚定极线引导抑制漂移的导航世界模型">Drift-Resistant Navigation World Model with Anchored Epipolar Guidance</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <video controls playsinline muted loop preload="none" data-poster="images/dr-nwm.webp" aria-label="Side-by-side simulated routes through a neighborhood">
+              <video controls playsinline muted loop preload="none" data-poster="images/dr-nwm.webp" aria-label="Side-by-side simulated routes through a neighborhood" data-zh-label="社区内多条模拟导航路线的并排对比。">
                 <source src="video/dr-nwm.mp4" type="video/mp4">
               </video>
             </div>
             <div class="paper-text">
-              <p class="authors">Po-Chien Luan, Zimin Xia, <strong>Wuyang Li</strong>, Yang Gao, Alexandre Alahi</p>
-              <p>Sparse reference frames and epipolar guidance keep a simulated route visually and geometrically consistent.</p>
+              <p class="authors">Po-Chien Luan, Zimin Xia, <strong data-zh="李舞阳">Wuyang Li</strong>, Yang Gao, Alexandre Alahi</p>
+              <p data-zh="模型结合稀疏参考帧与极线引导，让模拟导航路线在视觉外观和几何结构上保持一致。">Sparse reference frames and epipolar guidance keep a simulated route visually and geometrically consistent.</p>
               <div class="paper-links">
-                <a href="https://vita-epfl.github.io/DR-NWM.io/">Project</a>
-                <a href="https://arxiv.org/abs/2605.24761">Paper</a>
+                <a href="https://vita-epfl.github.io/DR-NWM.io/" data-zh="项目">Project</a>
+                <a href="https://arxiv.org/abs/2605.24761" data-zh="论文">Paper</a>
               </div>
             </div>
           </div>
@@ -438,19 +461,19 @@
         <details class="paper" id="paper-proprio" data-category="digital-twins" data-year="2026">
           <summary>
             <span class="paper-venue">NeurIPS 2026</span>
-            <span class="paper-title">Proprio: Latent Self-Scoring and Inference-Time Refinement for Physically Plausible Video Generation</span>
+            <span class="paper-title" data-zh="Proprio：通过潜空间自评分与推理时优化生成符合物理规律的视频">Proprio: Latent Self-Scoring and Inference-Time Refinement for Physically Plausible Video Generation</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/proprio.png" alt="Video samples before and after Proprio refinement, with a diagram of its scoring process" loading="lazy">
+              <img src="images/proprio.png" alt="Video samples before and after Proprio refinement, with a diagram of its scoring process" loading="lazy" data-zh-alt="Proprio 优化前后的视频样例及评分流程示意图。">
             </div>
             <div class="paper-text">
-              <p class="authors">Mariam Hassan, Kaouther Messaoud, <strong>Wuyang Li</strong>, Alexandre Alahi</p>
-              <p>Proprio lets a video model score and refine the physics of its own outputs without further training.</p>
+              <p class="authors">Mariam Hassan, Kaouther Messaoud, <strong data-zh="李舞阳">Wuyang Li</strong>, Alexandre Alahi</p>
+              <p data-zh="Proprio 无需额外训练，就能让视频模型自行评估并改善生成内容的物理合理性。">Proprio lets a video model score and refine the physics of its own outputs without further training.</p>
               <div class="paper-links">
-                <a href="https://vita-epfl.github.io/Proprio/">Project</a>
-                <a href="https://arxiv.org/abs/2605.28230">Paper</a>
-                <a href="https://github.com/vita-epfl/Proprio">Code</a>
+                <a href="https://vita-epfl.github.io/Proprio/" data-zh="项目">Project</a>
+                <a href="https://arxiv.org/abs/2605.28230" data-zh="论文">Paper</a>
+                <a href="https://github.com/vita-epfl/Proprio" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -459,21 +482,21 @@
         <details class="paper" id="paper-avg" data-category="digital-twins" data-year="2026">
           <summary>
             <span class="paper-venue">arXiv 2026</span>
-            <span class="paper-title">Anchored Video Generation: Decoupling Scene Construction and Temporal Synthesis in Text-to-Video Diffusion Models</span>
+            <span class="paper-title" data-zh="锚定式视频生成：在文生视频扩散模型中解耦场景构建与时序合成">Anchored Video Generation: Decoupling Scene Construction and Temporal Synthesis in Text-to-Video Diffusion Models</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <video controls playsinline muted loop preload="none" data-poster="images/avg.webp" aria-label="A cat and a dog at a skate park">
+              <video controls playsinline muted loop preload="none" data-poster="images/avg.webp" aria-label="A cat and a dog at a skate park" data-zh-label="一只猫和一只狗在滑板公园里。">
                 <source src="video/avg.mp4" type="video/mp4">
               </video>
             </div>
             <div class="paper-text">
-              <p class="authors">Mariam Hassan, Bastien Van Delft, <strong>Wuyang Li</strong>, Alexandre Alahi</p>
-              <p>The model composes a scene in an anchor frame before generating motion, reducing the number of sampling steps by 70%.</p>
+              <p class="authors">Mariam Hassan, Bastien Van Delft, <strong data-zh="李舞阳">Wuyang Li</strong>, Alexandre Alahi</p>
+              <p data-zh="模型先在锚帧中安排场景布局，再生成运动，使采样步数减少了 70%。">The model composes a scene in an anchor frame before generating motion, reducing the number of sampling steps by 70%.</p>
               <div class="paper-links">
-                <a href="https://vita-epfl.github.io/FVG/">Project</a>
-                <a href="https://arxiv.org/abs/2512.16371">Paper</a>
-                <a href="https://github.com/vita-epfl/FVG/tree/main">Code (coming soon)</a>
+                <a href="https://vita-epfl.github.io/FVG/" data-zh="项目">Project</a>
+                <a href="https://arxiv.org/abs/2512.16371" data-zh="论文">Paper</a>
+                <a href="https://github.com/vita-epfl/FVG/tree/main" data-zh="代码（即将发布）">Code (coming soon)</a>
               </div>
             </div>
           </div>
@@ -482,19 +505,19 @@
         <details class="paper" id="paper-social-mamba" data-category="autonomous-mobility" data-year="2026">
           <summary>
             <span class="paper-venue">ECCV 2026</span>
-            <span class="paper-title">Social-Mamba: Socially-Aware Trajectory Forecasting with State-Space Models</span>
+            <span class="paper-title" data-zh="Social-Mamba：基于状态空间模型的社会交互感知轨迹预测">Social-Mamba: Socially-Aware Trajectory Forecasting with State-Space Models</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/social-mamba.png" alt="Social-Mamba’s green snake mascot" loading="lazy">
+              <img src="images/social-mamba.png" alt="Social-Mamba’s green snake mascot" loading="lazy" data-zh-alt="Social-Mamba 的绿色小蛇吉祥物。">
             </div>
             <div class="paper-text">
-              <p class="authors">Po-Chien Luan, <strong>Wuyang Li</strong>, Yang Gao, Alexandre Alahi</p>
-              <p>Social-Mamba predicts paths through crowds by modeling how people move relative to one another and their destinations.</p>
+              <p class="authors">Po-Chien Luan, <strong data-zh="李舞阳">Wuyang Li</strong>, Yang Gao, Alexandre Alahi</p>
+              <p data-zh="Social-Mamba 对行人与周围人群及目的地之间的相对运动建模，预测他们穿过人群的路径。">Social-Mamba predicts paths through crowds by modeling how people move relative to one another and their destinations.</p>
               <div class="paper-links">
-                <a href="https://arxiv.org/abs/2605.15424">Paper</a>
-                <a href="https://github.com/vita-epfl/Social-Mamba">Code</a>
-                <a href="https://eccv.ecva.net/virtual/2026/poster/4424">Poster</a>
+                <a href="https://arxiv.org/abs/2605.15424" data-zh="论文">Paper</a>
+                <a href="https://github.com/vita-epfl/Social-Mamba" data-zh="代码">Code</a>
+                <a href="https://eccv.ecva.net/virtual/2026/poster/4424" data-zh="海报">Poster</a>
               </div>
             </div>
           </div>
@@ -503,21 +526,21 @@
         <details class="paper" id="paper-rap" data-category="digital-twins autonomous-mobility" data-year="2026">
           <summary>
             <span class="paper-venue">ICLR 2026</span>
-            <span class="paper-title">RAP: 3D Rasterization Augmented End-to-End Planning</span>
+            <span class="paper-title" data-zh="RAP：基于三维光栅化增强的端到端规划">RAP: 3D Rasterization Augmented End-to-End Planning</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <video controls playsinline muted loop preload="none" data-poster="images/rap.webp" aria-label="Rasterized road scene with color-coded vehicles and lane boundaries">
+              <video controls playsinline muted loop preload="none" data-poster="images/rap.webp" aria-label="Rasterized road scene with color-coded vehicles and lane boundaries" data-zh-label="光栅化道路场景，不同颜色标示车辆和车道边界。">
                 <source src="video/rap.mp4" type="video/mp4">
               </video>
             </div>
             <div class="paper-text">
-              <p class="authors">Lan Feng, Yang Gao, Éloi Zablocki, Quanyi Li, <strong>Wuyang Li</strong>, Sichao Liu, Matthieu Cord, Alexandre Alahi</p>
-              <p>RAP trains a driving planner on simulated 3D features aligned with real driving data.</p>
+              <p class="authors">Lan Feng, Yang Gao, Éloi Zablocki, Quanyi Li, <strong data-zh="李舞阳">Wuyang Li</strong>, Sichao Liu, Matthieu Cord, Alexandre Alahi</p>
+              <p data-zh="RAP 将模拟的三维特征与真实驾驶数据对齐，用于训练自动驾驶规划器。">RAP trains a driving planner on simulated 3D features aligned with real driving data.</p>
               <div class="paper-links">
-                <a href="https://alan-lanfeng.github.io/RAP/">Project</a>
-                <a href="https://arxiv.org/pdf/2510.04333">Paper</a>
-                <a href="https://github.com/vita-epfl/RAP">Code</a>
+                <a href="https://alan-lanfeng.github.io/RAP/" data-zh="项目">Project</a>
+                <a href="https://arxiv.org/pdf/2510.04333" data-zh="论文">Paper</a>
+                <a href="https://github.com/vita-epfl/RAP" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -526,18 +549,18 @@
         <details class="paper" id="paper-dego" data-category="digital-twins autonomous-mobility" data-year="2026">
           <summary>
             <span class="paper-venue">CVPR 2026</span>
-            <span class="paper-title">Deformable Gaussian Occupancy: Decoupling Rigid and Nonrigid Motion with Factorized Distillation</span>
+            <span class="paper-title" data-zh="可变形高斯占用预测：通过因子化蒸馏解耦刚性与非刚性运动">Deformable Gaussian Occupancy: Decoupling Rigid and Nonrigid Motion with Factorized Distillation</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/dego.png" alt="Street views alongside 3D occupancy predictions for vehicles and pedestrians" loading="lazy">
+              <img src="images/dego.png" alt="Street views alongside 3D occupancy predictions for vehicles and pedestrians" loading="lazy" data-zh-alt="街道实景与车辆、行人的三维占用预测对比。">
             </div>
             <div class="paper-text">
-              <p class="authors">Yang Gao, <strong>Wuyang Li</strong><sup>†</sup>, Po-Chien Luan, Alexandre Alahi</p>
-              <p>DeGO separates rigid and nonrigid motion to track how objects occupy space in dynamic 3D scenes.</p>
+              <p class="authors">Yang Gao, <strong data-zh="李舞阳">Wuyang Li</strong><sup>†</sup>, Po-Chien Luan, Alexandre Alahi</p>
+              <p data-zh="DeGO 将刚性与非刚性运动分开建模，追踪动态三维场景中物体占据的空间。">DeGO separates rigid and nonrigid motion to track how objects occupy space in dynamic 3D scenes.</p>
               <div class="paper-links">
-                <a href="https://arxiv.org/abs/2605.28587">Paper</a>
-                <a href="https://github.com/vita-epfl/DeGO">Code</a>
+                <a href="https://arxiv.org/abs/2605.28587" data-zh="论文">Paper</a>
+                <a href="https://github.com/vita-epfl/DeGO" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -546,20 +569,20 @@
         <details class="paper featured-author" id="paper-voxdet" data-category="digital-twins autonomous-mobility" data-year="2025">
           <summary>
             <span class="paper-venue">NeurIPS 2025</span>
-            <span class="paper-title">VoxDet: Rethinking 3D Semantic Occupancy Prediction as Dense Object Detection</span>
-            <span class="honor">Spotlight</span>
+            <span class="paper-title" data-zh="VoxDet：从密集目标检测的视角重新思考三维语义占用预测">VoxDet: Rethinking 3D Semantic Occupancy Prediction as Dense Object Detection</span>
+            <span class="honor" data-zh="焦点论文">Spotlight</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/voxdet_teaser.png" alt="A street image and the resulting color-coded 3D occupancy map" loading="lazy">
+              <img src="images/voxdet_teaser.png" alt="A street image and the resulting color-coded 3D occupancy map" loading="lazy" data-zh-alt="街道图像和对应的彩色三维占用图。">
             </div>
             <div class="paper-text">
-              <p class="authors"><strong>Wuyang Li</strong>, Zhuy Yu, Alexandre Alahi</p>
-              <p>VoxDet predicts which objects occupy a 3D scene by learning each voxel’s offset from its object.</p>
+              <p class="authors"><strong data-zh="李舞阳">Wuyang Li</strong>, Zhuy Yu, Alexandre Alahi</p>
+              <p data-zh="VoxDet 学习每个体素相对于所属物体的偏移，从而判断三维空间中各处由什么物体占据。">VoxDet predicts which objects occupy a 3D scene by learning each voxel’s offset from its object.</p>
               <div class="paper-links">
-                <a href="https://vita-epfl.github.io/VoxDet/">Project</a>
-                <a href="https://github.com/vita-epfl/VoxDet/blob/main/assets/VoxDet_ArXiv.pdf">Paper</a>
-                <a href="https://github.com/vita-epfl/VoxDet">Code</a>
+                <a href="https://vita-epfl.github.io/VoxDet/" data-zh="项目">Project</a>
+                <a href="https://github.com/vita-epfl/VoxDet/blob/main/assets/VoxDet_ArXiv.pdf" data-zh="论文">Paper</a>
+                <a href="https://github.com/vita-epfl/VoxDet" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -568,17 +591,17 @@
         <details class="paper" id="paper-seetrek" data-category="digital-twins autonomous-mobility" data-year="2025">
           <summary>
             <span class="paper-venue">NeurIPS 2025</span>
-            <span class="paper-title">See&amp;Trek: Training-Free Spatial Prompting for Multimodal Large Language Model</span>
+            <span class="paper-title" data-zh="See&amp;Trek：面向多模态大语言模型的免训练空间提示方法">See&amp;Trek: Training-Free Spatial Prompting for Multimodal Large Language Model</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/seetrek.png" alt="A path through a reconstructed apartment" loading="lazy">
+              <img src="images/seetrek.png" alt="A path through a reconstructed apartment" loading="lazy" data-zh-alt="穿过重建公寓的行进路线。">
             </div>
             <div class="paper-text">
-              <p class="authors">Pengteng Li, Pinhao Song, <strong>Wuyang Li</strong>, Weiyu Guo, Huizai Yao, Yijie Xu, Dugang Liu, Hui Xiong</p>
-              <p>See&amp;Trek uses multiple viewpoints and motion cues to improve spatial reasoning in multimodal language models without retraining.</p>
+              <p class="authors">Pengteng Li, Pinhao Song, <strong data-zh="李舞阳">Wuyang Li</strong>, Weiyu Guo, Huizai Yao, Yijie Xu, Dugang Liu, Hui Xiong</p>
+              <p data-zh="See&amp;Trek 结合多个视角和运动线索，无需重新训练即可提升多模态语言模型的空间推理能力。">See&amp;Trek uses multiple viewpoints and motion cues to improve spatial reasoning in multimodal language models without retraining.</p>
               <div class="paper-links">
-                <a href="https://arxiv.org/pdf/2509.16087">Paper</a>
+                <a href="https://arxiv.org/pdf/2509.16087" data-zh="论文">Paper</a>
               </div>
             </div>
           </div>
@@ -587,20 +610,20 @@
         <details class="paper featured-author" id="paper-metascope" data-category="scientific-innovation transforming-medicine" data-year="2025">
           <summary>
             <span class="paper-venue">ICCV 2025</span>
-            <span class="paper-title">MetaScope: Optics-Driven Neural Network for Ultra-Micro Metalens Endoscopy</span>
-            <span class="honor">Highlight</span>
+            <span class="paper-title" data-zh="MetaScope：用于超微型超透镜内窥成像的光学驱动神经网络">MetaScope: Optics-Driven Neural Network for Ultra-Micro Metalens Endoscopy</span>
+            <span class="honor" data-zh="亮点论文">Highlight</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/metascope.png" alt="Comparison of conventional endoscopy, miniature metalens optics and neural image correction" loading="lazy">
+              <img src="images/metascope.png" alt="Comparison of conventional endoscopy, miniature metalens optics and neural image correction" loading="lazy" data-zh-alt="传统内窥成像、微型超透镜光学系统和神经网络图像校正的对比。">
             </div>
             <div class="paper-text">
-              <p class="authors"><strong>Wuyang Li</strong><sup>*</sup>, Wentao Pan<sup>*</sup>, Xiaoyuan Liu<sup>*</sup>, Zhendong Luo, Chenxin Li, Hengyu Liu, Din Ping Tsai, Mu Ku Chen, Yixuan Yuan</p>
-              <p>MetaScope pairs a thin metalens with a neural network that corrects brightness loss and color distortion in endoscopic images.</p>
+              <p class="authors"><strong data-zh="李舞阳">Wuyang Li</strong><sup>*</sup>, Wentao Pan<sup>*</sup>, Xiaoyuan Liu<sup>*</sup>, Zhendong Luo, Chenxin Li, Hengyu Liu, Din Ping Tsai, Mu Ku Chen, Yixuan Yuan</p>
+              <p data-zh="MetaScope 将超薄超透镜与神经网络结合，用于校正内窥图像的亮度损失与色彩失真。">MetaScope pairs a thin metalens with a neural network that corrects brightness loss and color distortion in endoscopic images.</p>
               <div class="paper-links">
-                <a href="https://cuhk-aim-group.github.io/MetaScope/">Project</a>
-                <a href="https://arxiv.org/abs/2508.03596">Paper</a>
-                <a href="https://github.com/CUHK-AIM-Group/MetaScope">Code (coming soon)</a>
+                <a href="https://cuhk-aim-group.github.io/MetaScope/" data-zh="项目">Project</a>
+                <a href="https://arxiv.org/abs/2508.03596" data-zh="论文">Paper</a>
+                <a href="https://github.com/CUHK-AIM-Group/MetaScope" data-zh="代码（即将发布）">Code (coming soon)</a>
               </div>
             </div>
           </div>
@@ -609,19 +632,19 @@
         <details class="paper" id="paper-ir3d-bench" data-category="digital-twins" data-year="2025">
           <summary>
             <span class="paper-venue">NeurIPS 2025</span>
-            <span class="paper-title">IR3D-Bench: Evaluating Vision-Language Model Scene Understanding as Agentic Inverse Rendering</span>
+            <span class="paper-title" data-zh="IR3D-Bench：通过智能体逆渲染评估视觉语言模型的场景理解能力">IR3D-Bench: Evaluating Vision-Language Model Scene Understanding as Agentic Inverse Rendering</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/IR3D-Bench.png" alt="A vision-language agent reconstructing a scene in Blender" loading="lazy">
+              <img src="images/IR3D-Bench.png" alt="A vision-language agent reconstructing a scene in Blender" loading="lazy" data-zh-alt="视觉语言智能体在 Blender 中重建场景。">
             </div>
             <div class="paper-text">
-              <p class="authors">Parker Liu, Chenxin Li, Zhengxin Li, Yipeng Wu, <strong>Wuyang Li</strong>, Zhiqin Yang, Zhenyuan Zhang, Yunlong Lin, Sirui Han, Brandon Y. Feng</p>
-              <p>IR3D-Bench tests how well vision-language agents understand scenes by asking them to reconstruct the scenes in 3D.</p>
+              <p class="authors">Parker Liu, Chenxin Li, Zhengxin Li, Yipeng Wu, <strong data-zh="李舞阳">Wuyang Li</strong>, Zhiqin Yang, Zhenyuan Zhang, Yunlong Lin, Sirui Han, Brandon Y. Feng</p>
+              <p data-zh="IR3D-Bench 要求视觉语言智能体重建三维场景，以此衡量它对场景的理解程度。">IR3D-Bench tests how well vision-language agents understand scenes by asking them to reconstruct the scenes in 3D.</p>
               <div class="paper-links">
-                <a href="https://ir3d-bench.github.io/">Project</a>
-                <a href="https://arxiv.org/abs/2506.23329">Paper</a>
-                <a href="https://github.com/LiuHengyu321/IR3D-Bench">Code</a>
+                <a href="https://ir3d-bench.github.io/" data-zh="项目">Project</a>
+                <a href="https://arxiv.org/abs/2506.23329" data-zh="论文">Paper</a>
+                <a href="https://github.com/LiuHengyu321/IR3D-Bench" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -630,21 +653,21 @@
         <details class="paper featured-author" id="paper-u-kan" data-category="scientific-innovation transforming-medicine" data-year="2025">
           <summary>
             <span class="paper-venue">AAAI 2025</span>
-            <span class="paper-title">U-KAN Makes Strong Backbone for Medical Image Segmentation and Generation</span>
-            <span class="honor">Paper Digest #1</span>
+            <span class="paper-title" data-zh="U-KAN：用于医学图像分割与生成的高性能骨干网络">U-KAN Makes Strong Backbone for Medical Image Segmentation and Generation</span>
+            <span class="honor" data-zh="Paper Digest 第 1 名">Paper Digest #1</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/ukan.png" alt="Ultrasound segmentation heatmaps alongside reference masks" loading="lazy">
+              <img src="images/ukan.png" alt="Ultrasound segmentation heatmaps alongside reference masks" loading="lazy" data-zh-alt="超声图像分割热力图与参考掩码的对比。">
             </div>
             <div class="paper-text">
-              <p class="authors">Chenxin Li<sup>*</sup>, Xinyu Liu<sup>*</sup>, <strong>Wuyang Li</strong><sup>*</sup>, Cheng Wang<sup>*</sup>, Hengyu Liu, Yifan Liu, Zhen Chen, Yixuan Yuan</p>
-              <p>U-KAN adapts Kolmogorov–Arnold networks for medical image segmentation and generation.</p>
+              <p class="authors">Chenxin Li<sup>*</sup>, Xinyu Liu<sup>*</sup>, <strong data-zh="李舞阳">Wuyang Li</strong><sup>*</sup>, Cheng Wang<sup>*</sup>, Hengyu Liu, Yifan Liu, Zhen Chen, Yixuan Yuan</p>
+              <p data-zh="U-KAN 将 Kolmogorov–Arnold 网络用于医学图像分割与生成。">U-KAN adapts Kolmogorov–Arnold networks for medical image segmentation and generation.</p>
               <div class="paper-links">
-                <a href="https://yes-u-kan.github.io/">Project</a>
-                <a href="https://arxiv.org/pdf/2406.02918">Paper</a>
-                <a href="https://github.com/CUHK-AIM-Group/U-KAN">Code</a>
-                <a href="https://resources.paperdigest.org/2025/09/most-influential-aaai-papers-2025-09-version/">Paper Digest ranking</a>
+                <a href="https://yes-u-kan.github.io/" data-zh="项目">Project</a>
+                <a href="https://arxiv.org/pdf/2406.02918" data-zh="论文">Paper</a>
+                <a href="https://github.com/CUHK-AIM-Group/U-KAN" data-zh="代码">Code</a>
+                <a href="https://resources.paperdigest.org/2025/09/most-influential-aaai-papers-2025-09-version/" data-zh="Paper Digest 排名">Paper Digest ranking</a>
               </div>
             </div>
           </div>
@@ -653,21 +676,21 @@
         <details class="paper" id="paper-flexgs" data-category="digital-twins" data-year="2025">
           <summary>
             <span class="paper-venue">CVPR 2025</span>
-            <span class="paper-title">FlexGS: Train Once, Deploy Everywhere with Many-in-One Flexible 3D Gaussian Splatting</span>
+            <span class="paper-title" data-zh="FlexGS：一次训练、多端部署的弹性三维高斯泼溅模型">FlexGS: Train Once, Deploy Everywhere with Many-in-One Flexible 3D Gaussian Splatting</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <video controls playsinline muted loop preload="none" data-poster="images/flexgs.webp" aria-label="Side-by-side renderings of an indoor scene with LightGS and FlexGS">
+              <video controls playsinline muted loop preload="none" data-poster="images/flexgs.webp" aria-label="Side-by-side renderings of an indoor scene with LightGS and FlexGS" data-zh-label="LightGS 和 FlexGS 对同一室内场景的渲染效果对比。">
                 <source src="video/flexgs.mp4" type="video/mp4">
               </video>
             </div>
             <div class="paper-text">
-              <p class="authors">Hengyu Liu, Yuehao Wang, Chenxin Li, Ruisi Cai, Kevin Wang, <strong>Wuyang Li</strong>, Pavlo Molchanov, Peihao Wang, Zhangyang Wang</p>
-              <p>FlexGS adjusts a single 3D Gaussian splatting model to different memory and computing budgets at deployment.</p>
+              <p class="authors">Hengyu Liu, Yuehao Wang, Chenxin Li, Ruisi Cai, Kevin Wang, <strong data-zh="李舞阳">Wuyang Li</strong>, Pavlo Molchanov, Peihao Wang, Zhangyang Wang</p>
+              <p data-zh="FlexGS 可以在部署时调整同一个三维高斯泼溅模型，使其适应不同的内存和算力预算。">FlexGS adjusts a single 3D Gaussian splatting model to different memory and computing budgets at deployment.</p>
               <div class="paper-links">
-                <a href="https://flexgs.github.io/">Project</a>
-                <a href="https://openaccess.thecvf.com/content/CVPR2025/html/Liu_FlexGS_Train_Once_Deploy_Everywhere_with_Many-in-One_Flexible_3D_Gaussian_CVPR_2025_paper.html">Paper</a>
-                <a href="https://github.com/LiuHengyu321/FlexGS">Code</a>
+                <a href="https://flexgs.github.io/" data-zh="项目">Project</a>
+                <a href="https://openaccess.thecvf.com/content/CVPR2025/html/Liu_FlexGS_Train_Once_Deploy_Everywhere_with_Many-in-One_Flexible_3D_Gaussian_CVPR_2025_paper.html" data-zh="论文">Paper</a>
+                <a href="https://github.com/LiuHengyu321/FlexGS" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -676,19 +699,19 @@
         <details class="paper" id="paper-tao" data-category="autonomous-mobility" data-year="2025">
           <summary>
             <span class="paper-venue">CVPR 2025</span>
-            <span class="paper-title">Track Any Anomalous Object: A Granular Video Anomaly Detection Pipeline</span>
+            <span class="paper-title" data-zh="追踪任意异常目标：细粒度视频异常检测流程">Track Any Anomalous Object: A Granular Video Anomaly Detection Pipeline</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/tao.png" alt="Three levels of video anomaly localization, from frames to individual pixels" loading="lazy">
+              <img src="images/tao.png" alt="Three levels of video anomaly localization, from frames to individual pixels" loading="lazy" data-zh-alt="从整帧到单个像素的三种视频异常定位粒度。">
             </div>
             <div class="paper-text">
-              <p class="authors">Yuzhi Huang, Chenxin Li, Haitao Zhang, Zixu Lin, Yunlong Lin, Hengyu Liu, <strong>Wuyang Li</strong>, Xinyu Liu, Jiechao Gao, Yue Huang, Xinghao Ding, Yixuan Yuan</p>
-              <p>TAO detects and tracks multiple anomalous objects within a video.</p>
+              <p class="authors">Yuzhi Huang, Chenxin Li, Haitao Zhang, Zixu Lin, Yunlong Lin, Hengyu Liu, <strong data-zh="李舞阳">Wuyang Li</strong>, Xinyu Liu, Jiechao Gao, Yue Huang, Xinghao Ding, Yixuan Yuan</p>
+              <p data-zh="TAO 能够同时检测并追踪视频中的多个异常目标。">TAO detects and tracks multiple anomalous objects within a video.</p>
               <div class="paper-links">
-                <a href="https://tao-25.github.io/">Project</a>
-                <a href="https://openaccess.thecvf.com/content/CVPR2025/html/Huang_Track_Any_Anomalous_ObjectA_Granular_Video_Anomaly_Detection_Pipeline_CVPR_2025_paper.html">Paper</a>
-                <a href="https://github.com/yu2hi13/TAO">Code</a>
+                <a href="https://tao-25.github.io/" data-zh="项目">Project</a>
+                <a href="https://openaccess.thecvf.com/content/CVPR2025/html/Huang_Track_Any_Anomalous_ObjectA_Granular_Video_Anomaly_Detection_Pipeline_CVPR_2025_paper.html" data-zh="论文">Paper</a>
+                <a href="https://github.com/yu2hi13/TAO" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -697,18 +720,18 @@
         <details class="paper" id="paper-instantsplamp" data-category="digital-twins" data-year="2025">
           <summary>
             <span class="paper-venue">ICLR 2025</span>
-            <span class="paper-title">InstantSplamp: Fast and Generalizable Stenography Framework for Generative Gaussian Splatting</span>
+            <span class="paper-title" data-zh="InstantSplamp：面向生成式高斯泼溅的快速可泛化隐写框架">InstantSplamp: Fast and Generalizable Stenography Framework for Generative Gaussian Splatting</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/instantsplamp.png" alt="A 3D generation pipeline embedding hidden information in Gaussian representations" loading="lazy">
+              <img src="images/instantsplamp.png" alt="A 3D generation pipeline embedding hidden information in Gaussian representations" loading="lazy" data-zh-alt="在高斯表示中嵌入隐藏信息的三维生成流程。">
             </div>
             <div class="paper-text">
-              <p class="authors">Chenxin Li, Hengyu Liu, Zhiwen Fan, <strong>Wuyang Li</strong>, Yifan Liu, Panwang Pan, Yixuan Yuan</p>
-              <p>InstantSplamp embeds hidden information in generated 3D Gaussian scenes without adding runtime overhead.</p>
+              <p class="authors">Chenxin Li, Hengyu Liu, Zhiwen Fan, <strong data-zh="李舞阳">Wuyang Li</strong>, Yifan Liu, Panwang Pan, Yixuan Yuan</p>
+              <p data-zh="InstantSplamp 在生成的三维高斯场景中嵌入隐藏信息，无需增加运行时开销。">InstantSplamp embeds hidden information in generated 3D Gaussian scenes without adding runtime overhead.</p>
               <div class="paper-links">
-                <a href="https://gaussian-stego.github.io/">Project</a>
-                <a href="https://openreview.net/pdf?id=xvhV3LvYTc">Paper</a>
+                <a href="https://gaussian-stego.github.io/" data-zh="项目">Project</a>
+                <a href="https://openreview.net/pdf?id=xvhV3LvYTc" data-zh="论文">Paper</a>
                 <a href="https://github.com/CUHK-AIM-Group/InstantSplamp">GitHub</a>
               </div>
             </div>
@@ -718,18 +741,18 @@
         <details class="paper" id="paper-x-grm" data-category="transforming-medicine" data-year="2025">
           <summary>
             <span class="paper-venue">arXiv 2025</span>
-            <span class="paper-title">X-GRM: Large Gaussian Reconstruction Model for Sparse-view X-rays to Computed Tomography</span>
+            <span class="paper-title" data-zh="X-GRM：从稀疏视角 X 光片重建 CT 的大型高斯重建模型">X-GRM: Large Gaussian Reconstruction Model for Sparse-view X-rays to Computed Tomography</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/xgrm.png" alt="Sparse X-ray views, reconstructed CT slices and reference scans" loading="lazy">
+              <img src="images/xgrm.png" alt="Sparse X-ray views, reconstructed CT slices and reference scans" loading="lazy" data-zh-alt="稀疏视角的 X 光片、重建的 CT 切片和参考扫描结果。">
             </div>
             <div class="paper-text">
-              <p class="authors">Yifan Liu, <strong>Wuyang Li</strong>, Weihao Yu, Chenxin Li, Alexandre Alahi, Max Meng, Yixuan Yuan</p>
-              <p>X-GRM reconstructs a 3D CT volume from a small number of X-ray views in a single forward pass.</p>
+              <p class="authors">Yifan Liu, <strong data-zh="李舞阳">Wuyang Li</strong>, Weihao Yu, Chenxin Li, Alexandre Alahi, Max Meng, Yixuan Yuan</p>
+              <p data-zh="X-GRM 只需一次前向计算，就能从少量视角的 X 光片中重建三维 CT 影像。">X-GRM reconstructs a 3D CT volume from a small number of X-ray views in a single forward pass.</p>
               <div class="paper-links">
-                <a href="https://cuhk-aim-group.github.io/X-GRM/">Project</a>
-                <a href="https://arxiv.org/pdf/2505.15235">Paper</a>
+                <a href="https://cuhk-aim-group.github.io/X-GRM/" data-zh="项目">Project</a>
+                <a href="https://arxiv.org/pdf/2505.15235" data-zh="论文">Paper</a>
               </div>
             </div>
           </div>
@@ -738,18 +761,18 @@
         <details class="paper" id="paper-toothmaker" data-category="transforming-medicine" data-year="2025">
           <summary>
             <span class="paper-venue">TMI 2025</span>
-            <span class="paper-title">ToothMaker: Realistic Panoramic Dental Radiograph Generation via Disentangled Control</span>
+            <span class="paper-title" data-zh="ToothMaker：通过解耦控制生成逼真的全景牙科 X 光片">ToothMaker: Realistic Panoramic Dental Radiograph Generation via Disentangled Control</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/toothmaker.png" alt="Panoramic dental X-rays generated with and without ToothMaker" loading="lazy">
+              <img src="images/toothmaker.png" alt="Panoramic dental X-rays generated with and without ToothMaker" loading="lazy" data-zh-alt="使用与未使用 ToothMaker 生成的全景牙科 X 光片对比。">
             </div>
             <div class="paper-text">
-              <p class="authors">Weihao Yu, Xiaoqing Guo, <strong>Wuyang Li</strong>, Xinyu Liu, Hui Chen, Yixuan Yuan</p>
-              <p>ToothMaker uses separate diffusion controls to generate panoramic dental X-rays with specific anatomical features.</p>
+              <p class="authors">Weihao Yu, Xiaoqing Guo, <strong data-zh="李舞阳">Wuyang Li</strong>, Xinyu Liu, Hui Chen, Yixuan Yuan</p>
+              <p data-zh="ToothMaker 通过独立的扩散控制条件，生成具有指定解剖特征的全景牙科 X 光片。">ToothMaker uses separate diffusion controls to generate panoramic dental X-rays with specific anatomical features.</p>
               <div class="paper-links">
-                <a href="https://ieeexplore.ieee.org/abstract/document/11098750/">Paper</a>
-                <a href="https://github.com/CUHK-AIM-Group/ToothMaker">Code</a>
+                <a href="https://ieeexplore.ieee.org/abstract/document/11098750/" data-zh="论文">Paper</a>
+                <a href="https://github.com/CUHK-AIM-Group/ToothMaker" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -758,18 +781,18 @@
         <details class="paper" id="paper-pdh-diffusion" data-category="transforming-medicine scientific-innovation" data-year="2025">
           <summary>
             <span class="paper-venue">ICLR 2025</span>
-            <span class="paper-title">Synthesizing Realistic fMRI: A Physiological Dynamics-Driven Hierarchical Diffusion Model for Efficient fMRI Acquisition</span>
+            <span class="paper-title" data-zh="合成逼真的 fMRI 信号：面向高效采集的生理动力学驱动分层扩散模型">Synthesizing Realistic fMRI: A Physiological Dynamics-Driven Hierarchical Diffusion Model for Efficient fMRI Acquisition</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/fmri.png" alt="Architecture for synthesizing fMRI signals with physiological constraints" loading="lazy">
+              <img src="images/fmri.png" alt="Architecture for synthesizing fMRI signals with physiological constraints" loading="lazy" data-zh-alt="在生理约束下合成 fMRI 信号的模型架构。">
             </div>
             <div class="paper-text">
-              <p class="authors">Yufan Hu, Yu Jiang, <strong>Wuyang Li</strong>, Yixuan Yuan</p>
-              <p>The diffusion model incorporates brain connectivity and physiological dynamics to generate realistic fMRI signals.</p>
+              <p class="authors">Yufan Hu, Yu Jiang, <strong data-zh="李舞阳">Wuyang Li</strong>, Yixuan Yuan</p>
+              <p data-zh="该扩散模型将脑区连接关系与生理动力学相结合，生成逼真的功能磁共振成像（fMRI）信号。">The diffusion model incorporates brain connectivity and physiological dynamics to generate realistic fMRI signals.</p>
               <div class="paper-links">
-                <a href="https://openreview.net/pdf?id=zZ6TT254Np">Paper</a>
-                <a href="https://github.com/CUHK-AIM-Group/PDH-Diffusion">Code</a>
+                <a href="https://openreview.net/pdf?id=zZ6TT254Np" data-zh="论文">Paper</a>
+                <a href="https://github.com/CUHK-AIM-Group/PDH-Diffusion" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -778,11 +801,11 @@
         <details class="paper" id="paper-hide" data-category="digital-twins" data-year="2025">
           <summary>
             <span class="paper-venue">ICRA 2025</span>
-            <span class="paper-title">Hide-in-Motion: Embedding Steganographic Copyright Information into 4D Gaussian Splatting Assets</span>
+            <span class="paper-title" data-zh="Hide-in-Motion：在四维高斯泼溅资产中隐写版权信息">Hide-in-Motion: Embedding Steganographic Copyright Information into 4D Gaussian Splatting Assets</span>
           </summary>
           <div class="paper-body">
             <div class="paper-text">
-              <p class="authors">Hengyu Liu, Chenxin Li, Wentao Pan, Zhiqin Yang, Yifeng Yang, Yifan Liu, <strong>Wuyang Li</strong>, Yixuan Yuan.</p>
+              <p class="authors">Hengyu Liu, Chenxin Li, Wentao Pan, Zhiqin Yang, Yifeng Yang, Yifan Liu, <strong data-zh="李舞阳">Wuyang Li</strong>, Yixuan Yuan.</p>
               <p><em>IEEE International Conference on Robotics and Automation (ICRA), 2025</em></p>
             </div>
           </div>
@@ -791,11 +814,11 @@
         <details class="paper" id="paper-dpa" data-category="autonomous-mobility" data-year="2025">
           <summary>
             <span class="paper-venue">AAAI 2025</span>
-            <span class="paper-title">Universal Domain Adaptive Object Detection via Dual Probabilistic Alignment</span>
+            <span class="paper-title" data-zh="通过双重概率对齐实现通用域自适应目标检测">Universal Domain Adaptive Object Detection via Dual Probabilistic Alignment</span>
           </summary>
           <div class="paper-body">
             <div class="paper-text">
-              <p class="authors">Yuanfan Zheng, Jinlin Wu, <strong>Wuyang Li</strong>, Zhen Chen.</p>
+              <p class="authors">Yuanfan Zheng, Jinlin Wu, <strong data-zh="李舞阳">Wuyang Li</strong>, Zhen Chen.</p>
               <p><em>Proceedings of the AAAI Conference on Artificial Intelligence, 2025</em></p>
             </div>
           </div>
@@ -804,11 +827,11 @@
         <details class="paper" id="paper-concealgs" data-category="digital-twins" data-year="2025">
           <summary>
             <span class="paper-venue">ICASSP 2025</span>
-            <span class="paper-title">ConcealGS: Concealing Invisible Copyright Information in 3D Gaussian Splatting</span>
+            <span class="paper-title" data-zh="ConcealGS：在三维高斯泼溅中嵌入不可见的版权信息">ConcealGS: Concealing Invisible Copyright Information in 3D Gaussian Splatting</span>
           </summary>
           <div class="paper-body">
             <div class="paper-text">
-              <p class="authors">Yifeng Yang*, Hengyu Liu*, Chenxin Li*, Yining Sun, <strong>Wuyang Li</strong>, Yifan Liu, Yiyang Lin, Yixuan Yuan, Nanyang Ye.</p>
+              <p class="authors">Yifeng Yang*, Hengyu Liu*, Chenxin Li*, Yining Sun, <strong data-zh="李舞阳">Wuyang Li</strong>, Yifan Liu, Yiyang Lin, Yixuan Yuan, Nanyang Ye.</p>
               <p><em>IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP), 2025</em></p>
             </div>
           </div>
@@ -817,13 +840,13 @@
         <details class="paper" id="paper-eventvl" data-category="autonomous-mobility" data-year="2025">
           <summary>
             <span class="paper-venue">arXiv 2025</span>
-            <span class="paper-title">EventVL: Understanding Event Streams via a Multimodal Large Language Model</span>
+            <span class="paper-title" data-zh="EventVL：借助多模态大语言模型理解事件流">EventVL: Understanding Event Streams via a Multimodal Large Language Model</span>
           </summary>
           <div class="paper-body">
             <div class="paper-text">
-              <p class="authors">Pengteng Li, Yunfan Lu, Pinghao Song, <strong>Wuyang Li</strong>, Huizai Yao, Hui Xiong.</p>
+              <p class="authors">Pengteng Li, Yunfan Lu, Pinghao Song, <strong data-zh="李舞阳">Wuyang Li</strong>, Huizai Yao, Hui Xiong.</p>
               <p><em>arXiv preprint arXiv:2501.13707, 2025</em></p>
-              <div class="paper-links"><a href="https://arxiv.org/abs/2501.13707">Paper</a></div>
+              <div class="paper-links"><a href="https://arxiv.org/abs/2501.13707" data-zh="论文">Paper</a></div>
             </div>
           </div>
         </details>
@@ -831,11 +854,11 @@
         <details class="paper" id="paper-gagm" data-category="transforming-medicine scientific-innovation" data-year="2025">
           <summary>
             <span class="paper-venue">MedIA 2025</span>
-            <span class="paper-title">GAGM: Geometry-aware graph matching framework for weakly supervised gyral hinge correspondence</span>
+            <span class="paper-title" data-zh="GAGM：面向弱监督脑回交汇点对应的几何感知图匹配框架">GAGM: Geometry-aware graph matching framework for weakly supervised gyral hinge correspondence</span>
           </summary>
           <div class="paper-body">
             <div class="paper-text">
-              <p class="authors">Zhibin He, <strong>Wuyang Li</strong>, Tianming Liu, Xiang Li, Junwei Han, Tuo Zhang, Yixuan Yuan.</p>
+              <p class="authors">Zhibin He, <strong data-zh="李舞阳">Wuyang Li</strong>, Tianming Liu, Xiang Li, Junwei Han, Tuo Zhang, Yixuan Yuan.</p>
               <p><em>Medical Image Analysis (MedIA), 2025</em></p>
             </div>
           </div>
@@ -844,13 +867,13 @@
         <details class="paper" id="paper-llm-prompt" data-category="transforming-medicine" data-year="2025">
           <summary>
             <span class="paper-venue">TMI 2025</span>
-            <span class="paper-title">LLM-guided Decoupled Probabilistic Prompt for Continual Learning in Medical Image Diagnosis</span>
+            <span class="paper-title" data-zh="大语言模型引导的解耦概率提示：面向医学图像诊断的持续学习">LLM-guided Decoupled Probabilistic Prompt for Continual Learning in Medical Image Diagnosis</span>
           </summary>
           <div class="paper-body">
             <div class="paper-text">
-              <p class="authors">Yiwen Luo, <strong>Wuyang Li</strong>, Cheng Chen, Xiang Li, Tianming Liu, Tianye Niu, Yixuan Yuan</p>
+              <p class="authors">Yiwen Luo, <strong data-zh="李舞阳">Wuyang Li</strong>, Cheng Chen, Xiang Li, Tianming Liu, Tianye Niu, Yixuan Yuan</p>
               <p><em>IEEE Transactions on Medical Imaging (TMI), 2025</em></p>
-              <div class="paper-links"><a href="https://doi.org/10.1109/TMI.2025.3566105">Paper</a></div>
+              <div class="paper-links"><a href="https://doi.org/10.1109/TMI.2025.3566105" data-zh="论文">Paper</a></div>
             </div>
           </div>
         </details>
@@ -858,20 +881,20 @@
         <details class="paper featured-author" id="paper-cliff" data-category="autonomous-mobility" data-year="2024">
           <summary>
             <span class="paper-venue">ECCV 2024</span>
-            <span class="paper-title">CLIFF: Continual Latent Diffusion for Open-Vocabulary Object Detection</span>
-            <span class="honor">Oral</span>
+            <span class="paper-title" data-zh="CLIFF：用于开放词汇目标检测的持续潜在扩散模型">CLIFF: Continual Latent Diffusion for Open-Vocabulary Object Detection</span>
+            <span class="honor" data-zh="口头报告">Oral</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/cliff.png" alt="The CLIFF continual diffusion model and its text and visual inputs" loading="lazy">
+              <img src="images/cliff.png" alt="The CLIFF continual diffusion model and its text and visual inputs" loading="lazy" data-zh-alt="CLIFF 持续扩散模型及其文本和视觉输入。">
             </div>
             <div class="paper-text">
-              <p class="authors"><strong>Wuyang Li</strong>, Xinyu Liu, Jiayi Ma, Yixuan Yuan</p>
-              <p>CLIFF uses latent diffusion to connect objects, images and text so a detector can recognize unseen categories.</p>
+              <p class="authors"><strong data-zh="李舞阳">Wuyang Li</strong>, Xinyu Liu, Jiayi Ma, Yixuan Yuan</p>
+              <p data-zh="CLIFF 通过潜在扩散模型关联物体、图像与文本，让检测器能够识别从未见过的类别。">CLIFF uses latent diffusion to connect objects, images and text so a detector can recognize unseen categories.</p>
               <div class="paper-links">
-                <a href="https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/7221_ECCV_2024_paper.php">Paper</a>
-                <a href="https://github.com/CUHK-AIM-Group/CLIFF?tab=readme-ov-file">Code</a>
-                <a href="https://www.youtube.com/watch?v=jvb9VP-l2rY">Video</a>
+                <a href="https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/7221_ECCV_2024_paper.php" data-zh="论文">Paper</a>
+                <a href="https://github.com/CUHK-AIM-Group/CLIFF?tab=readme-ov-file" data-zh="代码">Code</a>
+                <a href="https://www.youtube.com/watch?v=jvb9VP-l2rY" data-zh="视频">Video</a>
               </div>
             </div>
           </div>
@@ -880,19 +903,19 @@
         <details class="paper" id="paper-flaws" data-category="transforming-medicine" data-year="2024">
           <summary>
             <span class="paper-venue">NeurIPS 2024</span>
-            <span class="paper-title">Flaws can be Applause: Unleashing Potential of Segmenting Ambiguous Objects in SAM</span>
+            <span class="paper-title" data-zh="化缺陷为优势：释放 SAM 分割歧义目标的潜力">Flaws can be Applause: Unleashing Potential of Segmenting Ambiguous Objects in SAM</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/flaws.png" alt="Different prompts produce different segmentation masks for the same input image" loading="lazy">
+              <img src="images/flaws.png" alt="Different prompts produce different segmentation masks for the same input image" loading="lazy" data-zh-alt="对同一张图像使用不同提示后得到的分割掩码。">
             </div>
             <div class="paper-text">
-              <p class="authors">Chenxin Li<sup>*</sup>, Yuzhi Huang<sup>*</sup>, <strong>Wuyang Li</strong>, Hengyu Liu, Xinyu Liu, Qing Xu, Zhen Chen, Yue Huang, Yixuan Yuan</p>
-              <p>The model uses variation in SAM’s predictions to capture uncertainty about object boundaries.</p>
+              <p class="authors">Chenxin Li<sup>*</sup>, Yuzhi Huang<sup>*</sup>, <strong data-zh="李舞阳">Wuyang Li</strong>, Hengyu Liu, Xinyu Liu, Qing Xu, Zhen Chen, Yue Huang, Yixuan Yuan</p>
+              <p data-zh="该方法利用 SAM 在不同提示下的预测差异，刻画目标边界的不确定性。">The model uses variation in SAM’s predictions to capture uncertainty about object boundaries.</p>
               <div class="paper-links">
-                <a href="https://a-sa-m.github.io/">Project</a>
-                <a href="https://proceedings.neurips.cc/paper_files/paper/2024/file/50ee6db59fca8643dc625829d4a0eab9-Paper-Conference.pdf">Paper</a>
-                <a href="https://github.com/chenxinli001/a2sam">Code</a>
+                <a href="https://a-sa-m.github.io/" data-zh="项目">Project</a>
+                <a href="https://proceedings.neurips.cc/paper_files/paper/2024/file/50ee6db59fca8643dc625829d4a0eab9-Paper-Conference.pdf" data-zh="论文">Paper</a>
+                <a href="https://github.com/chenxinli001/a2sam" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -901,18 +924,18 @@
         <details class="paper" id="paper-metalens" data-category="scientific-innovation" data-year="2024">
           <summary>
             <span class="paper-venue">ACS Photonics 2024</span>
-            <span class="paper-title">Stereo Vision Meta-lens-assisted Driving Vision</span>
-            <span class="honor">Cover Paper</span>
+            <span class="paper-title" data-zh="超透镜辅助的双目立体驾驶视觉">Stereo Vision Meta-lens-assisted Driving Vision</span>
+            <span class="honor" data-zh="封面论文">Cover Paper</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/meta.webp" alt="A street illustration alongside a depth map from a stereo imaging system" loading="lazy">
+              <img src="images/meta.webp" alt="A street illustration alongside a depth map from a stereo imaging system" loading="lazy" data-zh-alt="街道示意图和立体成像系统生成的深度图。">
             </div>
             <div class="paper-text">
-              <p class="authors">Xiaoyuan Liu, <strong>Wuyang Li</strong>, Takeshi Yamaguchi, Zihan Geng, Takuo Tanaka, Din Ping Tsai, Mu Ku Chen</p>
-              <p>A pair of metalenses reduces the size and weight of stereo cameras for driving.</p>
+              <p class="authors">Xiaoyuan Liu, <strong data-zh="李舞阳">Wuyang Li</strong>, Takeshi Yamaguchi, Zihan Geng, Takuo Tanaka, Din Ping Tsai, Mu Ku Chen</p>
+              <p data-zh="一对超透镜让自动驾驶使用的双目相机更小、更轻。">A pair of metalenses reduces the size and weight of stereo cameras for driving.</p>
               <div class="paper-links">
-                <a href="https://pubs.acs.org/doi/full/10.1021/acsphotonics.3c01594">Paper</a>
+                <a href="https://pubs.acs.org/doi/full/10.1021/acsphotonics.3c01594" data-zh="论文">Paper</a>
               </div>
             </div>
           </div>
@@ -921,17 +944,17 @@
         <details class="paper" id="paper-vidmotion" data-category="digital-twins transforming-medicine" data-year="2024">
           <summary>
             <span class="paper-venue">MICCAI 2024</span>
-            <span class="paper-title">From Static to Dynamic Diagnostics: Boosting Medical Image Analysis via Motion-Informed Generative Videos</span>
+            <span class="paper-title" data-zh="从静态到动态诊断：利用融入运动信息的生成视频提升医学图像分析能力">From Static to Dynamic Diagnostics: Boosting Medical Image Analysis via Motion-Informed Generative Videos</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/VidMotion.png" alt="Image and video encoders learning together from labeled and unlabeled medical scans" loading="lazy">
+              <img src="images/VidMotion.png" alt="Image and video encoders learning together from labeled and unlabeled medical scans" loading="lazy" data-zh-alt="图像与视频编码器共同学习有标注和无标注的医学影像。">
             </div>
             <div class="paper-text">
-              <p class="authors"><strong>Wuyang Li</strong>, Xinyu Liu, Qiushi Yang, Yixuan Yuan</p>
-              <p>The model learns from static medical images and videos generated from them to improve diagnosis when labels are scarce.</p>
+              <p class="authors"><strong data-zh="李舞阳">Wuyang Li</strong>, Xinyu Liu, Qiushi Yang, Yixuan Yuan</p>
+              <p data-zh="模型同时学习静态医学图像和由其生成的视频，在标注稀缺时提高诊断能力。">The model learns from static medical images and videos generated from them to improve diagnosis when labels are scarce.</p>
               <div class="paper-links">
-                <a href="https://link.springer.com/chapter/10.1007/978-3-031-72384-1_19">Paper</a>
+                <a href="https://link.springer.com/chapter/10.1007/978-3-031-72384-1_19" data-zh="论文">Paper</a>
               </div>
             </div>
           </div>
@@ -940,18 +963,18 @@
         <details class="paper" id="paper-fm-app" data-category="transforming-medicine scientific-innovation" data-year="2024">
           <summary>
             <span class="paper-venue">TMI 2024</span>
-            <span class="paper-title">FM-APP: Foundation Model for Any Phenotype Prediction via fMRI to sMRI Knowledge Transfer</span>
+            <span class="paper-title" data-zh="FM-APP：从功能到结构磁共振成像的知识迁移与通用表型预测基础模型">FM-APP: Foundation Model for Any Phenotype Prediction via fMRI to sMRI Knowledge Transfer</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/fm-app.png" alt="Comparison of dedicated phenotype models with a shared FM-APP model" loading="lazy">
+              <img src="images/fm-app.png" alt="Comparison of dedicated phenotype models with a shared FM-APP model" loading="lazy" data-zh-alt="针对不同表型的专用模型与共享的 FM-APP 模型对比。">
             </div>
             <div class="paper-text">
-              <p class="authors">Zhibin He, <strong>Wuyang Li</strong>, Yifan Liu, Xinyu Liu, Junwei Han, Tuo Zhang, Yixuan Yuan</p>
-              <p>FM-APP transfers knowledge from functional to structural MRI to predict multiple traits from brain scans.</p>
+              <p class="authors">Zhibin He, <strong data-zh="李舞阳">Wuyang Li</strong>, Yifan Liu, Xinyu Liu, Junwei Han, Tuo Zhang, Yixuan Yuan</p>
+              <p data-zh="FM-APP 将功能磁共振成像中的知识迁移到结构磁共振成像中，利用脑部扫描预测多种表型。">FM-APP transfers knowledge from functional to structural MRI to predict multiple traits from brain scans.</p>
               <div class="paper-links">
-                <a href="https://ieeexplore.ieee.org/abstract/document/10767760/">Paper</a>
-                <a href="https://github.com/ZhibinHe/FM-APP">Code</a>
+                <a href="https://ieeexplore.ieee.org/abstract/document/10767760/" data-zh="论文">Paper</a>
+                <a href="https://github.com/ZhibinHe/FM-APP" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -960,21 +983,21 @@
         <details class="paper" id="paper-lgs" data-category="digital-twins transforming-medicine" data-year="2024">
           <summary>
             <span class="paper-venue">MICCAI 2024</span>
-            <span class="paper-title">LGS: A Light-weight 4D Gaussian Splatting for Efficient Surgical Scene Reconstruction</span>
+            <span class="paper-title" data-zh="LGS：高效重建手术场景的轻量级四维高斯泼溅方法">LGS: A Light-weight 4D Gaussian Splatting for Efficient Surgical Scene Reconstruction</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <video controls playsinline muted loop preload="none" data-poster="images/LGS.webp" aria-label="A reconstructed endoscopic view of moving surgical instruments">
+              <video controls playsinline muted loop preload="none" data-poster="images/LGS.webp" aria-label="A reconstructed endoscopic view of moving surgical instruments" data-zh-label="内窥镜下运动的手术器械的重建画面。">
                 <source src="video/LGS.mp4" type="video/mp4">
               </video>
             </div>
             <div class="paper-text">
-              <p class="authors">Hengyu Liu, Yifan Liu, Chenxin Li, <strong>Wuyang Li</strong>, Yixuan Yuan</p>
-              <p>LGS uses 4D Gaussian splatting to reconstruct changing surgical scenes with lower rendering and storage costs.</p>
+              <p class="authors">Hengyu Liu, Yifan Liu, Chenxin Li, <strong data-zh="李舞阳">Wuyang Li</strong>, Yixuan Yuan</p>
+              <p data-zh="LGS 使用四维高斯泼溅重建动态手术场景，降低渲染与存储开销。">LGS uses 4D Gaussian splatting to reconstruct changing surgical scenes with lower rendering and storage costs.</p>
               <div class="paper-links">
-                <a href="https://lgs-endo.github.io/">Project</a>
-                <a href="https://arxiv.org/abs/2406.16073">Paper</a>
-                <a href="https://github.com/CUHK-AIM-Group/LGS">Code</a>
+                <a href="https://lgs-endo.github.io/" data-zh="项目">Project</a>
+                <a href="https://arxiv.org/abs/2406.16073" data-zh="论文">Paper</a>
+                <a href="https://github.com/CUHK-AIM-Group/LGS" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -983,21 +1006,21 @@
         <details class="paper" id="paper-endora" data-category="transforming-medicine digital-twins" data-year="2024">
           <summary>
             <span class="paper-venue">MICCAI 2024</span>
-            <span class="paper-title">Endora: Video Generation Models as Endoscopy Simulators</span>
+            <span class="paper-title" data-zh="Endora：用视频生成模型模拟内窥镜检查">Endora: Video Generation Models as Endoscopy Simulators</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <video controls playsinline muted loop preload="none" data-poster="images/endora.webp" aria-label="Examples of generated endoscopic views">
+              <video controls playsinline muted loop preload="none" data-poster="images/endora.webp" aria-label="Examples of generated endoscopic views" data-zh-label="生成的内窥镜视野示例。">
                 <source src="video/endora.mp4" type="video/mp4">
               </video>
             </div>
             <div class="paper-text">
-              <p class="authors">Chenxin Li, Hengyu Liu, Yifan Liu, Brandon Y. Feng, <strong>Wuyang Li</strong>, Xinyu Liu, Zhen Chen, Jing Shao, Yixuan Yuan</p>
-              <p>Endora generates simulated endoscopy videos for surgical training.</p>
+              <p class="authors">Chenxin Li, Hengyu Liu, Yifan Liu, Brandon Y. Feng, <strong data-zh="李舞阳">Wuyang Li</strong>, Xinyu Liu, Zhen Chen, Jing Shao, Yixuan Yuan</p>
+              <p data-zh="Endora 生成用于手术训练的模拟内窥镜视频。">Endora generates simulated endoscopy videos for surgical training.</p>
               <div class="paper-links">
-                <a href="https://en-do-ra.github.io/">Project</a>
-                <a href="https://arxiv.org/abs/2403.11050">Paper</a>
-                <a href="https://github.com/XGGNet/Endora">Code</a>
+                <a href="https://en-do-ra.github.io/" data-zh="项目">Project</a>
+                <a href="https://arxiv.org/abs/2403.11050" data-zh="论文">Paper</a>
+                <a href="https://github.com/XGGNet/Endora" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -1006,17 +1029,17 @@
         <details class="paper" id="paper-samtooth" data-category="digital-twins transforming-medicine" data-year="2024">
           <summary>
             <span class="paper-venue">MICCAI 2024</span>
-            <span class="paper-title">When 3D Partial Points Meets SAM: Tooth Point Cloud Segmentation with Sparse Labels</span>
+            <span class="paper-title" data-zh="当三维局部点云遇上 SAM：稀疏标注下的牙齿点云分割">When 3D Partial Points Meets SAM: Tooth Point Cloud Segmentation with Sparse Labels</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/samtooth.png" alt="3D tooth segmentations compared with reference labels" loading="lazy">
+              <img src="images/samtooth.png" alt="3D tooth segmentations compared with reference labels" loading="lazy" data-zh-alt="牙齿三维分割结果与参考标注的对比。">
             </div>
             <div class="paper-text">
-              <p class="authors">Yifan Liu, <strong>Wuyang Li</strong>, Cheng Wang, Hui Chen, Yixuan Yuan</p>
-              <p>SAMTooth segments 3D dental point clouds using labels for just 0.1% of the points.</p>
+              <p class="authors">Yifan Liu, <strong data-zh="李舞阳">Wuyang Li</strong>, Cheng Wang, Hui Chen, Yixuan Yuan</p>
+              <p data-zh="SAMTooth 只需标注 0.1% 的点，即可分割三维牙齿点云。">SAMTooth segments 3D dental point clouds using labels for just 0.1% of the points.</p>
               <div class="paper-links">
-                <a href="https://arxiv.org/abs/2409.01691">Paper</a>
+                <a href="https://arxiv.org/abs/2409.01691" data-zh="论文">Paper</a>
               </div>
             </div>
           </div>
@@ -1025,11 +1048,11 @@
         <details class="paper" id="paper-diffrect" data-category="transforming-medicine" data-year="2024">
           <summary>
             <span class="paper-venue">MICCAI 2024</span>
-            <span class="paper-title">DiffRect: Latent Diffusion Label Rectification for Semi-supervised Medical Image Segmentation</span>
+            <span class="paper-title" data-zh="DiffRect：用于半监督医学图像分割的潜在扩散标签校正">DiffRect: Latent Diffusion Label Rectification for Semi-supervised Medical Image Segmentation</span>
           </summary>
           <div class="paper-body">
             <div class="paper-text">
-              <p class="authors">Xinyu Liu, <strong>Wuyang Li</strong>, Yixuan Yuan</p>
+              <p class="authors">Xinyu Liu, <strong data-zh="李舞阳">Wuyang Li</strong>, Yixuan Yuan</p>
               <p><em>Medical Image Computing and Computer Assisted Intervention (MICCAI), 2024</em></p>
             </div>
           </div>
@@ -1038,11 +1061,11 @@
         <details class="paper" id="paper-f2tnet" data-category="transforming-medicine scientific-innovation" data-year="2024">
           <summary>
             <span class="paper-venue">MICCAI 2024</span>
-            <span class="paper-title">F2TNet: fMRI to T1w MRI Knowledge Transfer Network for Brain Multi-phenotype Prediction</span>
+            <span class="paper-title" data-zh="F2TNet：面向脑部多表型预测的 fMRI 到 T1 加权 MRI 知识迁移网络">F2TNet: fMRI to T1w MRI Knowledge Transfer Network for Brain Multi-phenotype Prediction</span>
           </summary>
           <div class="paper-body">
             <div class="paper-text">
-              <p class="authors">Zhibin He, <strong>Wuyang Li</strong>, Yu Jiang, Zhihao Peng, Pengyu Wang, Xiang Li, Tianming Liu, Junwei Han, et al.</p>
+              <p class="authors">Zhibin He, <strong data-zh="李舞阳">Wuyang Li</strong>, Yu Jiang, Zhihao Peng, Pengyu Wang, Xiang Li, Tianming Liu, Junwei Han, et al.</p>
               <p><em>Medical Image Computing and Computer Assisted Intervention (MICCAI), 2024</em></p>
             </div>
           </div>
@@ -1051,18 +1074,18 @@
         <details class="paper featured-author" id="paper-soma" data-category="autonomous-mobility" data-year="2023">
           <summary>
             <span class="paper-venue">ICCV 2023</span>
-            <span class="paper-title">Novel Scenes &amp; Classes: Towards Adaptive Open-set Object Detection</span>
-            <span class="honor">Oral</span>
+            <span class="paper-title" data-zh="新场景与新类别：迈向自适应开放集目标检测">Novel Scenes &amp; Classes: Towards Adaptive Open-set Object Detection</span>
+            <span class="honor" data-zh="口头报告">Oral</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/soma.png" alt="Driving scenes showing detection of familiar and unfamiliar object classes across domains" loading="lazy">
+              <img src="images/soma.png" alt="Driving scenes showing detection of familiar and unfamiliar object classes across domains" loading="lazy" data-zh-alt="在不同驾驶场景中检测已知与未知类别目标的示例。">
             </div>
             <div class="paper-text">
-              <p class="authors"><strong>Wuyang Li</strong>, Xiaoqing Guo, Yixuan Yuan</p>
-              <p>SOMA adapts an object detector to new environments while recognizing objects from unfamiliar categories.</p>
+              <p class="authors"><strong data-zh="李舞阳">Wuyang Li</strong>, Xiaoqing Guo, Yixuan Yuan</p>
+              <p data-zh="SOMA 让目标检测器适应新的环境，同时识别来自陌生类别的目标。">SOMA adapts an object detector to new environments while recognizing objects from unfamiliar categories.</p>
               <div class="paper-links">
-                <a href="https://openaccess.thecvf.com/content/ICCV2023/papers/Li_Novel_Scenes__Classes_Towards_Adaptive_Open-set_Object_Detection_ICCV_2023_paper.pdf">Paper</a>
+                <a href="https://openaccess.thecvf.com/content/ICCV2023/papers/Li_Novel_Scenes__Classes_Towards_Adaptive_Open-set_Object_Detection_ICCV_2023_paper.pdf" data-zh="论文">Paper</a>
               </div>
             </div>
           </div>
@@ -1071,17 +1094,17 @@
         <details class="paper" id="paper-mrm" data-category="scientific-innovation transforming-medicine" data-year="2023">
           <summary>
             <span class="paper-venue">ICCV 2023</span>
-            <span class="paper-title">MRM: Masked Relation Modeling for Medical Image Pre-Training with Genetics</span>
+            <span class="paper-title" data-zh="MRM：结合遗传信息的医学图像预训练与掩码关系建模">MRM: Masked Relation Modeling for Medical Image Pre-Training with Genetics</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/MRM2.png" alt="A retinal image illustrating how masking can obscure signs of disease" loading="lazy">
+              <img src="images/MRM2.png" alt="A retinal image illustrating how masking can obscure signs of disease" loading="lazy" data-zh-alt="视网膜图像展示了遮蔽操作可能如何掩盖病变。">
             </div>
             <div class="paper-text">
-              <p class="authors">Qiushi Yang, <strong>Wuyang Li</strong>, Baopu Li, Yixuan Yuan</p>
-              <p>MRM uses genetic information and masks relationships between features to preserve signs of disease during image pretraining.</p>
+              <p class="authors">Qiushi Yang, <strong data-zh="李舞阳">Wuyang Li</strong>, Baopu Li, Yixuan Yuan</p>
+              <p data-zh="MRM 在图像预训练中引入遗传信息，并遮蔽特征之间的关系，以保留疾病相关线索。">MRM uses genetic information and masks relationships between features to preserve signs of disease during image pretraining.</p>
               <div class="paper-links">
-                <a href="https://openaccess.thecvf.com/content/ICCV2023/papers/Yang_MRM_Masked_Relation_Modeling_for_Medical_Image_Pre-Training_with_Genetics_ICCV_2023_paper.pdf">Paper</a>
+                <a href="https://openaccess.thecvf.com/content/ICCV2023/papers/Yang_MRM_Masked_Relation_Modeling_for_Medical_Image_Pre-Training_with_Genetics_ICCV_2023_paper.pdf" data-zh="论文">Paper</a>
               </div>
             </div>
           </div>
@@ -1090,18 +1113,18 @@
         <details class="paper featured-author" id="paper-anna" data-category="scientific-innovation" data-year="2023">
           <summary>
             <span class="paper-venue">CVPR 2023</span>
-            <span class="paper-title">Adjustment and Alignment for Unbiased Open Set Domain Adaptation</span>
+            <span class="paper-title" data-zh="通过调整与对齐实现无偏开放集域自适应">Adjustment and Alignment for Unbiased Open Set Domain Adaptation</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/anna.png" alt="A causal graph alongside spatial and semantic cues for open-set adaptation" loading="lazy">
+              <img src="images/anna.png" alt="A causal graph alongside spatial and semantic cues for open-set adaptation" loading="lazy" data-zh-alt="用于开放集自适应的因果图、空间线索与语义线索。">
             </div>
             <div class="paper-text">
-              <p class="authors"><strong>Wuyang Li</strong>, Jie Liu, Bo Han, Yixuan Yuan</p>
-              <p>ANNA uses causal adjustment to reduce bias when transferring a model to unlabeled data with unfamiliar categories.</p>
+              <p class="authors"><strong data-zh="李舞阳">Wuyang Li</strong>, Jie Liu, Bo Han, Yixuan Yuan</p>
+              <p data-zh="ANNA 使用因果调整，减轻模型迁移到包含未知类别的无标注数据时产生的偏差。">ANNA uses causal adjustment to reduce bias when transferring a model to unlabeled data with unfamiliar categories.</p>
               <div class="paper-links">
-                <a href="https://openaccess.thecvf.com/content/CVPR2023/html/Li_Adjustment_and_Alignment_for_Unbiased_Open_Set_Domain_Adaptation_CVPR_2023_paper.html">Paper</a>
-                <a href="https://www.youtube.com/watch?v=hFZn16ntyXw">Video</a>
+                <a href="https://openaccess.thecvf.com/content/CVPR2023/html/Li_Adjustment_and_Alignment_for_Unbiased_Open_Set_Domain_Adaptation_CVPR_2023_paper.html" data-zh="论文">Paper</a>
+                <a href="https://www.youtube.com/watch?v=hFZn16ntyXw" data-zh="视频">Video</a>
               </div>
             </div>
           </div>
@@ -1110,18 +1133,18 @@
         <details class="paper" id="paper-sigma-plus" data-category="autonomous-mobility" data-year="2023">
           <summary>
             <span class="paper-venue">TPAMI 2023</span>
-            <span class="paper-title">SIGMA++: Improved Semantic-complete Graph Matching for Domain Adaptive Object Detection</span>
+            <span class="paper-title" data-zh="SIGMA++：用于域自适应目标检测的改进语义完备图匹配">SIGMA++: Improved Semantic-complete Graph Matching for Domain Adaptive Object Detection</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/sigma_plus_plus.png" alt="Comparison of prototype alignment, graph matching and hypergraph matching" loading="lazy">
+              <img src="images/sigma_plus_plus.png" alt="Comparison of prototype alignment, graph matching and hypergraph matching" loading="lazy" data-zh-alt="原型对齐、图匹配和超图匹配三种方法的对比。">
             </div>
             <div class="paper-text">
-              <p class="authors"><strong>Wuyang Li</strong>, Xinyu Liu, Yixuan Yuan</p>
-              <p>SIGMA++ matches groups of features with hypergraphs to improve detection across domains.</p>
+              <p class="authors"><strong data-zh="李舞阳">Wuyang Li</strong>, Xinyu Liu, Yixuan Yuan</p>
+              <p data-zh="SIGMA++ 借助超图匹配成组特征，提升跨域目标检测能力。">SIGMA++ matches groups of features with hypergraphs to improve detection across domains.</p>
               <div class="paper-links">
-                <a href="https://ieeexplore.ieee.org/document/10012542">Paper</a>
-                <a href="https://github.com/CUHK-AIM-Group/SIGMA">SIGMA project</a>
+                <a href="https://ieeexplore.ieee.org/document/10012542" data-zh="论文">Paper</a>
+                <a href="https://github.com/CUHK-AIM-Group/SIGMA" data-zh="SIGMA 项目">SIGMA project</a>
               </div>
             </div>
           </div>
@@ -1130,18 +1153,18 @@
         <details class="paper" id="paper-dut" data-category="transforming-medicine scientific-innovation" data-year="2023">
           <summary>
             <span class="paper-venue">TNNLS 2023</span>
-            <span class="paper-title">Decoupled Unbiased Teacher for Source-Free Domain Adaptive Medical Object Detection</span>
+            <span class="paper-title" data-zh="面向无源域自适应医学目标检测的解耦无偏教师模型">Decoupled Unbiased Teacher for Source-Free Domain Adaptive Medical Object Detection</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/DUT.png" alt="Causal diagrams before and after intervention in medical object detection" loading="lazy">
+              <img src="images/DUT.png" alt="Causal diagrams before and after intervention in medical object detection" loading="lazy" data-zh-alt="医学目标检测中因果干预前后的因果图。">
             </div>
             <div class="paper-text">
-              <p class="authors">Xinyu Liu, <strong>Wuyang Li</strong>, Yixuan Yuan</p>
-              <p>Causal intervention reduces bias in a teacher–student detector adapting to new medical images without access to the original training data.</p>
+              <p class="authors">Xinyu Liu, <strong data-zh="李舞阳">Wuyang Li</strong>, Yixuan Yuan</p>
+              <p data-zh="当原始训练数据不可用时，该方法通过因果干预减少师生检测模型适应新医学图像时的偏差。">Causal intervention reduces bias in a teacher–student detector adapting to new medical images without access to the original training data.</p>
               <div class="paper-links">
-                <a href="https://ieeexplore.ieee.org/document/10132405">Paper</a>
-                <a href="https://github.com/CUHK-AIM-Group/Decoupled-Unbiased-Teacher">Code</a>
+                <a href="https://ieeexplore.ieee.org/document/10132405" data-zh="论文">Paper</a>
+                <a href="https://github.com/CUHK-AIM-Group/Decoupled-Unbiased-Teacher" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -1150,11 +1173,11 @@
         <details class="paper" id="paper-grab-net" data-category="transforming-medicine" data-year="2023">
           <summary>
             <span class="paper-venue">TMI 2023</span>
-            <span class="paper-title">GRAB-Net: Graph-based Boundary-aware Network for Medical Point Cloud Segmentation</span>
+            <span class="paper-title" data-zh="GRAB-Net：面向医学点云分割的图结构边界感知网络">GRAB-Net: Graph-based Boundary-aware Network for Medical Point Cloud Segmentation</span>
           </summary>
           <div class="paper-body">
             <div class="paper-text">
-              <p class="authors">Yifan Liu, <strong>Wuyang Li</strong>, Jie Liu, Hui Chen, Yixuan Yuan</p>
+              <p class="authors">Yifan Liu, <strong data-zh="李舞阳">Wuyang Li</strong>, Jie Liu, Hui Chen, Yixuan Yuan</p>
               <p><em>IEEE Transactions on Medical Imaging (TMI), 2023</em></p>
             </div>
           </div>
@@ -1163,11 +1186,11 @@
         <details class="paper" id="paper-purification" data-category="transforming-medicine" data-year="2023">
           <summary>
             <span class="paper-venue">MedIA 2023</span>
-            <span class="paper-title">Medical Federated Learning with Joint Graph Purification for Noisy Label Learning</span>
+            <span class="paper-title" data-zh="面向噪声标签学习的联合图净化医学联邦学习方法">Medical Federated Learning with Joint Graph Purification for Noisy Label Learning</span>
           </summary>
           <div class="paper-body">
             <div class="paper-text">
-              <p class="authors">Zhen Chen, <strong>Wuyang Li</strong>, Xiaohan Xing, Yixuan Yuan</p>
+              <p class="authors">Zhen Chen, <strong data-zh="李舞阳">Wuyang Li</strong>, Xiaohan Xing, Yixuan Yuan</p>
               <p><em>Medical Image Analysis (MedIA), 2023</em></p>
             </div>
           </div>
@@ -1176,11 +1199,11 @@
         <details class="paper" id="paper-h2gm" data-category="transforming-medicine scientific-innovation" data-year="2023">
           <summary>
             <span class="paper-venue">MICCAI 2023</span>
-            <span class="paper-title">H2GM: A Hierarchical Hypergraph Matching Framework for Brain Landmark Alignment</span>
+            <span class="paper-title" data-zh="H2GM：面向脑部标志点对齐的分层超图匹配框架">H2GM: A Hierarchical Hypergraph Matching Framework for Brain Landmark Alignment</span>
           </summary>
           <div class="paper-body">
             <div class="paper-text">
-              <p class="authors">Zhibin He, <strong>Wuyang Li</strong>, Tuo Zhang, Yixuan Yuan</p>
+              <p class="authors">Zhibin He, <strong data-zh="李舞阳">Wuyang Li</strong>, Tuo Zhang, Yixuan Yuan</p>
               <p><em>Medical Image Computing and Computer Assisted Intervention (MICCAI), 2023</em></p>
             </div>
           </div>
@@ -1189,19 +1212,19 @@
         <details class="paper featured-author" id="paper-sigma" data-category="autonomous-mobility" data-year="2022">
           <summary>
             <span class="paper-venue">CVPR 2022</span>
-            <span class="paper-title">SIGMA: Semantic-complete Graph Matching for Domain Adaptive Object Detection</span>
-            <span class="honor">Oral + Best Paper Finalist</span>
+            <span class="paper-title" data-zh="SIGMA：面向域自适应目标检测的语义完备图匹配">SIGMA: Semantic-complete Graph Matching for Domain Adaptive Object Detection</span>
+            <span class="honor" data-zh="口头报告 · 最佳论文入围">Oral + Best Paper Finalist</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/sigma.png" alt="Feature graphs aligned across two driving datasets" loading="lazy">
+              <img src="images/sigma.png" alt="Feature graphs aligned across two driving datasets" loading="lazy" data-zh-alt="两个驾驶数据集之间的特征图对齐。">
             </div>
             <div class="paper-text">
-              <p class="authors"><strong>Wuyang Li</strong>, Xinyu Liu, Yixuan Yuan</p>
-              <p>SIGMA fills gaps in class representations and matches graphs to align object detectors across domains.</p>
+              <p class="authors"><strong data-zh="李舞阳">Wuyang Li</strong>, Xinyu Liu, Yixuan Yuan</p>
+              <p data-zh="SIGMA 补全缺失的类别表征，通过图匹配对齐不同域中的目标检测特征。">SIGMA fills gaps in class representations and matches graphs to align object detectors across domains.</p>
               <div class="paper-links">
-                <a href="https://arxiv.org/pdf/2203.06398.pdf">Paper</a>
-                <a href="https://github.com/CUHK-AIM-Group/SIGMA">Code</a>
+                <a href="https://arxiv.org/pdf/2203.06398.pdf" data-zh="论文">Paper</a>
+                <a href="https://github.com/CUHK-AIM-Group/SIGMA" data-zh="代码">Code</a>
                 <a href="https://zhuanlan.zhihu.com/p/492956292">知乎</a>
                 <a href="https://arxiv.org/abs/2203.06398">arXiv</a>
               </div>
@@ -1212,18 +1235,18 @@
         <details class="paper" id="paper-nlte" data-category="autonomous-mobility" data-year="2022">
           <summary>
             <span class="paper-venue">CVPR 2022</span>
-            <span class="paper-title">Towards Robust Adaptive Object Detection under Noisy Annotations</span>
+            <span class="paper-title" data-zh="噪声标注下的鲁棒自适应目标检测">Towards Robust Adaptive Object Detection under Noisy Annotations</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/NLTE.png" alt="Detection accuracy across different rates of annotation noise" loading="lazy">
+              <img src="images/NLTE.png" alt="Detection accuracy across different rates of annotation noise" loading="lazy" data-zh-alt="不同标注噪声比例下的检测精度。">
             </div>
             <div class="paper-text">
-              <p class="authors">Xinyu Liu, <strong>Wuyang Li</strong>, Qiushi Yang, Baopu Li, Yixuan Yuan</p>
-              <p>NLTE models annotation noise and transferability together to adapt detectors trained on imperfect labels.</p>
+              <p class="authors">Xinyu Liu, <strong data-zh="李舞阳">Wuyang Li</strong>, Qiushi Yang, Baopu Li, Yixuan Yuan</p>
+              <p data-zh="NLTE 联合建模标注噪声与可迁移性，使检测器在训练标签不完美时也能适应新场景。">NLTE models annotation noise and transferability together to adapt detectors trained on imperfect labels.</p>
               <div class="paper-links">
-                <a href="https://arxiv.org/abs/2204.02620">Paper</a>
-                <a href="https://github.com/CUHK-AIM-Group/NLTE">Code</a>
+                <a href="https://arxiv.org/abs/2204.02620" data-zh="论文">Paper</a>
+                <a href="https://github.com/CUHK-AIM-Group/NLTE" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -1232,19 +1255,19 @@
         <details class="paper featured-author" id="paper-scan" data-category="autonomous-mobility" data-year="2022">
           <summary>
             <span class="paper-venue">AAAI 2022</span>
-            <span class="paper-title">SCAN: Cross Domain Object Detection with Semantic Conditioned Adaptation</span>
-            <span class="honor">Oral</span>
+            <span class="paper-title" data-zh="SCAN：基于语义条件自适应的跨域目标检测">SCAN: Cross Domain Object Detection with Semantic Conditioned Adaptation</span>
+            <span class="honor" data-zh="口头报告">Oral</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/scan.png" alt="Bar chart comparing alignment gaps for baseline and semantic adaptation methods" loading="lazy">
+              <img src="images/scan.png" alt="Bar chart comparing alignment gaps for baseline and semantic adaptation methods" loading="lazy" data-zh-alt="基线方法与语义自适应方法的对齐差距对比。">
             </div>
             <div class="paper-text">
-              <p class="authors"><strong>Wuyang Li</strong>, Xinyu Liu, Xiwen Yao, Yixuan Yuan</p>
-              <p>SCAN uses class information and graph learning to align object features across domains.</p>
+              <p class="authors"><strong data-zh="李舞阳">Wuyang Li</strong>, Xinyu Liu, Xiwen Yao, Yixuan Yuan</p>
+              <p data-zh="SCAN 结合类别信息与图学习，对齐不同域中的目标特征。">SCAN uses class information and graph learning to align object features across domains.</p>
               <div class="paper-links">
-                <a href="https://ojs.aaai.org/index.php/AAAI/article/view/20031">Paper</a>
-                <a href="https://github.com/CUHK-AIM-Group/SCAN">Code</a>
+                <a href="https://ojs.aaai.org/index.php/AAAI/article/view/20031" data-zh="论文">Paper</a>
+                <a href="https://github.com/CUHK-AIM-Group/SCAN" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -1253,19 +1276,19 @@
         <details class="paper" id="paper-fedini" data-category="transforming-medicine scientific-innovation" data-year="2022">
           <summary>
             <span class="paper-venue">MICCAI 2022</span>
-            <span class="paper-title">Intervention &amp; Interaction Federated Abnormality Detection with Noisy Clients</span>
-            <span class="honor">Oral</span>
+            <span class="paper-title" data-zh="含噪客户端下基于干预与交互的联邦异常检测">Intervention &amp; Interaction Federated Abnormality Detection with Noisy Clients</span>
+            <span class="honor" data-zh="口头报告">Oral</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/FedInI1.png" alt="Endoscopic detections across clients before and after bias correction" loading="lazy">
+              <img src="images/FedInI1.png" alt="Endoscopic detections across clients before and after bias correction" loading="lazy" data-zh-alt="各客户端在偏差校正前后的内窥镜检测结果。">
             </div>
             <div class="paper-text">
-              <p class="authors">Xinyu Liu, <strong>Wuyang Li</strong>, Yixuan Yuan</p>
-              <p>FedInI uses causal intervention to reduce bias when federated clients provide noisy medical labels.</p>
+              <p class="authors">Xinyu Liu, <strong data-zh="李舞阳">Wuyang Li</strong>, Yixuan Yuan</p>
+              <p data-zh="当参与联邦学习的客户端提供含有噪声的医学标签时，FedInI 通过因果干预减少偏差。">FedInI uses causal intervention to reduce bias when federated clients provide noisy medical labels.</p>
               <div class="paper-links">
-                <a href="https://link.springer.com/content/pdf/10.1007/978-3-031-16452-1_30.pdf?pdf=inline%20link">Paper</a>
-                <a href="https://github.com/CUHK-AIM-Group/FedInI">Code</a>
+                <a href="https://link.springer.com/content/pdf/10.1007/978-3-031-16452-1_30.pdf?pdf=inline%20link" data-zh="论文">Paper</a>
+                <a href="https://github.com/CUHK-AIM-Group/FedInI" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -1274,11 +1297,11 @@
         <details class="paper" id="paper-scan-plus" data-category="autonomous-mobility" data-year="2022">
           <summary>
             <span class="paper-venue">TMM 2022</span>
-            <span class="paper-title">SCAN++: Enhanced Semantic Conditioned Adaptation for Domain Adaptive Object Detection</span>
+            <span class="paper-title" data-zh="SCAN++：面向域自适应目标检测的增强语义条件自适应方法">SCAN++: Enhanced Semantic Conditioned Adaptation for Domain Adaptive Object Detection</span>
           </summary>
           <div class="paper-body">
             <div class="paper-text">
-              <p class="authors"><strong>Wuyang Li</strong>, Xinyu Liu, Yixuan Yuan</p>
+              <p class="authors"><strong data-zh="李舞阳">Wuyang Li</strong>, Xinyu Liu, Yixuan Yuan</p>
               <p><em>IEEE Transactions on Multimedia (TMM), 2022</em></p>
             </div>
           </div>
@@ -1287,18 +1310,18 @@
         <details class="paper" id="paper-htd" data-category="autonomous-mobility" data-year="2021">
           <summary>
             <span class="paper-venue">TIP 2021</span>
-            <span class="paper-title">HTD: Heterogeneous Task Decoupling for Two-Stage Object Detection</span>
+            <span class="paper-title" data-zh="HTD：面向两阶段目标检测的异构任务解耦">HTD: Heterogeneous Task Decoupling for Two-Stage Object Detection</span>
           </summary>
           <div class="paper-body">
             <div class="paper-media">
-              <img src="images/htd.jpg" alt="Separate feature pathways for object classification and bounding box regression" loading="lazy">
+              <img src="images/htd.jpg" alt="Separate feature pathways for object classification and bounding box regression" loading="lazy" data-zh-alt="目标分类与边界框回归的独立特征通路。">
             </div>
             <div class="paper-text">
-              <p class="authors"><strong>Wuyang Li</strong>, Zhen Chen, Baopu Li, Dingwen Zhang, Yixuan Yuan</p>
-              <p>HTD gives classification and box regression separate pathways so each can learn its own feature interactions.</p>
+              <p class="authors"><strong data-zh="李舞阳">Wuyang Li</strong>, Zhen Chen, Baopu Li, Dingwen Zhang, Yixuan Yuan</p>
+              <p data-zh="HTD 为分类和边界框回归设计独立的特征通路，让两个任务分别学习各自需要的特征交互。">HTD gives classification and box regression separate pathways so each can learn its own feature interactions.</p>
               <div class="paper-links">
-                <a href="https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&amp;arnumber=9615001">Paper</a>
-                <a href="https://github.com/CUHK-AIM-Group/HTD">Code</a>
+                <a href="https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&amp;arnumber=9615001" data-zh="论文">Paper</a>
+                <a href="https://github.com/CUHK-AIM-Group/HTD" data-zh="代码">Code</a>
               </div>
             </div>
           </div>
@@ -1307,11 +1330,11 @@
         <details class="paper" id="paper-polyp" data-category="transforming-medicine" data-year="2021">
           <summary>
             <span class="paper-venue">ISBI 2021</span>
-            <span class="paper-title">Joint polyp detection and segmentation with heterogeneous endoscopic data</span>
+            <span class="paper-title" data-zh="基于异构内窥镜数据的息肉联合检测与分割">Joint polyp detection and segmentation with heterogeneous endoscopic data</span>
           </summary>
           <div class="paper-body">
             <div class="paper-text">
-              <p class="authors"><strong>Wuyang Li</strong>, Chen Yang, Jie Liu, Xiaoqing Guo, Yixuan Yuan</p>
+              <p class="authors"><strong data-zh="李舞阳">Wuyang Li</strong>, Chen Yang, Jie Liu, Xiaoqing Guo, Yixuan Yuan</p>
               <p><em>International Symposium on Biomedical Imaging (ISBI) Workshop, 2021</em></p>
             </div>
           </div>
@@ -1319,62 +1342,62 @@
       </div>
       <button class="expand" hidden>Show all publications</button>
       <div class="empty" hidden>
-        <p>No papers match your search.</p>
-        <button class="reset">Clear search and filters</button>
+        <p data-zh="没有找到匹配的论文。">No papers match your search.</p>
+        <button class="reset" data-zh="清空搜索和筛选条件">Clear search and filters</button>
       </div>
     </section>
 
     <div class="lower">
     <section class="wrap block split" id="news" aria-labelledby="news-title">
-      <div class="side"><h2 id="news-title">News</h2><canvas class="motif" aria-hidden="true"></canvas></div>
+      <div class="side"><h2 id="news-title" data-zh="动态">News</h2><canvas class="motif" aria-hidden="true"></canvas></div>
       <div>
         <ul class="updates">
-          <li><time datetime="2026-12">Dec 2026</time><span>ICLR 2027 accepted two of our papers — <a href="#paper-ttt2reel">TTT2Reel</a> on long video generation and <a href="#paper-rdm">Representation Distribution Matching</a> on one-step image generation.</span></li>
-          <li><time datetime="2026-09">Sep 2026</time><span>NeurIPS accepted four papers on world models and generation — <a href="#paper-surgvista">SurgVista</a>, <a href="#paper-everanimate">EverAnimate</a>, <a href="#paper-dr-nwm">DR-NWM</a> and <a href="#paper-proprio">Proprio</a>.</span></li>
-          <li><time datetime="2026-06">Jun 2026</time><span>I joined <a href="https://www.antgroup.com/en">Ant Group</a> as a Staff Research Scientist.</span></li>
-          <li><time datetime="2026-06">Jun 2026</time><span><a href="https://eccv.ecva.net/virtual/2026/poster/4424">Social-Mamba</a> was accepted at ECCV.</span></li>
+          <li><time datetime="2026-12" data-zh="2026 年 12 月">Dec 2026</time><span data-zh="我们的两篇论文获 ICLR 2027 录用，分别是研究长视频生成的 {} 和研究单步图像生成的 {}。">ICLR 2027 accepted two of our papers — <a href="#paper-ttt2reel">TTT2Reel</a> on long video generation and <a href="#paper-rdm">Representation Distribution Matching</a> on one-step image generation.</span></li>
+          <li><time datetime="2026-09" data-zh="2026 年 9 月">Sep 2026</time><span data-zh="NeurIPS 录用了我们关于世界模型与生成的四篇论文，分别为 {}、{}、{} 和 {}。">NeurIPS accepted four papers on world models and generation — <a href="#paper-surgvista">SurgVista</a>, <a href="#paper-everanimate">EverAnimate</a>, <a href="#paper-dr-nwm">DR-NWM</a> and <a href="#paper-proprio">Proprio</a>.</span></li>
+          <li><time datetime="2026-06" data-zh="2026 年 6 月">Jun 2026</time><span data-zh="我加入{}，担任资深研究科学家。">I joined <a href="https://www.antgroup.com/en" data-zh="蚂蚁集团">Ant Group</a> as a Staff Research Scientist.</span></li>
+          <li><time datetime="2026-06" data-zh="2026 年 6 月">Jun 2026</time><span data-zh="{} 获 ECCV 录用。"><a href="https://eccv.ecva.net/virtual/2026/poster/4424">Social-Mamba</a> was accepted at ECCV.</span></li>
         </ul>
         <details class="fold">
-          <summary>Earlier news</summary>
+          <summary data-zh="更早动态">Earlier news</summary>
           <ul class="updates">
-            <li><time datetime="2026-05">May 2026</time><span>We introduced <a href="#paper-everanimate">EverAnimate</a> for human animation, <a href="#paper-surgvista">SurgVista</a> for surgical simulation and <a href="#paper-dr-nwm">DR-NWM</a> for navigation.</span></li>
-            <li><time datetime="2026-03">Mar 2026</time><span>CVPR accepted <a href="#paper-dego">Deformable Gaussian Occupancy</a>.</span></li>
-            <li><time datetime="2026-02">Feb 2026</time><span>ICLR selected <a href="#paper-svi">Stable Video Infinity</a> for an oral presentation.</span></li>
-            <li><time datetime="2026-01">Jan 2026</time><span><a href="#paper-svi">Stable Video Infinity</a> and <a href="#paper-rap">RAP</a> were accepted at ICLR.</span></li>
-            <li><time datetime="2025-09">Sep 2025</time><span>NeurIPS accepted <a href="#paper-voxdet">VoxDet</a> (Spotlight), <a href="#paper-seetrek">See&amp;Trek</a> and <a href="#paper-ir3d-bench">IR3D-Bench</a>.</span></li>
-            <li><time datetime="2025-07">Jul 2025</time><span>ICCV selected <a href="#paper-metascope">MetaScope</a> as a Highlight.</span></li>
-            <li><time datetime="2025-06">Jun 2025</time><span>Two papers were accepted at ICCV. MetaScope received three scores of 6.</span></li>
-            <li><time datetime="2025-04">Apr 2025</time><span>TMI accepted <a href="#paper-toothmaker">ToothMaker</a>, following our <a href="#paper-llm-prompt">paper on continual learning</a> in March.</span></li>
-            <li><time datetime="2025-02">Feb 2025</time><span>CVPR accepted <a href="#paper-flexgs">FlexGS</a> and <a href="#paper-tao">TAO</a>.</span></li>
-            <li><time datetime="2025-01">Jan 2025</time><span>ICLR accepted <a href="#paper-instantsplamp">InstantSplamp</a> and <a href="#paper-pdh-diffusion">PDH-Diffusion</a>. ICRA accepted <a href="#paper-hide">Hide-in-Motion</a>.</span></li>
-            <li><time datetime="2024-12">Dec 2024</time><span>AAAI accepted <a href="#paper-u-kan">U-KAN</a> and <a href="#paper-dpa">DPA</a>. ICASSP accepted <a href="#paper-concealgs">ConcealGS</a>.</span></li>
-            <li><time datetime="2024-11">Nov 2024</time><span>TMI accepted <a href="#paper-fm-app">FM-APP</a> on phenotype prediction from MRI.</span></li>
-            <li><time datetime="2024-10">Oct 2024</time><span>NeurIPS named me a <a href="https://neurips.cc/Conferences/2024/ProgramCommittee#top-reviewers/">Top Reviewer</a>.</span></li>
-            <li><time datetime="2024-09">Sep 2024</time><span>NeurIPS accepted our work on <a href="#paper-flaws">ambiguity in image segmentation</a>.</span></li>
-            <li><time datetime="2024-08">Aug 2024</time><span>Since 2021, my first-author papers have been selected for oral presentations at CVPR, ICCV, ECCV and AAAI. <a href="#paper-sigma">SIGMA</a> was a CVPR Best Paper Finalist.</span></li>
+            <li><time datetime="2026-05" data-zh="2026 年 5 月">May 2026</time><span data-zh="我们发布了用于人物动画的 {}、用于手术模拟的 {} 和用于导航的 {}。">We introduced <a href="#paper-everanimate">EverAnimate</a> for human animation, <a href="#paper-surgvista">SurgVista</a> for surgical simulation and <a href="#paper-dr-nwm">DR-NWM</a> for navigation.</span></li>
+            <li><time datetime="2026-03" data-zh="2026 年 3 月">Mar 2026</time><span data-zh="{} 获 CVPR 录用。">CVPR accepted <a href="#paper-dego">Deformable Gaussian Occupancy</a>.</span></li>
+            <li><time datetime="2026-02" data-zh="2026 年 2 月">Feb 2026</time><span data-zh="{} 入选 ICLR 口头报告。">ICLR selected <a href="#paper-svi">Stable Video Infinity</a> for an oral presentation.</span></li>
+            <li><time datetime="2026-01" data-zh="2026 年 1 月">Jan 2026</time><span data-zh="{} 和 {} 获 ICLR 录用。"><a href="#paper-svi">Stable Video Infinity</a> and <a href="#paper-rap">RAP</a> were accepted at ICLR.</span></li>
+            <li><time datetime="2025-09" data-zh="2025 年 9 月">Sep 2025</time><span data-zh="{}（Spotlight）、{} 和 {} 获 NeurIPS 录用。">NeurIPS accepted <a href="#paper-voxdet">VoxDet</a> (Spotlight), <a href="#paper-seetrek">See&amp;Trek</a> and <a href="#paper-ir3d-bench">IR3D-Bench</a>.</span></li>
+            <li><time datetime="2025-07" data-zh="2025 年 7 月">Jul 2025</time><span data-zh="{} 入选 ICCV Highlight。">ICCV selected <a href="#paper-metascope">MetaScope</a> as a Highlight.</span></li>
+            <li><time datetime="2025-06" data-zh="2025 年 6 月">Jun 2025</time><span data-zh="两篇论文获 ICCV 录用，其中 MetaScope 获得了三个 6 分。">Two papers were accepted at ICCV. MetaScope received three scores of 6.</span></li>
+            <li><time datetime="2025-04" data-zh="2025 年 4 月">Apr 2025</time><span data-zh="{} 获 TMI 录用。此前，我们的{}也在 3 月获该刊录用。">TMI accepted <a href="#paper-toothmaker">ToothMaker</a>, following our <a href="#paper-llm-prompt" data-zh="持续学习研究">paper on continual learning</a> in March.</span></li>
+            <li><time datetime="2025-02" data-zh="2025 年 2 月">Feb 2025</time><span data-zh="{} 和 {} 获 CVPR 录用。">CVPR accepted <a href="#paper-flexgs">FlexGS</a> and <a href="#paper-tao">TAO</a>.</span></li>
+            <li><time datetime="2025-01" data-zh="2025 年 1 月">Jan 2025</time><span data-zh="{} 和 {} 获 ICLR 录用，{} 获 ICRA 录用。">ICLR accepted <a href="#paper-instantsplamp">InstantSplamp</a> and <a href="#paper-pdh-diffusion">PDH-Diffusion</a>. ICRA accepted <a href="#paper-hide">Hide-in-Motion</a>.</span></li>
+            <li><time datetime="2024-12" data-zh="2024 年 12 月">Dec 2024</time><span data-zh="{} 和 {} 获 AAAI 录用，{} 获 ICASSP 录用。">AAAI accepted <a href="#paper-u-kan">U-KAN</a> and <a href="#paper-dpa">DPA</a>. ICASSP accepted <a href="#paper-concealgs">ConcealGS</a>.</span></li>
+            <li><time datetime="2024-11" data-zh="2024 年 11 月">Nov 2024</time><span data-zh="我们用磁共振影像预测表型的工作 {} 获 TMI 录用。">TMI accepted <a href="#paper-fm-app">FM-APP</a> on phenotype prediction from MRI.</span></li>
+            <li><time datetime="2024-10" data-zh="2024 年 10 月">Oct 2024</time><span data-zh="我获评 NeurIPS {}。">NeurIPS named me a <a href="https://neurips.cc/Conferences/2024/ProgramCommittee#top-reviewers/" data-zh="优秀审稿人">Top Reviewer</a>.</span></li>
+            <li><time datetime="2024-09" data-zh="2024 年 9 月">Sep 2024</time><span data-zh="我们关于{}的研究获 NeurIPS 录用。">NeurIPS accepted our work on <a href="#paper-flaws" data-zh="图像分割歧义">ambiguity in image segmentation</a>.</span></li>
+            <li><time datetime="2024-08" data-zh="2024 年 8 月">Aug 2024</time><span data-zh="自 2021 年以来，我以第一作者发表的论文先后入选 CVPR、ICCV、ECCV 和 AAAI 口头报告，其中 {} 入围 CVPR 最佳论文。">Since 2021, my first-author papers have been selected for oral presentations at CVPR, ICCV, ECCV and AAAI. <a href="#paper-sigma">SIGMA</a> was a CVPR Best Paper Finalist.</span></li>
           </ul>
         </details>
       </div>
     </section>
 
     <section class="wrap block split" id="about" aria-labelledby="about-title">
-      <div class="side"><h2 id="about-title">About me</h2><canvas class="motif" aria-hidden="true"></canvas></div>
+      <div class="side"><h2 id="about-title" data-zh="关于我">About me</h2><canvas class="motif" aria-hidden="true"></canvas></div>
       <div class="bio">
-        <p class="premise">What we <em>create</em> reveals what we understand.</p>
-        <p>Human invention begins with our ability to imagine something that has never existed and reason about how it would work.</p>
-        <p>I build <strong>generative AI</strong> to extend that ability. My work on <a href="#generation">video&nbsp;generation and world&nbsp;models</a> focuses on keeping simulated worlds coherent as they evolve and respond to our actions.</p>
-        <p>I pursue <a href="#omni-stability">Omni-Stability</a> so we can explore possible futures before we choose which to build.</p>
+        <p class="premise" data-zh="我们的{}，映照出我们对世界的理解。">What we <em data-zh="创造">create</em> reveals what we understand.</p>
+        <p data-zh="人类可以想象尚不存在的事物，推演它将如何运作。每一次发明，都源于这种能力。">Human invention begins with our ability to imagine something that has never existed and reason about how it would work.</p>
+        <p data-zh="我用{}拓展人的创造力。我的研究聚焦于{}，让模拟世界在演化和回应人的行动时始终保持内在一致。">I build <strong data-zh="生成式 AI">generative AI</strong> to extend that ability. My work on <a href="#generation" data-zh="视频生成与世界模型">video&nbsp;generation and world&nbsp;models</a> focuses on keeping simulated worlds coherent as they evolve and respond to our actions.</p>
+        <p data-zh="我追求{}，希望我们能先探索未来的种种可能，再决定要创造怎样的世界。">I pursue <a href="#omni-stability" data-zh="全域稳定性（Omni-Stability）">Omni-Stability</a> so we can explore possible futures before we choose which to build.</p>
       </div>
 
       <section id="experience" aria-labelledby="experience-title">
         <div class="journey-head">
-          <h3 id="experience-title">Experience &amp; education</h3>
+          <h3 id="experience-title" data-zh="工作与教育经历">Experience &amp; education</h3>
           <div class="journey-tools" hidden>
-            <div class="map-views" role="group" aria-label="Map view">
-              <button type="button" aria-pressed="true" data-view="world">
+            <div class="map-views" role="group" aria-label="Map view" data-zh-label="地图视图">
+              <button type="button" aria-pressed="true" data-view="world" data-zh="{}全球">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18Z"/></svg>World
               </button>
-              <button type="button" aria-pressed="false" data-view="asia">East Asia</button>
+              <button type="button" aria-pressed="false" data-view="asia" data-zh="东亚">East Asia</button>
             </div>
             <button type="button" class="play-route">
               <svg class="icon" aria-hidden="true"><use href="#play"/></svg><span>Play route</span>
@@ -1385,8 +1408,8 @@
           <div class="map-field">
             <div class="map-layer">
               <div class="map-window">
-                <img class="map-base world" width="1000" height="500" fetchpriority="low" src="images/journey-world.svg" alt="World map showing the route from Tianjin to Suzhou, Hong Kong, Lausanne and Hangzhou.">
-                <img class="map-base asia" width="1000" height="500" fetchpriority="low" src="images/journey-east-asia.svg" alt="East Asia with a connection to Lausanne in Switzerland." aria-hidden="true">
+                <img class="map-base world" width="1000" height="500" fetchpriority="low" src="images/journey-world.svg" alt="World map showing the route from Tianjin to Suzhou, Hong Kong, Lausanne and Hangzhou." data-zh-alt="我的足迹从天津出发，经苏州、香港、瑞士洛桑，抵达杭州。">
+                <img class="map-base asia" width="1000" height="500" fetchpriority="low" src="images/journey-east-asia.svg" alt="East Asia with a connection to Lausanne in Switzerland." aria-hidden="true" data-zh-alt="东亚地图及通往瑞士洛桑的路线。">
               </div>
               <svg class="map-ink" viewBox="0 0 1000 500" aria-hidden="true">
                 <defs>
@@ -1410,80 +1433,80 @@
                   </g>
                 </g>
               </svg>
-              <div class="city-labels" role="group" aria-label="Cities on the map"></div>
+              <div class="city-labels" role="group" aria-label="Cities on the map" data-zh-label="地图上的城市"></div>
             </div>
           </div>
           <div class="map-stories" id="city-details">
             <article aria-hidden="true">
-              <span>Sep 2016 – Jun 2020</span>
-              <h4>Tianjin<img class="place-flag" src="images/flags/cn.svg" alt="China" width="24" height="16" fetchpriority="low"></h4>
-              <div><a href="https://en.tju.edu.cn/">Tianjin University</a> Bachelor’s in Communication Engineering</div>
+              <span data-zh="2016.09 – 2020.06">Sep 2016 – Jun 2020</span>
+              <h4 data-zh="天津{}">Tianjin<img class="place-flag" src="images/flags/cn.svg" alt="China" width="24" height="16" fetchpriority="low" data-zh-alt="中国"></h4>
+              <div data-zh="{}通信工程学士"><a href="https://en.tju.edu.cn/" data-zh="天津大学">Tianjin University</a> Bachelor’s in Communication Engineering</div>
             </article>
             <article aria-hidden="true">
-              <span>Sep 2019 – Jun 2020</span>
-              <h4>Suzhou<img class="place-flag" src="images/flags/cn.svg" alt="China" width="24" height="16" fetchpriority="low"></h4>
-              <div><a href="https://en.nusri.cn/">NUS (Suzhou) Research Institute</a> Exchange in Electrical and Computer Engineering</div>
+              <span data-zh="2019.09 – 2020.06">Sep 2019 – Jun 2020</span>
+              <h4 data-zh="苏州{}">Suzhou<img class="place-flag" src="images/flags/cn.svg" alt="China" width="24" height="16" fetchpriority="low" data-zh-alt="中国"></h4>
+              <div data-zh="{}电气与计算机工程交换生"><a href="https://en.nusri.cn/" data-zh="新加坡国立大学苏州研究院">NUS (Suzhou) Research Institute</a> Exchange in Electrical and Computer Engineering</div>
             </article>
             <article aria-hidden="true">
-              <span>Sep 2020 – Feb 2025</span>
-              <h4>Hong Kong<img class="place-flag" src="images/flags/hk.svg" alt="Hong Kong SAR, China" width="24" height="16" fetchpriority="low"></h4>
-              <div><a href="https://www.cityu.edu.hk/" title="City University of Hong Kong">CityU</a> Ph.D.</div>
-              <div><a href="https://www.cuhk.edu.hk/en/" title="The Chinese University of Hong Kong">CUHK</a> Postdoctoral Researcher</div>
-              <div><a href="#scholago">ScholaGO</a> Founder</div>
+              <span data-zh="2020.09 – 2025.02">Sep 2020 – Feb 2025</span>
+              <h4 data-zh="香港{}">Hong Kong<img class="place-flag" src="images/flags/hk.svg" alt="Hong Kong SAR, China" width="24" height="16" fetchpriority="low" data-zh-alt="中国香港特别行政区"></h4>
+              <div data-zh="{}博士"><a href="https://www.cityu.edu.hk/" title="City University of Hong Kong" data-zh="香港城市大学" data-zh-title="香港城市大学">CityU</a> Ph.D.</div>
+              <div data-zh="{}博士后"><a href="https://www.cuhk.edu.hk/en/" title="The Chinese University of Hong Kong" data-zh="香港中文大学" data-zh-title="香港中文大学">CUHK</a> Postdoctoral Researcher</div>
+              <div data-zh="{}创始人"><a href="#scholago">ScholaGO</a> Founder</div>
             </article>
             <article aria-hidden="true">
-              <span>Feb 2025 – Jun 2026</span>
-              <h4>Lausanne<img class="place-flag square" src="images/flags/ch.svg" alt="Switzerland" width="20" height="20" fetchpriority="low"></h4>
-              <div><a href="https://vita.epfl.ch/">EPFL · VITA Lab</a> Research Scientist in Robotics and Computer Vision</div>
+              <span data-zh="2025.02 – 2026.06">Feb 2025 – Jun 2026</span>
+              <h4 data-zh="洛桑{}">Lausanne<img class="place-flag square" src="images/flags/ch.svg" alt="Switzerland" width="20" height="20" fetchpriority="low" data-zh-alt="瑞士"></h4>
+              <div data-zh="{}机器人与计算机视觉研究科学家"><a href="https://vita.epfl.ch/" data-zh="EPFL · VITA 实验室">EPFL · VITA Lab</a> Research Scientist in Robotics and Computer Vision</div>
             </article>
             <article>
-              <span>Jun 2026 – Present</span>
-              <h4>Hangzhou<img class="place-flag" src="images/flags/cn.svg" alt="China" width="24" height="16" fetchpriority="low"></h4>
-              <div><a href="https://www.antgroup.com/en">Ant Group</a> Staff Research Scientist</div>
+              <span data-zh="2026.06 – 至今">Jun 2026 – Present</span>
+              <h4 data-zh="杭州{}">Hangzhou<img class="place-flag" src="images/flags/cn.svg" alt="China" width="24" height="16" fetchpriority="low" data-zh-alt="中国"></h4>
+              <div data-zh="{}资深研究科学家"><a href="https://www.antgroup.com/en" data-zh="蚂蚁集团">Ant Group</a> Staff Research Scientist</div>
             </article>
             <svg class="skyline" viewBox="0 0 320 94" aria-hidden="true">
               <use href="images/journey-cities.svg#hangzhou"/>
             </svg>
           </div>
-          <div class="route-stops" role="group" aria-label="Experience by starting year" hidden></div>
+          <div class="route-stops" role="group" aria-label="Experience by starting year" hidden data-zh-label="按起始年份查看经历"></div>
           <span class="sr-only" role="status" id="route-status"></span>
           <noscript><p>Tianjin → Suzhou → Hong Kong → Lausanne → Hangzhou</p></noscript>
         </div>
       </section>
       <div class="bio background">
         <details class="fold" id="full-timeline">
-          <summary>Full timeline</summary>
-          <p>My earlier work on visual perception for autonomous driving led me to study how machines reconstruct 3D scenes from partial views. I also work on medical imaging and optical design.</p>
+          <summary data-zh="完整履历">Full timeline</summary>
+          <p data-zh="我从自动驾驶中的视觉感知出发，逐渐将研究拓展到如何让机器从有限的视角重建三维场景。我的研究也涉及医学影像与光学设计。">My earlier work on visual perception for autonomous driving led me to study how machines reconstruct 3D scenes from partial views. I also work on medical imaging and optical design.</p>
           <ul class="timeline">
-            <li><span><img class="place-flag" src="images/flags/cn.svg" alt="China" width="24" height="16" fetchpriority="low">Jun 2026 – Present</span><div><a href="https://www.antgroup.com/en">Ant Group</a> · Hangzhou<br>Staff Research Scientist</div></li>
-            <li><span><img class="place-flag square" src="images/flags/ch.svg" alt="Switzerland" width="20" height="20" fetchpriority="low">Feb 2025 – Jun 2026</span><div><a href="https://www.epfl.ch/en/">EPFL</a> · <a href="https://vita.epfl.ch/">VITA Lab</a> · Lausanne<br>Research Scientist, Robotics and Computer Vision, with <a href="https://scholar.google.com/citations?user=UIhXQ64AAAAJ&amp;hl=en">Prof. Alexandre Alahi</a></div></li>
-            <li><span><img class="place-flag" src="images/flags/hk.svg" alt="Hong Kong SAR, China" width="24" height="16" fetchpriority="low">Mar 2024 – Feb 2025</span><div><a href="https://www.cuhk.edu.hk/en/">The Chinese University of Hong Kong</a><br>Postdoctoral Researcher, Electronic Engineering, with <a href="https://www.ee.cuhk.edu.hk/~yxyuan/">Prof. Yixuan Yuan</a></div></li>
-            <li><span><img class="place-flag" src="images/flags/hk.svg" alt="Hong Kong SAR, China" width="24" height="16" fetchpriority="low">Sep 2020 – Dec 2023</span><div><a href="https://www.cityu.edu.hk/">City University of Hong Kong</a><br>Ph.D. in Electrical Engineering, advised by <a href="https://www.ee.cuhk.edu.hk/~yxyuan/">Prof. Yixuan Yuan</a>. I graduated early and collaborated with <a href="https://scholar.google.com/citations?user=nTNjqHwAAAAJ&amp;hl=en">Prof. Bo Han</a> on visual perception.</div></li>
-            <li><span><img class="place-flag" src="images/flags/cn.svg" alt="China" width="24" height="16" fetchpriority="low">Sep 2019 – Jun 2020</span><div><a href="https://en.nusri.cn/">NUS (Suzhou) Research Institute</a><br>Exchange in Electrical and Computer Engineering with Prof. Zhiying Zhou, working on web-based augmented reality.</div></li>
-            <li><span><img class="place-flag" src="images/flags/cn.svg" alt="China" width="24" height="16" fetchpriority="low">Sep 2016 – Jun 2020</span><div><a href="https://en.tju.edu.cn/">Tianjin University</a><br>Bachelor’s in Communication Engineering. GPA 3.83/4.00, ranked 6th of 120.</div></li>
+            <li><span data-zh="{}2026.06 – 至今"><img class="place-flag" src="images/flags/cn.svg" alt="China" width="24" height="16" fetchpriority="low" data-zh-alt="中国">Jun 2026 – Present</span><div data-zh="{} · 杭州{}资深研究科学家"><a href="https://www.antgroup.com/en" data-zh="蚂蚁集团">Ant Group</a> · Hangzhou<br>Staff Research Scientist</div></li>
+            <li><span data-zh="{}2025.02 – 2026.06"><img class="place-flag square" src="images/flags/ch.svg" alt="Switzerland" width="20" height="20" fetchpriority="low" data-zh-alt="瑞士">Feb 2025 – Jun 2026</span><div data-zh="{} · {} · 洛桑{}机器人与计算机视觉研究科学家，与 {} 合作。"><a href="https://www.epfl.ch/en/" data-zh="洛桑联邦理工学院（EPFL）">EPFL</a> · <a href="https://vita.epfl.ch/" data-zh="VITA 实验室">VITA Lab</a> · Lausanne<br>Research Scientist, Robotics and Computer Vision, with <a href="https://scholar.google.com/citations?user=UIhXQ64AAAAJ&amp;hl=en" data-zh="Alexandre Alahi 教授">Prof. Alexandre Alahi</a></div></li>
+            <li><span data-zh="{}2024.03 – 2025.02"><img class="place-flag" src="images/flags/hk.svg" alt="Hong Kong SAR, China" width="24" height="16" fetchpriority="low" data-zh-alt="中国香港特别行政区">Mar 2024 – Feb 2025</span><div data-zh="{}{}电子工程博士后，与 {} 合作。"><a href="https://www.cuhk.edu.hk/en/" data-zh="香港中文大学">The Chinese University of Hong Kong</a><br>Postdoctoral Researcher, Electronic Engineering, with <a href="https://www.ee.cuhk.edu.hk/~yxyuan/" data-zh="Yixuan Yuan 教授">Prof. Yixuan Yuan</a></div></li>
+            <li><span data-zh="{}2020.09 – 2023.12"><img class="place-flag" src="images/flags/hk.svg" alt="Hong Kong SAR, China" width="24" height="16" fetchpriority="low" data-zh-alt="中国香港特别行政区">Sep 2020 – Dec 2023</span><div data-zh="{}{}电气工程博士，导师为 {}。我提前完成了博士学业，并与 {} 合作研究视觉感知。"><a href="https://www.cityu.edu.hk/" data-zh="香港城市大学">City University of Hong Kong</a><br>Ph.D. in Electrical Engineering, advised by <a href="https://www.ee.cuhk.edu.hk/~yxyuan/" data-zh="Yixuan Yuan 教授">Prof. Yixuan Yuan</a>. I graduated early and collaborated with <a href="https://scholar.google.com/citations?user=nTNjqHwAAAAJ&amp;hl=en" data-zh="Bo Han 教授">Prof. Bo Han</a> on visual perception.</div></li>
+            <li><span data-zh="{}2019.09 – 2020.06"><img class="place-flag" src="images/flags/cn.svg" alt="China" width="24" height="16" fetchpriority="low" data-zh-alt="中国">Sep 2019 – Jun 2020</span><div data-zh="{}{}电气与计算机工程交换生，与 Zhiying Zhou 教授合作研究基于网页的增强现实技术。"><a href="https://en.nusri.cn/" data-zh="新加坡国立大学苏州研究院">NUS (Suzhou) Research Institute</a><br>Exchange in Electrical and Computer Engineering with Prof. Zhiying Zhou, working on web-based augmented reality.</div></li>
+            <li><span data-zh="{}2016.09 – 2020.06"><img class="place-flag" src="images/flags/cn.svg" alt="China" width="24" height="16" fetchpriority="low" data-zh-alt="中国">Sep 2016 – Jun 2020</span><div data-zh="{}{}通信工程学士。GPA 为 3.83/4.00，在 120 人中排名第 6。"><a href="https://en.tju.edu.cn/" data-zh="天津大学">Tianjin University</a><br>Bachelor’s in Communication Engineering. GPA 3.83/4.00, ranked 6th of 120.</div></li>
           </ul>
         </details>
         <details class="fold" id="honors">
-          <summary>Selected honors</summary>
+          <summary data-zh="主要荣誉">Selected honors</summary>
           <ul class="timeline">
-            <li><span>2026</span><div><a href="https://elsevier.digitalcommonsdata.com/datasets/btchxktzyw/9">World's Top 2% Scientists</a> (2026), Stanford University &amp; Elsevier</div></li>
-            <li><span>Sep 2025</span><div><a href="#paper-u-kan">U-KAN</a> ranked first on Paper Digest’s list of the <a href="https://resources.paperdigest.org/2025/09/most-influential-aaai-papers-2025-09-version/">most influential AAAI 2025 papers</a>.</div></li>
-            <li><span>2024</span><div><a href="https://neurips.cc/Conferences/2024/ProgramCommittee#top-reviewers/">NeurIPS Top Reviewer</a></div></li>
-            <li><span>2022 – 2023</span><div>Outstanding Academic Performance Award and Research Tuition Scholarship, CityU</div></li>
-            <li><span>2022</span><div><a href="#paper-sigma">CVPR Best Paper Finalist</a></div></li>
-            <li><span>2017 – 2020</span><div>Outstanding Student Scholarship (top 10%)</div></li>
-            <li><span>2017 – 2018</span><div>National Scholarship (top 2%)</div></li>
-            <li><span>2017</span><div>Second Prize, Tianjin Mathematical Competition</div></li>
+            <li><span>2026</span><div data-zh="{}（2026），斯坦福大学与爱思唯尔联合发布。"><a href="https://elsevier.digitalcommonsdata.com/datasets/btchxktzyw/9" data-zh="全球前 2% 顶尖科学家">World's Top 2% Scientists</a> (2026), Stanford University &amp; Elsevier</div></li>
+            <li><span data-zh="2025.09">Sep 2025</span><div data-zh="{} 在 Paper Digest 发布的 {} 中排名第一。"><a href="#paper-u-kan">U-KAN</a> ranked first on Paper Digest’s list of the <a href="https://resources.paperdigest.org/2025/09/most-influential-aaai-papers-2025-09-version/" data-zh="AAAI 2025 论文影响力榜单">most influential AAAI 2025 papers</a>.</div></li>
+            <li><span>2024</span><div><a href="https://neurips.cc/Conferences/2024/ProgramCommittee#top-reviewers/" data-zh="NeurIPS 优秀审稿人">NeurIPS Top Reviewer</a></div></li>
+            <li><span>2022 – 2023</span><div data-zh="香港城市大学杰出学业表现奖及研究生学费奖学金">Outstanding Academic Performance Award and Research Tuition Scholarship, CityU</div></li>
+            <li><span>2022</span><div><a href="#paper-sigma" data-zh="入围 CVPR 最佳论文">CVPR Best Paper Finalist</a></div></li>
+            <li><span>2017 – 2020</span><div data-zh="优秀学生奖学金（前 10%）">Outstanding Student Scholarship (top 10%)</div></li>
+            <li><span>2017 – 2018</span><div data-zh="国家奖学金（前 2%）">National Scholarship (top 2%)</div></li>
+            <li><span>2017</span><div data-zh="天津市数学竞赛二等奖">Second Prize, Tianjin Mathematical Competition</div></li>
           </ul>
         </details>
         <details class="fold">
-          <summary>Academic service</summary>
-          <p>I review for CVPR, ICCV, ECCV, NeurIPS, ICML, ICLR and AAAI.</p>
-          <p>Journals include TPAMI, IJCV, TNNLS, TIP, TASE, TMM, TMI, TCSVT, TIV, TITS and Pattern Recognition.</p>
+          <summary data-zh="学术服务">Academic service</summary>
+          <p data-zh="我为 CVPR、ICCV、ECCV、NeurIPS、ICML、ICLR 和 AAAI 担任审稿人。">I review for CVPR, ICCV, ECCV, NeurIPS, ICML, ICLR and AAAI.</p>
+          <p data-zh="我也为 TPAMI、IJCV、TNNLS、TIP、TASE、TMM、TMI、TCSVT、TIV、TITS 和 Pattern Recognition 等期刊审稿。">Journals include TPAMI, IJCV, TNNLS, TIP, TASE, TMM, TMI, TCSVT, TIV, TITS and Pattern Recognition.</p>
         </details>
         <details class="fold" id="scholago">
-          <summary>Entrepreneurship</summary>
-          <p>In 2023, <a href="https://www.cityu.edu.hk/hktech300/start-ups/seed-fund-teams/edugpt-immersive-general-education-system">HK Tech 300 awarded our team seed funding</a> for EduGPT. In 2024, I founded ScholaGO Education Technology Company Limited (學旅通教育科技有限公司) in Hong Kong with four co-founders. I serve as a director. We build interactive learning tools with support from HKSTP and Alibaba Cloud.</p>
+          <summary data-zh="创业经历">Entrepreneurship</summary>
+          <p data-zh="2023 年，团队的 EduGPT 项目获得{}支持。2024 年，我和四位联合创始人在香港成立了學旅通教育科技有限公司（ScholaGO），并担任公司董事。在香港科技园和阿里云的支持下，我们开发互动学习工具。">In 2023, <a href="https://www.cityu.edu.hk/hktech300/start-ups/seed-fund-teams/edugpt-immersive-general-education-system" data-zh="HK Tech 300 种子基金">HK Tech 300 awarded our team seed funding</a> for EduGPT. In 2024, I founded ScholaGO Education Technology Company Limited (學旅通教育科技有限公司) in Hong Kong with four co-founders. I serve as a director. We build interactive learning tools with support from HKSTP and Alibaba Cloud.</p>
         </details>
       </div>
     </section>
@@ -1493,8 +1516,8 @@
   <dialog id="glimmer-viewer" aria-labelledby="glimmer-viewer-title">
     <div class="glimmer-bar">
       <h2 id="glimmer-viewer-title"><svg class="icon" aria-hidden="true"><use href="#glint"/></svg> Glimmer</h2>
-      <a href="https://glimmer-antgroup.github.io/glimmer/" target="_blank" rel="noopener">Open separately <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-      <button type="button" autofocus aria-label="Close Glimmer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      <a href="https://glimmer-antgroup.github.io/glimmer/" target="_blank" rel="noopener" data-zh="在新窗口打开{}">Open separately <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+      <button type="button" autofocus aria-label="Close Glimmer" data-zh-label="关闭 Glimmer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     </div>
     <div class="glimmer-window"></div>
   </dialog>
@@ -1504,16 +1527,16 @@
     <div class="wrap">
       <div class="foot-top">
         <a class="email" href="mailto:wymanbest@outlook.com">wymanbest@outlook.com <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-        <a href="#home" class="back" aria-label="Back to top"><svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
+        <a href="#home" class="back" aria-label="Back to top" data-zh-label="返回顶部"><svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
       </div>
       <div class="foot-links">
-        <a href="CV_WuyangLi.pdf?v=2">CV</a>
-        <a href="https://scholar.google.com/citations?user=3Ml_EbAAAAAJ&amp;hl=en">Google Scholar</a>
+        <a href="CV_WuyangLi.pdf?v=2" data-zh="简历">CV</a>
+        <a href="https://scholar.google.com/citations?user=3Ml_EbAAAAAJ&amp;hl=en" data-zh="谷歌学术">Google Scholar</a>
         <a href="https://github.com/wymanCV">GitHub</a>
-        <a href="https://www.linkedin.com/in/wuyang-li-820176208/">LinkedIn</a>
+        <a href="https://www.linkedin.com/in/wuyang-li-820176208/" data-zh="领英">LinkedIn</a>
         <a href="https://xhslink.cn/o/5S3W3gsCXbl" lang="zh">小红书</a>
       </div>
-      <div class="credits">© Wuyang Li</div>
+      <div class="credits" data-zh="© 李舞阳">© Wuyang Li</div>
     </div>
   </footer>
 </body>

@@ -169,14 +169,19 @@
       pageMotion.arrive(articles[i],0,9);
       pageMotion.arrive(skyline,60,5);
     }
-    if (announce) status.textContent = [...articles[i].children].map(el=>el.innerText).join(', ');
+    if (announce) announceCity();
+  }
+  function announceCity() {
+    status.textContent = [...articles[selected].children].map(el=>el.innerText).join(localize(', ', '，'));
   }
   function action() {
     const step = !pageMotion.playing;
     atlas.classList.toggle('route-paused',frozen);
     stops.classList.toggle('following',running);
     play.querySelector('use').setAttribute('href',step ? '#right' : running && !frozen ? '#pause' : '#play');
-    play.querySelector('span').textContent = step ? 'Next stop' : !running ? 'Play route' : frozen ? 'Resume' : 'Pause';
+    play.querySelector('span').textContent = step ? localize('Next stop', '下一站')
+      : !running ? localize('Play route', '播放路线')
+      : frozen ? localize('Resume', '继续') : localize('Pause', '暂停');
     if (step) light.setAttribute('visibility','hidden');
   }
   function select(i) {
@@ -250,6 +255,16 @@
   mark(last,false);
   action();
   document.addEventListener('motionchange',action);
+  document.addEventListener('localechange', () => {
+    // Keep the original English key for the skyline, even while a route is playing.
+    for (const {article, label, stop} of cities) {
+      const text = article.querySelector('h4').textContent;
+      label.lastChild.data = text;
+      stop.querySelector('b').textContent = text;
+    }
+    if (status.textContent) announceCity();
+    action();
+  });
   new ResizeObserver(placeCities).observe(layer);
   pageMotion.watch(atlas,advance);
 })();

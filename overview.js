@@ -9,17 +9,20 @@
   const captions = tabs.map(tab => tab.querySelector('small'));
   const headings = [question, ...captions];
   const models = [
-    'A stable world model uses new observations to correct its predictions.',
-    'Track objects across views.',
-    'Infer the laws of motion.',
-    'Simulate what happens next.'
+    ['A stable world model uses new observations to correct its predictions.', '稳定的世界模型会依据新的观察，不断修正自己的预测。'],
+    ['Track objects across views.', '从不同视角追踪同一物体。'],
+    ['Infer the laws of motion.', '推断物体的运动规律。'],
+    ['Simulate what happens next.', '模拟接下来会发生什么。']
   ];
   // Both sets occupy one grid cell so a lens change never moves the controls.
   headings.forEach((el, i) => {
     const world = document.createElement('span');
     world.textContent = el.textContent;
+    world.dataset.zh = el.dataset.zh;
+    el.removeAttribute('data-zh');
     const model = document.createElement('span');
-    model.textContent = models[i];
+    model.textContent = models[i][0];
+    model.dataset.zh = models[i][1];
     model.setAttribute('aria-hidden', 'true');
     el.replaceChildren(world,model);
   });
@@ -33,12 +36,18 @@
   let hovered = -1, separation = .5, distance = 0, cursor = null;
   const energy = [0, 0, 0];
 
+  function lensTitle() {
+    root.querySelector('.eyebrow').textContent = view
+      ? localize('Toward Omni-Stability', '迈向全域稳定性')
+      : localize('Research overview', '研究概览');
+  }
+  document.addEventListener('localechange', lensTitle);
   function changeLens(index) {
     if (view === index) return;
     view = index;
     root.classList.toggle('model', !!view);
     choices.forEach((button, i) => button.setAttribute('aria-pressed', String(i === view)));
-    root.querySelector('.eyebrow').textContent = view ? 'Toward Omni-Stability' : 'Research overview';
+    lensTitle();
     headings.forEach((el, i) => {
       el.children[1-view].setAttribute('aria-hidden', 'true');
       el.children[view].removeAttribute('aria-hidden');

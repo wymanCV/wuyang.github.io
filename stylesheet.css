@@ -66,13 +66,18 @@ header.pinned, header.open {
   box-shadow: 0 1px #a9caff1f, 0 9px 22px #02040b33;
 }
 .navigation { height: var(--header); display: flex; align-items: center; justify-content: space-between; }
-.brand { padding: 8px 0; }
+.nav-actions { display: flex; align-items: center; gap: 10px; justify-self: end; }
+.brand { padding: 8px 0; justify-self: start; }
 .brand img { width: 58px; height: auto; transition: transform .3s var(--ease); }
 .brand:hover img { transform: translateX(2px); }
-nav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: clamp(24px, 3vw, 48px); }
+nav { position: relative; display: flex; gap: clamp(24px, 3vw, 48px); }
 nav a { position: relative; padding: 10px 0; color: #b8c0d2; font-size: 15px; font-weight: 500; }
 nav a[aria-current], nav a:hover { color: white; }
 @media (min-width: 761px) {
+  .navigation {
+    display: grid; grid-template-columns: minmax(max-content,1fr) max-content minmax(max-content,1fr);
+    column-gap: clamp(12px,1.5vw,26px);
+  }
   nav::before {
     content: ''; position: absolute; bottom: 1px; left: -40px; pointer-events: none;
     transform: translate3d(var(--marker,-100vw),0,0); width: 80px; height: 38px;
@@ -88,12 +93,25 @@ nav a[aria-current], nav a:hover { color: white; }
   font-weight: 600; border: 1px solid #ffffff45; border-radius: 100px;
   gap: 12px; transition: background .25s, border-color .25s, color .25s, box-shadow .25s;
 }
-.contact { padding: 9px 19px; font-size: 14px; background: linear-gradient(120deg,#a8cfff12,#9dbbff08); border-color: #9dbff259; }
+.contact { min-width: 151px; justify-content: center; padding: 9px 19px; font-size: 14px; background: linear-gradient(120deg,#a8cfff12,#9dbbff08); border-color: #9dbff259; }
 .contact .icon { width: 15px; color: #acd3ff; }
-:is(.contact,.glimmer-paper,.glimmer-open,.cv,.recognition) .icon:last-child { transition: transform .3s var(--ease); }
-:is(.contact,.glimmer-paper,.glimmer-open,.cv,.recognition):hover .icon:last-child { transform: translate(2px,-2px); }
+:is(.glimmer-paper,.glimmer-open,.cv,.recognition) .icon:last-child, .contact .icon:not(.email-icon) { transition: transform .3s var(--ease); }
+:is(.glimmer-paper,.glimmer-open,.cv,.recognition):hover .icon:last-child, .contact:hover .icon:not(.email-icon) { transform: translate(2px,-2px); }
 .contact:hover, .expand:hover, .back:hover { background: #152748; border-color: #638ee7; }
-.menu { display: none; }
+.menu, .contact .email-icon { display: none; }
+.language {
+  display: inline-flex; justify-content: center; align-items: center; gap: 6px; min-height: 38px; min-width: 72px;
+  border: 1px solid #99beff40; border-radius: 24px; background: #3c64a40d;
+  color: #e5efff; font-size: 13px; font-weight: 600; line-height: 1.2; letter-spacing: .025em;
+  transition: background-color .2s, border-color .2s, color .2s;
+}
+.language .icon { width: 17px; height: 17px; stroke-width: 1.6; color: #a6d0ff; }
+.language:hover, .language:focus-visible { color: white; background: #152748; border-color: #638ee7; }
+@media (prefers-reduced-motion: no-preference) {
+  .language .icon { transition: transform .4s var(--ease); }
+  .language:hover .icon { transform: rotate(-23deg); }
+  .language:active .icon { transform: rotate(-23deg) scale(.89); }
+}
 
 /* The profile fills the opening screen and can grow with larger text or short displays. */
 .opening {
@@ -168,7 +186,7 @@ h1 span { margin-left: .02em; color: #5b96ff; text-shadow: 0 0 32px #438bff66; }
   display: grid; place-items: center; color: #d9e7ff; border-radius: 50%; width: 38px; height: 38px;
   transition: border-color .25s, color .25s, background .25s, transform .25s;
 }
-.motion { margin-left: auto; margin-right: 12px; border: 1px solid #99beff2e; background: #3c64a408; }
+.motion { border: 1px solid #99beff2e; background: #3c64a408; }
 .motion:hover, .mode:hover, .demo-control:hover, .expand-video:hover { color: white; background: #ffffff19; }
 .motion .icon { width: 16px; height: 16px; }
 .profiles .explore {
@@ -427,19 +445,17 @@ footer a:hover, .bio a:hover { color: #8abaff; }
   .side .motif { display: none; }
   .split h2 { margin-bottom: 28px; }
   .search input { width: 132px; }
-  .motion { margin-right: 3px; }
   .contact { padding-inline: 10px; }
 }
 /* Keep the six main links clear of the controls on smaller laptops. */
 @media (min-width: 761px) and (max-width: 1180px) {
-  nav { position: relative; left: auto; transform: none; margin-inline: auto; gap: clamp(14px, 6vw - 34px, 34px); }
-  .brand { margin-right: clamp(0px, 40vw - 334px, 140px); }
-  .motion { margin-left: 0; }
+  nav { gap: clamp(12px, 7vw - 42px, 34px); }
 }
 @media (min-width: 761px) and (max-width: 1024px) {
   nav a { font-size: 14px; }
-  .contact { font-size: 13px; padding-inline: 10px; gap: 8px; }
-  .motion { margin-right: 5px; }
+  .contact { min-width: 123px; font-size: 13px; padding-inline: 10px; gap: 8px; }
+  .nav-actions { gap: 6px; }
+  .language { min-width: 64px; gap: 5px; }
 }
 @media (min-width: 761px) and (max-height: 825px) {
   :root { --header: 66px; --stage: clamp(354px,49svh,401px); }
@@ -464,9 +480,10 @@ footer a:hover, .bio a:hover { color: #8abaff; }
   :root { --header: 64px; }
   .wrap { width: min(90%, 565px); }
   .brand img { width: 47px; }
-  .motion { margin-right: 8px; }
-  .contact { font-size: 12px; padding-block: 7px; }
-  .menu { margin-left: 8px; width: 40px; height: 40px; display: grid; place-content: center; gap: 6px; }
+  .nav-actions { gap: 8px; }
+  .language { min-width: 66px; font-size: 12px; }
+  .contact { min-width: 117px; font-size: 12px; padding-block: 7px; }
+  .menu { width: 40px; height: 40px; display: grid; place-content: center; gap: 6px; }
   .menu span { width: 21px; height: 1.5px; background: white; transition: transform .25s; }
   .open .menu span:first-child { transform: translateY(3.75px) rotate(45deg); }
   .open .menu span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
@@ -537,6 +554,11 @@ footer a:hover, .bio a:hover { color: #8abaff; }
 @media (max-width: 440px) {
   .filters button { padding: 7px 2.1vw; font-size: 12px; }
 
+}
+@media (max-width: 379px) {
+  .contact { min-width: 0; padding: 0; width: 38px; height: 38px; justify-content: center; }
+  .contact span, .contact .icon:not(.email-icon) { display: none; }
+  .contact .email-icon { display: block; width: 17px; height: 17px; }
 }
 @media (max-width: 365px) {
   .wrap { width: 91%; }
@@ -963,4 +985,53 @@ html.still { scroll-behavior: auto; }
 @media (max-width: 760px) {
   .screen[data-scene="rdm"]::before { aspect-ratio: 1.55; }
   .screen .rdm-pair { inset: 9px 9px 53px; }
+}
+
+.original-title { display: none; }
+html:lang(zh) .original-title { display: block; text-wrap: pretty; color: #d9e3f5; font-size: .96em; line-height: 1.45; margin-bottom: 9px; }
+
+/* The portrait, graphics and background can paint while Chinese copy is being prepared. */
+html.loading-zh:lang(en) :is(nav,.nav-actions,.intro,.mode,.profile-notes,.block,footer) { visibility: hidden; }
+
+/* Keep Latin project names in the site's typefaces, with native Simplified Chinese glyphs. */
+html:lang(zh) {
+  --cjk: 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --display: 'Space Grotesk', 'Helvetica Neue', var(--cjk);
+}
+html:lang(zh) body { font-family: 'DM Sans', var(--cjk); }
+html:lang(zh) :is(.role,.focus,.statement,.profile-notes p,.paper-title,.bio > p,.question,.chapters button,.glimmer-intro,.journey-head h3,.map-stories h4) { letter-spacing: 0; }
+html:lang(zh) :is(.section-head h2,.side h2,.theme h2) { letter-spacing: -.02em; line-height: 1.2; }
+html:lang(zh) h1 { margin-left: -.04em; line-height: 1.13; letter-spacing: .01em; }
+html:lang(zh) h1 span { margin-left: 0; }
+html:lang(zh) .focus { line-height: 1.65; }
+@media (min-width: 366px) and (max-width: 760px), (min-width: 820px) {
+  html:lang(zh) .focus .definition { display: block; }
+}
+html:lang(zh) .statement { line-height: 1.45; }
+html:lang(zh) .profile-notes p { line-height: 1.7; text-wrap: pretty; }
+html:lang(zh) .note-heading h2 { font-family: var(--cjk); letter-spacing: .08em; font-size: 14px; }
+html:lang(zh) .bio > .premise { line-height: 1.38; }
+html:lang(zh) :is(.story,.paper-text,.bio p:not(.premise),.updates li) { line-height: 1.75; }
+html:lang(zh) .eyebrow { font-size: 13px; letter-spacing: .1em; }
+html:lang(zh) .chapters small { font-family: var(--cjk); letter-spacing: 0; line-height: 1.55; }
+html:lang(zh) .glimmer-kicker { letter-spacing: .065em; }
+html:lang(zh) .glimmer-intro { line-height: 1.6; }
+html:lang(zh) .paper-title { text-wrap: balance; line-height: 1.55; }
+html:lang(zh) .updates time { white-space: nowrap; }
+@media (min-width: 761px) and (max-width: 1180px) {
+  html:lang(zh) .navigation { column-gap: 5vw; }
+  html:lang(zh) nav { gap: 3.65vw; }
+}
+@media (max-width: 760px) {
+  html:lang(zh) h1 { font-size: clamp(54px,min(17.6vw,8.2svh),84px); margin-left: auto; }
+  html:lang(zh) .note-heading h2 { font-size: 13px; }
+  html:lang(zh) .profiles .explore .long-label { display: inline; }
+  html:lang(zh) .eyebrow { font-size: 11px; }
+  html:lang(zh) .chapters b { display: inline; }
+  html:lang(zh) .chapters button { font-size: clamp(15px,4.1vw,19px); }
+  html:lang(zh) .chapters small { line-height: 1.48; }
+  html:lang(zh) .map-stories h4 { margin-block: 10px 14px; }
+}
+@media (max-width: 365px) {
+  html:lang(zh) .profiles .explore { padding-inline: 9px; }
 }

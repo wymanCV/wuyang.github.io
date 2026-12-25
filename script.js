@@ -1,3 +1,8 @@
+// Dynamic labels use the same language as the surrounding document.
+function localize(english, chinese) {
+  return document.documentElement.lang === 'zh-CN' ? chinese : english;
+}
+
 // Let fragment navigation and scroll restoration finish before animating user clicks.
 window.addEventListener('pageshow', () => {
   requestAnimationFrame(() => document.documentElement.classList.add('ready'));
@@ -41,10 +46,14 @@ window.pageMotion = (() => {
     frame = requestAnimationFrame(tick);
     for (const draw of visible) draw(dt);
   }
+  function motionLabel() {
+    toggle.title = playing ? localize('Pause animation', '暂停动画') : localize('Play animation', '开启动画');
+    toggle.setAttribute('aria-label', toggle.title);
+  }
+  document.addEventListener('localechange', motionLabel);
   function sync() {
     document.documentElement.classList.toggle('still', !playing);
-    toggle.title = playing ? 'Pause animation' : 'Play animation';
-    toggle.setAttribute('aria-label', toggle.title);
+    motionLabel();
     toggle.querySelector('use').setAttribute('href', playing ? '#pause' : '#play');
     if (!playing) {
       document.querySelectorAll('video').forEach(video => video.pause());
@@ -171,7 +180,7 @@ window.pageMotion = (() => {
   // The mobile backdrop belongs to the header. Handle taps on the element itself
   // so touch browsers treat its whole area as a click target.
   header.addEventListener('click', event => {
-    if (!menu.contains(event.target)) toggleMenu(false);
+    if (!event.target.closest('.menu, .language')) toggleMenu(false);
   });
   matchMedia('(max-width: 760px)').addEventListener('change', () => toggleMenu(false));
   document.addEventListener('focusin', event => {
@@ -195,7 +204,9 @@ window.pageMotion = (() => {
   const spotlight = new Set(papers.filter(paper =>
     /^(Oral|Spotlight|Highlight)\b/.test(paper.querySelector('.honor')?.textContent)
   ));
-  document.querySelector('.profile-notes a[href="#spotlight"] span').textContent = spotlight.size + ' featured papers';
+  const featured = document.querySelector('.profile-notes a[href="#spotlight"] span');
+  featured.textContent = spotlight.size + ' featured papers';
+  featured.dataset.zh = spotlight.size + ' 篇精选论文';
   const filters = document.querySelectorAll('.filters button');
   const query = document.querySelector('#query');
   const expand = document.querySelector('.expand');
@@ -204,30 +215,49 @@ window.pageMotion = (() => {
   const list = document.querySelector('#paper-list');
   let category = 'all';
   let expanded = false;
-  const normalize = text => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  const searchText = papers.map(paper => normalize(
-    paper.textContent + ' ' + paper.id.replace('paper-', '')
-  ));
+  // Index both languages once so changing the interface never changes a query.
+  const normalize = text => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const searchText = papers.map(paper => {
+    const terms = [paper.textContent, paper.id.slice(6)];
+    for (const el of paper.querySelectorAll('[data-zh]')) terms.push(el.dataset.zh);
+    const title = paper.querySelector('.paper-title');
+    if (title.dataset.zh) {
+      const original = document.createElement('p');
+      original.lang = 'en';
+      original.className = 'original-title';
+      original.textContent = title.textContent;
+      paper.querySelector('.paper-text').prepend(original);
+    }
+    return normalize(terms.join(' '));
+  });
+
+  let count, displayed;
+  function paperLabels() {
+    status.textContent = displayed < count
+      ? localize('Showing ' + displayed + ' of ' + count + ' papers', '已显示 ' + displayed + ' 篇，共 ' + count + ' 篇')
+      : localize(count + (count === 1 ? ' paper' : ' papers'), '共 ' + count + ' 篇论文');
+    expand.textContent = expanded
+      ? localize('Show fewer papers', '收起论文列表')
+      : localize('Show all ' + count + ' papers', '查看全部 ' + count + ' 篇论文');
+  }
+  document.addEventListener('localechange', paperLabels);
 
   function renderPapers(linkedPaper) {
     const terms = normalize(query.value).split(' ').filter(Boolean);
     const selected = category === 'spotlight';
-    let count = 0;
-    let visible = 0;
+    count = displayed = 0;
     papers.forEach((paper, i) => {
       const inCategory = selected ? spotlight.has(paper) : category === 'all' || paper.dataset.category.split(' ').includes(category);
       const match = inCategory && terms.every(term => searchText[i].includes(term));
       if (match) count++;
       const hide = !match || (!selected && !expanded && count > limit && paper !== linkedPaper);
       if (paper.hidden !== hide) paper.hidden = hide;
-      if (!hide) visible++;
+      if (!hide) displayed++;
       else if (paper.open) paper.open = false;
     });
     filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
-    const more = visible < count;
-    status.textContent = more ? 'Showing ' + visible + ' of ' + count + ' papers' : count + (count === 1 ? ' paper' : ' papers');
+    paperLabels();
     expand.hidden = selected || count <= limit;
-    expand.textContent = expanded ? 'Show fewer papers' : 'Show all ' + count + ' papers';
     empty.hidden = count > 0;
     if (!linkedPaper && !query.value && !expanded) {
       papers.filter(paper => !paper.hidden).forEach((paper, i) => pageMotion.arrive(paper, i * 35, 8));
@@ -318,7 +348,11 @@ window.pageMotion = (() => {
     }
     paper.open = true;
     paper.querySelector('summary').focus({preventScroll: true});
-    paper.scrollIntoView({block: 'start'});
+    // Opening a row above News shifts the page. Let WebKit finish that layout
+    // before scrolling, or it can leave the newly opened paper above the viewport.
+    requestAnimationFrame(() => {
+      if (location.hash === hash && paper.open && !paper.hidden) paper.scrollIntoView({block: 'start'});
+    });
   }
   document.addEventListener('click', event => {
       const link = event.target.closest('a[href^="#paper-"]');

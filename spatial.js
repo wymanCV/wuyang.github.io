@@ -372,7 +372,7 @@
       ctx.fillStyle='#cce8ff';
       ctx.font='550 '+Math.max(16,11/unit)+'px "DM Sans", sans-serif';
       ctx.textAlign='center';
-      ctx.fillText(side ? 'Target' : 'Source',x0,-132);
+      ctx.fillText(side ? localize('Target','目标域') : localize('Source','源域'),x0,-132);
       const nodes=[];
       classes.forEach(([cx,cy],type) => {
         const missing=type===1-side;
