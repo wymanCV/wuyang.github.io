@@ -295,7 +295,7 @@ window.pageMotion = (() => {
     }
   });
   // Start selected demos once per opening. Scrolling back should respect a manual pause.
-  const previews = new Set(list.querySelectorAll('#paper-svi video, #paper-ttt2reel video'));
+  const previews = new Set(list.querySelectorAll('video[data-preview]'));
   const pending = new Set();
   const visible = new Set();
   function maybePlayPreview(video) {
