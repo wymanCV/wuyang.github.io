@@ -21,6 +21,20 @@
     const demo = () => video.id === 'mobile-demo'
       ? localize('mobile demo', '手机演示') : localize('EvoFX demo', 'EvoFX 演示');
     let visible = false, requested = pageMotion.playing, pendingSeek = null;
+    // Avoid flashing a loading indicator on a cached frame or a quick seek.
+    let buffering;
+    function waiting() {
+      buffering ??= setTimeout(() => controls.setAttribute('aria-busy', 'true'), 400);
+    }
+    function buffered() {
+      clearTimeout(buffering);
+      buffering = null;
+      controls.removeAttribute('aria-busy');
+    }
+    video.addEventListener('waiting', waiting);
+    video.addEventListener('seeking', waiting);
+    for (const event of ['playing', 'canplay', 'pause', 'error', 'emptied']) video.addEventListener(event, buffered);
+    video.addEventListener('seeked', () => { if (video.paused) buffered(); });
     let lastSecond = -1, lastDuration = -1;
     function updateTime() {
       const duration = video.duration || Number(scrub.max);
@@ -40,6 +54,7 @@
     }
     function sync() {
       if (panel.inert || (!visible && document.fullscreenElement !== figure) || document.hidden || dialog.open || !requested) {
+        buffered();
         video.pause();
       } else {
         video.play().catch(updatePlayButton);
@@ -68,6 +83,7 @@
       if (video.readyState) video.currentTime = scrub.valueAsNumber;
       else {
         pendingSeek = scrub.valueAsNumber;
+        waiting();
         video.preload = 'auto';
       }
       updateTime();
@@ -170,7 +186,6 @@
   // With two products, dragging either way reveals the other one. Only move the panels,
   // leaving the backdrop and the section's dimensions in place.
   const translate = fraction => 'translate3d(' + (fraction * 100) + '%,0,0)';
-  const comparison = panels[1].querySelector('video');
   let pendingLink;
   function shareSelection() {
     // Coalesce changes within a frame and leave any intervening navigation alone.
@@ -181,8 +196,12 @@
       if (before === location.hash && hash !== before) history.replaceState(history.state, '', hash);
     });
   }
-  function prepareComparison() {
-    if (!comparison.poster) comparison.poster = comparison.dataset.poster;
+  function preparePoster(index) {
+    const video = panels[index].querySelector('video');
+    if (video.style.backgroundImage) return;
+    if (!video.poster) video.poster = video.dataset.poster;
+    // WebKit can remove the native poster as soon as play() is requested.
+    video.style.backgroundImage = 'url("' + video.poster + '")';
   }
   function move(panel, from, to, duration) {
     panel.style.transform = '';
@@ -205,7 +224,7 @@
     if (!changed && root.dataset.product) return;
     const transferFocus = previous.contains(document.activeElement) || tabs.contains(document.activeElement);
     selected = index;
-    if (index === 1) prepareComparison();
+    preparePoster(index);
     root.dataset.product = index ? 'evofx' : 'glimmer';
     panels.forEach((panel, i) => {
       panel.inert = i !== selected;
@@ -258,7 +277,7 @@
       drag.width = root.clientWidth;
       root.setPointerCapture(event.pointerId);
       if (!pageMotion.playing) return;
-      prepareComparison();
+      preparePoster(1 - selected);
       root.classList.add('dragging');
       for (const panel of panels) panel.getAnimations().forEach(animation => animation.cancel());
     }

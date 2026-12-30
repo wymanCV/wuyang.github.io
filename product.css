@@ -81,9 +81,10 @@
 .glimmer:has(.glimmer-sky.offscreen) h3 svg { animation-play-state: paused; }
 @keyframes glint { 50% { transform: rotate(35deg) scale(.62); opacity: .72; } }
 .glimmer-intro {
-  max-width: 21em; color: #d2dbe8; font-size: clamp(16px,1.38vw,21px); line-height: 1.48;
+  max-width: 21em; min-height: 3.2em; color: #d2dbe8; font-size: clamp(16px,1.38vw,21px); line-height: 1.6;
   letter-spacing: -.019em; text-wrap: balance; text-shadow: 0 1px 9px #020818;
 }
+html:lang(zh) .glimmer-intro { max-width: 17em; }
 .glimmer-actions, .glimmer-actions a, .glimmer-bar, .glimmer-bar a, .glimmer-bar h2 {
   display: flex; align-items: center;
 }
@@ -122,7 +123,7 @@
 .glimmer-phone::after { right: -6px; height: 13%; top: 31%; }
 .glimmer-phone video {
   position: relative; display: block; width: 100%; height: auto; aspect-ratio: 592/1280;
-  object-fit: contain; border-radius: 15.7% / 7.27%; background: #030609; cursor: pointer;
+  object-fit: contain; border-radius: 15.7% / 7.27%; background: #030609 center/cover; cursor: pointer;
 }
 .glimmer-controls {
   position: relative; width: min(100%, 296px); display: flex; align-items: center;
@@ -133,6 +134,13 @@
 .glimmer-controls button { display: grid; place-items: center; width: 44px; height: 42px; flex: none; border-radius: 50%; }
 .glimmer-controls button:hover { color: var(--accent,#aefadd); background: #e6ffff0e; }
 .glimmer-controls button .icon { width: 17px; height: 17px; }
+.glimmer-play { position: relative; }
+.glimmer-controls[aria-busy="true"] .glimmer-play::after {
+  content: ''; position: absolute; width: 27px; height: 27px; border-radius: 50%;
+  border: 2px solid #ffffff29; border-top-color: var(--accent,#aaffde);
+  animation: product-buffer .85s linear infinite;
+}
+@keyframes product-buffer { to { transform: rotate(1turn); } }
 .glimmer-controls input {
   flex: 1; margin: 0 13px 0 0; min-width: 36px; height: 42px; cursor: pointer;
   appearance: none; -webkit-appearance: none;
@@ -164,7 +172,7 @@
   width: 100%; position: relative; border-radius: 21px; overflow: hidden;
   background: #170f18; box-shadow: 0 0 0 1px #ffcead80, 0 20px 64px #08030b99;
 }
-.evofx-compare video { display: block; width: 100%; height: auto; aspect-ratio: 812/720; cursor: pointer; }
+.evofx-compare video { display: block; width: 100%; height: auto; aspect-ratio: 812/720; background-size: cover; cursor: pointer; }
 .evofx-compare::after {
   content: ''; position: absolute; left: 50%; top: 0; height: 100%;
   width: 1px; background: #ffffff85; pointer-events: none;
