@@ -564,7 +564,7 @@ footer a:hover, .bio a:hover { color: #8abaff; }
 
 }
 @media (max-width: 379px) {
-  #paper-glimmer .paper-links { column-gap: 10px; font-size: 13px; }
+  :is(#paper-glimmer,#paper-evofx) .paper-links { column-gap: 10px; font-size: 13px; }
   .contact { min-width: 0; padding: 0; width: 38px; height: 38px; justify-content: center; }
   .contact span, .contact .icon:not(.email-icon) { display: none; }
   .contact .email-icon { display: block; width: 17px; height: 17px; }

@@ -37,7 +37,7 @@
   // Use a nearby heading or row to compensate for different line breaks above it.
   const landmarks = [
     '#home', '.profile-notes section', '.theme', '.chapters', '.screen', '.stage-copy', '.reel',
-    '.section-head', '.glimmer', '.glimmer-demo', '.tools', '.paper:not([hidden])', '.empty',
+    '.section-head', '.glimmer', '.product-slide:not([inert]) .glimmer-demo', '.tools', '.paper:not([hidden])', '.empty',
     '.split h2', '.updates li', '.fold', '.bio > p', '#experience', '.atlas', '.route-stops',
     '.timeline li', 'footer'
   ].join(',');
@@ -46,7 +46,7 @@
     const line = document.querySelector('header').offsetHeight + 16;
     // On phones the captions above a demo can take an extra line in English.
     // Keep a player near the middle of the viewport still while the text reflows.
-    for (const el of document.querySelectorAll('.screen, .glimmer-demo')) {
+    for (const el of document.querySelectorAll('.screen, .product-slide:not([inert]) .glimmer-demo')) {
       const {top, height} = el.getBoundingClientRect();
       const center = top + height / 2;
       if (center > line && center < innerHeight * .8) return {el, top};

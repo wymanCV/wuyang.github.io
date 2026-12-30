@@ -28,18 +28,18 @@
       setTimeout(reveal, 1500);
     }
   </script>
-  <link rel="stylesheet" href="stylesheet.css?v=14">
-  <link rel="stylesheet" href="product.css?v=3">
+  <link rel="stylesheet" href="stylesheet.css?v=15">
+  <link rel="stylesheet" href="product.css?v=4">
   <link rel="stylesheet" href="journey.css?v=3">
-  <script defer src="script.js?v=11"></script>
+  <script defer src="script.js?v=12"></script>
   <script defer src="ribbon.js?v=1"></script>
   <script defer src="scene.js?v=4"></script>
   <script defer src="spatial.js?v=4"></script>
   <script defer src="research.js?v=8"></script>
   <script defer src="overview.js?v=7"></script>
-  <script defer src="product.js?v=6"></script>
+  <script defer src="product.js?v=7"></script>
   <script defer src="journey.js?v=4"></script>
-  <script defer src="language.js?v=1"></script>
+  <script defer src="language.js?v=2"></script>
 </head>
 <body>
   <a href="#research" class="skip" data-zh="跳到研究部分">Skip to research</a>
@@ -68,6 +68,7 @@
     </symbol>
     <symbol id="pause" viewBox="0 0 20 20"><path d="M7 4.5v11m6-11v11" stroke-width="2.8"/></symbol>
     <symbol id="play" viewBox="0 0 20 20"><path d="M5 3.5v13l11-6.5Z"/></symbol>
+    <symbol id="fx-mark" viewBox="0 0 24 24"><path class="fill" d="M2 16 9 3h3L5 16zm1 5L13 3h5L8 21zm7 0L20 3h3L13 21z"/></symbol>
     <symbol id="glint" viewBox="0 0 40 40"><path class="fill" d="M20 0C21.8 15.7 24.3 18.2 40 20 24.3 21.8 21.8 24.3 20 40 18.2 24.3 15.7 21.8 0 20 15.7 18.2 18.2 15.7 20 0Z"/></symbol>
   </svg>
 
@@ -77,7 +78,7 @@
       <nav id="nav" aria-label="Main navigation" data-zh-label="主导航">
         <a href="#home" aria-current="location" data-zh="首页">Home</a>
         <a href="#research" data-zh="研究">Research</a>
-        <a href="#product" data-zh="产品">Product</a>
+        <a href="#product" data-zh="产品">Products</a>
         <a href="#publications" data-zh="论文">Publications</a>
         <a href="#news" data-zh="动态">News</a>
         <a href="#about" data-zh="关于">About</a>
@@ -261,44 +262,87 @@
 
     <section class="wrap block" id="product" aria-labelledby="product-title">
       <div class="section-head">
-        <h2 id="product-title" data-zh="产品">Product</h2>
+        <h2 id="product-title" data-zh="产品">Products</h2>
+        <div class="product-tabs" role="tablist" aria-label="Choose a product" data-zh-label="选择产品" hidden>
+          <button id="glimmer-tab" type="button" role="tab" aria-selected="true" aria-controls="product-glimmer"><svg class="icon" aria-hidden="true"><use href="#glint"/></svg>Glimmer</button>
+          <button id="evofx-tab" type="button" role="tab" aria-selected="false" aria-controls="product-evofx" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#fx-mark"/></svg>EvoFX</button>
+        </div>
         <a class="more" href="https://glimmer-antgroup.github.io/Glimmer/" target="_blank" rel="noopener" data-zh="项目主页{}">Project site <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
       </div>
       <div class="glimmer">
         <canvas class="glimmer-sky" aria-hidden="true"></canvas>
-        <div class="glimmer-copy">
-          <div class="glimmer-kicker">
-            <a href="https://www.antgroup.com/en" aria-label="Ant Group" data-zh-label="蚂蚁集团">
-              <svg viewBox="1278 777 1300 567" width="104" height="45" aria-hidden="true">
-                <image href="images/ant-group-reversed.png" width="3863" height="2251"/>
-              </svg>
-            </a>
-            <span data-zh="手机端生成式 AR">Mobile Generative AR</span>
+        <div class="product-slide" id="product-glimmer" role="tabpanel" aria-labelledby="glimmer-tab">
+          <div class="glimmer-copy">
+            <div class="glimmer-kicker">
+              <a href="https://www.antgroup.com/en" aria-label="Ant Group" data-zh-label="蚂蚁集团">
+                <svg viewBox="1278 777 1300 567" width="104" height="45" aria-hidden="true">
+                  <image href="images/ant-group-reversed.png" width="3863" height="2251"/>
+                </svg>
+              </a>
+              <span data-zh="手机端生成式 AR">Mobile Generative AR</span>
+            </div>
+            <h3>Glimmer<svg class="icon" aria-hidden="true"><use href="#glint"/></svg></h3>
+            <p class="glimmer-intro" data-zh="用一句话描述想象中的世界，让它在手机镜头中实时呈现。">Describe a world and see it through your phone’s camera in real time.</p>
+            <div class="glimmer-actions">
+              <a class="glimmer-open" href="https://glimmer-antgroup.github.io/Glimmer/" target="_blank" rel="noopener" data-zh="体验 Glimmer{}">Explore Glimmer
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
+              </a>
+              <a class="glimmer-paper" href="https://arxiv.org/abs/2612.44688" target="_blank" rel="noopener" aria-label="Glimmer on arXiv" data-zh-label="Glimmer 的 arXiv 论文">arXiv <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+            </div>
           </div>
-          <h3>Glimmer<svg class="icon" aria-hidden="true"><use href="#glint"/></svg></h3>
-          <p class="glimmer-intro" data-zh="用一句话描述想象中的世界，让它在手机镜头中实时呈现。">Describe a world and see it through your phone’s camera in real time.</p>
-          <div class="glimmer-actions">
-            <a class="glimmer-open" href="https://glimmer-antgroup.github.io/Glimmer/" target="_blank" rel="noopener" data-zh="体验 Glimmer{}">Explore Glimmer
-              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
-            </a>
-            <a class="glimmer-paper" href="https://arxiv.org/abs/2612.44688" target="_blank" rel="noopener" aria-label="Glimmer on arXiv" data-zh-label="Glimmer 的 arXiv 论文">arXiv <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-          </div>
+          <figure class="glimmer-demo" aria-label="Glimmer mobile demo" data-zh-label="Glimmer 手机端演示">
+            <div class="glimmer-phone">
+              <video id="mobile-demo" muted playsinline loop controls preload="none" width="592" height="1280"
+                poster="video/glimmer/mobile-demo.webp" src="video/glimmer/mobile-demo.mp4"
+                aria-label="Phone screen recording. A city street becomes a prehistoric forest with dinosaurs as the camera moves." data-zh-label="手机录屏。随着镜头移动，城市街道变成了有恐龙出没的史前森林。"></video>
+            </div>
+            <figcaption class="glimmer-controls" hidden>
+              <button type="button" class="glimmer-play" aria-label="Play mobile demo" aria-controls="mobile-demo"><svg class="icon" aria-hidden="true"><use href="#play"/></svg></button>
+              <input type="range" aria-label="Mobile demo position" aria-controls="mobile-demo" min="0" max="66.1" step="0.1" value="0" data-zh-label="手机演示播放进度">
+              <span class="glimmer-time">0:00 / 1:06</span>
+              <button type="button" class="glimmer-enlarge" aria-label="Enlarge mobile demo" aria-controls="mobile-demo">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
+              </button>
+            </figcaption>
+          </figure>
         </div>
-        <figure class="glimmer-demo" aria-label="Glimmer mobile demo" data-zh-label="Glimmer 手机端演示">
-          <div class="glimmer-phone">
-            <video id="mobile-demo" muted playsinline loop controls preload="none" width="592" height="1280"
-              poster="video/glimmer/mobile-demo.webp" src="video/glimmer/mobile-demo.mp4"
-              aria-label="Phone screen recording. A city street becomes a prehistoric forest with dinosaurs as the camera moves." data-zh-label="手机录屏。随着镜头移动，城市街道变成了有恐龙出没的史前森林。"></video>
+        <div class="product-slide" id="product-evofx" role="tabpanel" aria-labelledby="evofx-tab">
+          <div class="glimmer-copy">
+            <div class="glimmer-kicker">
+              <a href="https://www.antgroup.com/en" aria-label="Ant Group" data-zh-label="蚂蚁集团">
+                <svg viewBox="1278 777 1300 567" width="104" height="45" aria-hidden="true">
+                  <image href="images/ant-group-reversed.png" width="3863" height="2251"/>
+                </svg>
+              </a>
+              <span data-zh="流式视频特效">Streaming video effects</span>
+            </div>
+            <h3>EvoFX</h3>
+            <p class="glimmer-intro" data-zh="特效随画面逐帧展开，镜头转回时依然连贯。">Effects take shape frame by frame and persist when the camera returns.</p>
+            <div class="glimmer-actions">
+              <a class="glimmer-open" href="https://glimmer-antgroup.github.io/EvoFX/" target="_blank" rel="noopener" data-zh="体验 EvoFX{}">Explore EvoFX
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
+              </a>
+              <a class="glimmer-paper" href="https://arxiv.org/abs/2612.44709" target="_blank" rel="noopener" aria-label="EvoFX on arXiv" data-zh-label="EvoFX 的 arXiv 论文">arXiv <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+            </div>
           </div>
-          <figcaption class="glimmer-controls" hidden>
-            <button type="button" class="glimmer-play" aria-label="Play mobile demo" aria-controls="mobile-demo"><svg class="icon" aria-hidden="true"><use href="#play"/></svg></button>
-            <input type="range" aria-label="Mobile demo position" aria-controls="mobile-demo" min="0" max="66.1" step="0.1" value="0" data-zh-label="手机演示播放进度">
-            <span class="glimmer-time">0:00 / 1:06</span>
-            <button type="button" class="glimmer-enlarge" aria-label="Enlarge mobile demo" aria-controls="mobile-demo">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
-            </button>
-          </figcaption>
-        </figure>
+          <figure class="glimmer-demo" aria-label="EvoFX before and after" data-zh-label="EvoFX 原片与特效对比">
+            <div class="evofx-compare">
+              <video id="evofx-demo" muted playsinline loop controls preload="none" width="812" height="720"
+                data-poster="images/evofx.webp" src="video/evofx.mp4"
+                aria-label="Original footage on the left. On the right a rift opens behind the sofa and spreads across the floor." data-zh-label="左侧为原片，右侧为生成结果。裂隙从沙发后方展开，蔓延至地面。"></video>
+              <span class="original" data-zh="原片" aria-hidden="true">Original</span>
+              <span class="edited" aria-hidden="true">EvoFX</span>
+            </div>
+            <figcaption class="glimmer-controls" hidden>
+              <button type="button" class="glimmer-play" aria-label="Play EvoFX demo" aria-controls="evofx-demo"><svg class="icon" aria-hidden="true"><use href="#play"/></svg></button>
+              <input type="range" aria-label="EvoFX demo position" aria-controls="evofx-demo" min="0" max="8.82" step="0.1" value="0" data-zh-label="EvoFX 演示播放进度">
+              <span class="glimmer-time">0:00 / 0:08</span>
+              <button type="button" class="glimmer-enlarge" aria-label="Enlarge EvoFX demo" aria-controls="evofx-demo">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
+              </button>
+            </figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
@@ -406,6 +450,7 @@
               <div class="paper-links">
                 <a href="https://glimmer-antgroup.github.io/EvoFX/" data-zh="项目主页">Project</a>
                 <a href="https://arxiv.org/abs/2612.44709">arXiv 2612.44709</a>
+                <a href="#product-evofx" data-zh="特效演示">Watch demo</a>
               </div>
             </div>
           </div>
@@ -1559,9 +1604,9 @@
 
   <dialog id="glimmer-viewer" aria-labelledby="glimmer-viewer-title">
     <div class="glimmer-bar">
-      <h2 id="glimmer-viewer-title"><svg class="icon" aria-hidden="true"><use href="#glint"/></svg> Glimmer</h2>
+      <h2 id="glimmer-viewer-title"><svg class="icon" aria-hidden="true"><use href="#glint"/></svg><span>Glimmer</span></h2>
       <a href="https://glimmer-antgroup.github.io/Glimmer/" target="_blank" rel="noopener" data-zh="在新窗口打开{}">Open separately <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-      <button type="button" autofocus aria-label="Close Glimmer" data-zh-label="关闭 Glimmer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      <button type="button" autofocus aria-label="Close project viewer" data-zh-label="关闭项目预览"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     </div>
     <div class="glimmer-window"></div>
   </dialog>

@@ -385,12 +385,13 @@ window.pageMotion = (() => {
 
   // WebKit can restore the scroll position before a filtered list has settled.
   const initialHash = location.hash;
-  if (['#spotlight', '#scholago', '#product', '#publications', '#news', '#about', '#experience'].includes(initialHash)) {
+  const sectionHash = initialHash === '#product-evofx' ? '#product' : initialHash;
+  if (['#spotlight', '#scholago', '#product', '#publications', '#news', '#about', '#experience'].includes(sectionHash)) {
     window.addEventListener('pageshow', event => {
       if (event.persisted) return;
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (location.hash !== initialHash) return;
-        document.querySelector(initialHash).scrollIntoView({block: 'start', behavior: 'instant'});
+        document.querySelector(sectionHash).scrollIntoView({block: 'start', behavior: 'instant'});
         updateNavigation();
       }));
     }, {once: true});
