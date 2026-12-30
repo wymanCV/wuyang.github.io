@@ -115,6 +115,8 @@
     });
     pageMotion.watchMedia(video, .28, onScreen => {
       visible = onScreen;
+      // Warm only the neighboring poster when a visitor reaches Products.
+      if (visible && !panel.inert) preparePoster(1 - selected);
       sync();
     });
     document.addEventListener('visibilitychange', sync);
